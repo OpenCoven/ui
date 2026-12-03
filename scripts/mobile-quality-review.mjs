@@ -535,7 +535,8 @@ try {
     }
     if (
       !measurement.componentNavigation.visible ||
-      measurement.componentNavigation.targets.length !== 17 ||
+      measurement.componentNavigation.targets.length !==
+        measurement.cardCount + 1 ||
       measurement.componentNavigation.selected !==
         measurement.componentNavigation.targetId ||
       measurement.componentNavigation.hash !==
@@ -583,35 +584,35 @@ try {
         `${scenario.name} overflow diagnostic: ${JSON.stringify(measurement.overflowDiagnostic)}`,
       );
     }
-    if (measurement.cardCount !== 16) {
-      failures.push(`expected 16 cards, got ${measurement.cardCount}`);
+    if (measurement.cardCount !== 20) {
+      failures.push(`expected 20 cards, got ${measurement.cardCount}`);
     }
     if (measurement.headingWordLines.some((lines) => lines !== 1)) {
       failures.push("page heading breaks inside a word");
     }
-    if (measurement.tabRootCount !== 16) {
+    if (measurement.tabRootCount !== measurement.cardCount) {
       failures.push(
-        `expected 16 card tab roots, got ${measurement.tabRootCount}`,
+        `expected ${measurement.cardCount} card tab roots, got ${measurement.tabRootCount}`,
       );
     }
-    if (measurement.tabListCount !== 16) {
+    if (measurement.tabListCount !== measurement.cardCount) {
       failures.push(
-        `expected 16 card tab lists, got ${measurement.tabListCount}`,
+        `expected ${measurement.cardCount} card tab lists, got ${measurement.tabListCount}`,
       );
     }
-    if (measurement.activePanelCount !== 16) {
+    if (measurement.activePanelCount !== measurement.cardCount) {
       failures.push(
-        `expected 16 active card panels, got ${measurement.activePanelCount}`,
+        `expected ${measurement.cardCount} active card panels, got ${measurement.activePanelCount}`,
       );
     }
-    if (measurement.tabTargetCount !== 32) {
+    if (measurement.tabTargetCount !== measurement.cardCount * 2) {
       failures.push(
-        `expected 32 code tab targets, got ${measurement.tabTargetCount}`,
+        `expected ${measurement.cardCount * 2} code tab targets, got ${measurement.tabTargetCount}`,
       );
     }
     if (
-      measurement.viewTabCount !== 32 ||
-      measurement.stateFooterCount !== 16
+      measurement.viewTabCount !== measurement.cardCount * 2 ||
+      measurement.stateFooterCount !== measurement.cardCount
     ) {
       failures.push(
         "Preview/Source tabs or supported-state footers are missing",
