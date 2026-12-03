@@ -30,7 +30,7 @@ bundled font files or third-party font requests. Components consume semantic tok
 as `background`, `card`, `presence`, `success`, and the canonical
 `tool-read`/`tool-write`/`tool-exec`/`tool-net` mappings.
 
-Cave installs its Phosphor renderer through `CovenIconProvider` at the application root. Shared controls use semantic glyph names so nested and portaled controls inherit the host’s icon family. Consumers can use the same public component exports in a linked development checkout and a versioned production build. The `ui-vVERSION` release workflow publishes the checked package tarball and its GitHub asset digest.
+Cave installs its Phosphor renderer through `CovenIconProvider` at the application root. Shared controls use semantic glyph names so nested and portaled controls inherit the host’s icon family. Consumers can use the same public component exports in a linked development checkout and a versioned production build. The `ui-vVERSION` workflow publishes the checked package tarball, verifies GitHub locked the release, and checks the downloaded bytes against the published SHA-256 digest. Repeated runs verify the same published asset.
 
 ## Workspace
 

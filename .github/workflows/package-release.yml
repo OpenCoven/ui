@@ -29,13 +29,24 @@ jobs:
           version=$(node -p "require('./packages/ui/package.json').version")
           test "$GITHUB_REF_NAME" = "ui-v$version"
           asset="opencoven-ui-$version.tgz"
-          pnpm --filter @opencoven/ui pack --pack-destination "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP"
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir existing
-            cmp "$asset" "existing/$asset"
-            exit 0
+          release_api="repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME"
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            pnpm --filter @opencoven/ui pack --pack-destination "$RUNNER_TEMP"
+            args=()
+            [[ "$version" != *-* ]] || args+=(--prerelease)
+            gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/$asset" --repo "$GITHUB_REPOSITORY" --verify-tag --title "OpenCoven UI $version" --generate-notes "${args[@]}"
           fi
-          args=()
-          [[ "$version" != *-* ]] || args+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" "$asset" --repo "$GITHUB_REPOSITORY" --verify-tag --title "OpenCoven UI $version" --generate-notes "${args[@]}"
+          # Repeated tag events verify the original immutable artifact.
+          # Repacking can produce different bytes across build environments.
+          gh api "$release_api" > "$RUNNER_TEMP/published-release.json"
+          digest=$(jq -er --arg tag "$GITHUB_REF_NAME" --arg asset "$asset" '
+            select(.tag_name == $tag and .immutable == true and .draft == false)
+            | .assets[] | select(.name == $asset) | .digest
+            | select(test("^sha256:[0-9a-f]{64}$")) | ltrimstr("sha256:")
+          ' "$RUNNER_TEMP/published-release.json")
+          if [[ -f "$RUNNER_TEMP/$asset" ]]; then
+            printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$asset" | sha256sum --check
+          fi
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$RUNNER_TEMP/verified"
+          cd "$RUNNER_TEMP/verified"
+          printf '%s  %s\n' "$digest" "$asset" | sha256sum --check
