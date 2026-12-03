@@ -201,9 +201,9 @@ describe("catalog navigation", () => {
       ).toHaveAttribute("href", `#${card.id}`);
     }
     for (const [name, count] of [
-      ["Composer", 4],
+      ["Composer", 5],
       ["Run rail", 8],
-      ["Foundations", 5],
+      ["Foundations", 4],
       ["Blocks", 4],
     ] as const) {
       expect(

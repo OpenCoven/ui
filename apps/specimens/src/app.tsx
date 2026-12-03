@@ -214,7 +214,7 @@ function useSpecimens() {
       {
         id: "file-picker-button",
         title: "File picker button",
-        group: "Foundations",
+        group: "Composer",
         description: "Choose a local file with the keyboard or pointer.",
         states: "ready, focus, selected",
         preview: <FilePickerButtonExample />,
