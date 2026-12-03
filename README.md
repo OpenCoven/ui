@@ -218,8 +218,6 @@ internationalization architecture.
 
 ## Quality gates
 
-CI also exercises the link button in a rendered consumer palette and activates it with the keyboard. To repeat the check against a local specimen, run `pnpm exec playwright install --only-shell chromium` and `BASE_URL=http://127.0.0.1:5173 node scripts/verify-link-button.mjs`.
-
 ```bash
 pnpm check
 ```
