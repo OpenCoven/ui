@@ -584,8 +584,8 @@ try {
         `${scenario.name} overflow diagnostic: ${JSON.stringify(measurement.overflowDiagnostic)}`,
       );
     }
-    if (measurement.cardCount !== 21) {
-      failures.push(`expected 21 cards, got ${measurement.cardCount}`);
+    if (measurement.cardCount !== 22) {
+      failures.push(`expected 22 cards, got ${measurement.cardCount}`);
     }
     if (measurement.headingWordLines.some((lines) => lines !== 1)) {
       failures.push("page heading breaks inside a word");

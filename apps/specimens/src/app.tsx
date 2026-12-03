@@ -36,6 +36,7 @@ import { labScenes } from "./lab-scenes";
 import {
   ButtonExample,
   FilePickerButtonExample,
+  CheckboxExample,
   SwitchExample,
   TextareaExample,
   SegmentedControlExample,
@@ -227,6 +228,14 @@ function useSpecimens() {
         description: "A draft field that grows with its contents.",
         states: "empty, editing, focus",
         preview: <TextareaExample />,
+      },
+      {
+        id: "checkbox",
+        title: "Checkbox",
+        group: "Foundations",
+        description: "Select independent options or the entire group.",
+        states: "unchecked, checked, mixed, focus, disabled",
+        preview: <CheckboxExample />,
       },
       {
         id: "switch",

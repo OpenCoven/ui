@@ -9,6 +9,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  Checkbox,
   CompletionPalette,
   Composer,
   ContextMeter,
@@ -80,6 +81,43 @@ export function SegmentedControlExample() {
         value={density}
         onValueChange={setDensity}
       />
+    </div>
+  );
+}
+
+export function CheckboxExample({
+  density = "default",
+}: {
+  density?: "default" | "compact";
+}) {
+  const [selected, setSelected] = useState(["Notes"]);
+  const options = ["Notes", "Tasks"];
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Checkbox
+        checked={selected.length === options.length}
+        indeterminate={selected.length > 0 && selected.length < options.length}
+        onCheckedChange={(all) => setSelected(all ? options : [])}
+        density={density}
+      >
+        Select all
+      </Checkbox>
+      {options.map((option) => (
+        <Checkbox
+          key={option}
+          density={density}
+          checked={selected.includes(option)}
+          onCheckedChange={(checked) =>
+            setSelected((current) =>
+              checked
+                ? [...current, option]
+                : current.filter((item) => item !== option),
+            )
+          }
+        >
+          {option}
+        </Checkbox>
+      ))}
     </div>
   );
 }
