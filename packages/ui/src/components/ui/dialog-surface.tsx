@@ -16,3 +16,25 @@ export function DialogSurface({ className, ...props }: ComponentProps<"div">) {
     />
   );
 }
+
+type DialogBackdropProps = Omit<
+  ComponentProps<"button">,
+  "children" | "type"
+> & {
+  "aria-label": string;
+};
+
+/** The host controls dismissal, including whether work in progress can be interrupted. */
+export function DialogBackdrop({ className, ...props }: DialogBackdropProps) {
+  return (
+    <button
+      {...props}
+      type="button"
+      data-slot="dialog-backdrop"
+      className={cn(
+        "absolute inset-0 cursor-default border-0 bg-[var(--oc-backdrop)] p-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        className,
+      )}
+    />
+  );
+}

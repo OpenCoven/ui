@@ -35,6 +35,8 @@ import { Lab } from "./lab";
 import { labScenes } from "./lab-scenes";
 import {
   ButtonExample,
+  DialogSurfaceExample,
+  DisclosureExample,
   FilePickerButtonExample,
   CheckboxExample,
   RangeInputExample,
@@ -213,6 +215,23 @@ function useSpecimens() {
         description: "Actions with a shared hierarchy and focus treatment.",
         states: "default, focus, disabled",
         preview: <ButtonExample />,
+      },
+      {
+        id: "dialog-surface",
+        title: "Dialog surface",
+        group: "Foundations",
+        description:
+          "Open a project access dialog and dismiss it with the backdrop, Close, or Escape.",
+        states: "closed, open, focus",
+        preview: <DialogSurfaceExample />,
+      },
+      {
+        id: "disclosure",
+        title: "Disclosure",
+        group: "Foundations",
+        description: "Expand a summary to read its details.",
+        states: "collapsed, expanded, focus",
+        preview: <DisclosureExample />,
       },
       {
         id: "segmented-control",

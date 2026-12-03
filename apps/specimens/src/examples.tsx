@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   ActivityItem,
   AttachmentChip,
@@ -16,6 +16,7 @@ import {
   CovenIconProvider,
   type CovenIconRenderer,
   Disclosure,
+  DialogBackdrop,
   DialogSurface,
   ListRow,
   Notice,
@@ -718,7 +719,10 @@ export function IconProviderExample() {
 
 export function DisclosureExample() {
   return (
-    <Disclosure summary="Connection details">
+    <Disclosure
+      summary="Connection details"
+      summaryProps={{ "aria-label": "Workspace connection details" }}
+    >
       The workspace is connected.
     </Disclosure>
   );
@@ -729,15 +733,33 @@ export function NoticeExample() {
 }
 
 export function DialogSurfaceExample() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const label = useId();
   return (
-    <DialogSurface
-      role="group"
-      aria-modal={undefined}
-      aria-label="Dialog surface preview"
-      className="p-4"
-    >
-      Review project access
-    </DialogSurface>
+    <>
+      <Button onClick={() => dialog.current?.showModal()}>
+        Review project access
+      </Button>
+      <dialog
+        ref={dialog}
+        aria-labelledby={label}
+        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4 open:grid open:place-items-center backdrop:bg-transparent"
+      >
+        <DialogBackdrop
+          aria-label="Dismiss project access"
+          tabIndex={-1}
+          onClick={() => dialog.current?.close()}
+        />
+        <DialogSurface
+          role="group"
+          aria-modal={undefined}
+          className="relative flex items-center gap-3 p-4"
+        >
+          <span id={label}>Review project access</span>
+          <Button onClick={() => dialog.current?.close()}>Close</Button>
+        </DialogSurface>
+      </dialog>
+    </>
   );
 }
 
