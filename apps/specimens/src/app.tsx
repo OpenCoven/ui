@@ -43,6 +43,7 @@ import {
   SegmentedControlExample,
   CompletionPaletteExample,
   FailureSurfaceExample,
+  FamiliarProfileCardExample,
   SendControlExample,
 } from "./examples";
 
@@ -309,6 +310,15 @@ function useSpecimens() {
         description: "Choose a local file with the keyboard or pointer.",
         states: "ready, focus, selected",
         preview: <FilePickerButtonExample />,
+      },
+      {
+        id: "familiar-profile-card",
+        title: "Familiar profile card",
+        group: "Run rail",
+        description:
+          "A portrait, role, and status for rosters and profile pages.",
+        states: "portrait, fallback, compact, detail",
+        preview: <FamiliarProfileCardExample />,
       },
       {
         id: "metric-display",

@@ -438,6 +438,19 @@
       ]
     },
     {
+      "name": "familiar-profile-card",
+      "type": "registry:component",
+      "title": "Familiar profile card",
+      "description": "Portrait-first identity, status, profile details, and actions in compact, default, and detail layouts.",
+      "files": [
+        {
+          "path": "packages/ui/src/components/familiar-profile-card.tsx",
+          "type": "registry:component",
+          "target": "@components/familiar-profile-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "metric-display",
       "type": "registry:component",
       "title": "Metric display",
