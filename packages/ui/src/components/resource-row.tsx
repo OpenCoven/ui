@@ -1,4 +1,4 @@
-import { FileCode2 } from "lucide-react";
+import { FileCode2 } from "@opencoven/ui/components/icon-provider";
 
 import { cn } from "@opencoven/ui/lib/utils";
 

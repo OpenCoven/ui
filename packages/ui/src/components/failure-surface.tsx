@@ -1,4 +1,4 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "@opencoven/ui/components/icon-provider";
 
 import { Button } from "@opencoven/ui/components/ui/button";
 import {

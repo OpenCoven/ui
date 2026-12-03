@@ -1,0 +1,76 @@
+import { ListRow } from "@opencoven/ui/components/ui/list-row";
+import { createPortal } from "react-dom";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Disclosure } from "@opencoven/ui/components/ui/disclosure";
+import { Notice } from "@opencoven/ui/components/ui/notice";
+import { DialogSurface } from "@opencoven/ui/components/ui/dialog-surface";
+import { MenuSurface } from "@opencoven/ui/components/ui/dropdown-menu";
+import {
+  Check,
+  CovenIconProvider,
+} from "@opencoven/ui/components/icon-provider";
+
+it("closes an expanded disclosure with Escape and returns focus to its summary", async () => {
+  const user = userEvent.setup();
+  render(
+    <Disclosure open summary="Activity">
+      <button>Inspect run</button>
+    </Disclosure>,
+  );
+  const action = screen.getByRole("button", { name: "Inspect run" });
+  action.focus();
+  await user.keyboard("{Escape}");
+  const summary = screen.getByText("Activity");
+  expect(summary.closest("details")).not.toHaveAttribute("open");
+  expect(summary).toHaveFocus();
+});
+
+it("honors the host glyph renderer inside a portaled menu", () => {
+  const { container } = render(
+    <CovenIconProvider renderer={({ glyph }) => <svg data-testid={glyph} />}>
+      {createPortal(
+        <MenuSurface aria-label="Actions" role="menu">
+          <Check />
+        </MenuSurface>,
+        document.body,
+      )}
+    </CovenIconProvider>,
+  );
+  const menu = screen.getByRole("menu", { name: "Actions" });
+  expect(container).not.toContainElement(menu);
+  expect(menu).toContainElement(screen.getByTestId("Check"));
+});
+
+it("preserves dialog naming, polite notices and urgent notices", () => {
+  render(
+    <DialogSurface aria-labelledby="heading">
+      <h2 id="heading">Workspace</h2>
+      <Notice>Saved</Notice>
+      <Notice role="alert">Disconnected</Notice>
+    </DialogSurface>,
+  );
+  expect(screen.getByRole("dialog", { name: "Workspace" })).toHaveAttribute(
+    "aria-modal",
+    "true",
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("Saved");
+  expect(screen.getByRole("alert")).toHaveTextContent("Disconnected");
+});
+
+it("retains list semantics and keeps row actions separately focusable", async () => {
+  const user = userEvent.setup();
+  render(
+    <ul>
+      <ListRow selected>
+        <button aria-current="true">Open note</button>
+        <button>More</button>
+      </ListRow>
+    </ul>,
+  );
+  expect(screen.getByRole("listitem")).toHaveAttribute("data-selected", "true");
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Open note" })).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole("button", { name: "More" })).toHaveFocus();
+});

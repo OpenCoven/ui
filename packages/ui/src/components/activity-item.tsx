@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "@opencoven/ui/components/icon-provider";
 
 import {
   ToolClassBadge,

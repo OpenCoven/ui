@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-hydrated",
+  "title": "Hydration state",
+  "description": "Indicates when a server-rendered control can handle client events.",
+  "files": [
+    {
+      "path": "packages/ui/src/lib/use-hydrated.ts",
+      "content": "\"use client\";\n\nimport { useSyncExternalStore } from \"react\";\n\nconst subscribe = () => () => undefined;\nconst clientReady = () => true;\nconst serverReady = () => false;\n\n/** Expose editable controls once the client can handle their first interaction. */\nexport function useHydrated() {\n  return useSyncExternalStore(subscribe, clientReady, serverReady);\n}\n",
+      "type": "registry:lib",
+      "target": "@lib/use-hydrated.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

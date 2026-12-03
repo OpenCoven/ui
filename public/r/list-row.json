@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "list-row",
+  "title": "List row",
+  "description": "A semantic list item with selection and focus-within treatments for its controls.",
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ui/list-row.tsx",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\ntype ListRowProps = ComponentProps<\"li\"> & { selected?: boolean };\n\nexport function ListRow({ selected, className, ...props }: ListRowProps) {\n  return (\n    <li\n      {...props}\n      data-slot=\"list-row\"\n      data-selected={selected || undefined}\n      className={cn(\n        \"relative flex min-w-0 items-center gap-2 rounded-md text-foreground focus-within:bg-muted hover:bg-muted data-[selected=true]:bg-accent\",\n        className,\n      )}\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/list-row.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

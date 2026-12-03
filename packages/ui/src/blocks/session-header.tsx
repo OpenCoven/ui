@@ -1,4 +1,4 @@
-import { GitBranch } from "lucide-react";
+import { GitBranch } from "@opencoven/ui/components/icon-provider";
 
 import { BudgetPill } from "@opencoven/ui/components/budget-pill";
 import {

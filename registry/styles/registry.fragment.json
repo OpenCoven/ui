@@ -11,6 +11,11 @@
           "path": "../../packages/ui/src/styles/globals.css",
           "type": "registry:theme",
           "target": "src/styles/opencoven.css"
+        },
+        {
+          "path": "../../packages/ui/src/styles/structure.css",
+          "type": "registry:theme",
+          "target": "src/styles/structure.css"
         }
       ],
       "meta": {

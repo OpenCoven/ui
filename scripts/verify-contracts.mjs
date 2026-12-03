@@ -24,7 +24,12 @@ const [
 ] = await Promise.all([
   read("components.json"),
   read("packages/ui/package.json"),
-  read("packages/ui/src/styles/globals.css"),
+  Promise.all([
+    read("packages/ui/src/styles/globals.css"),
+    read("packages/ui/src/styles/structure.css"),
+  ]).then(([entry, structure]) =>
+    entry.replace('@import "./structure.css";', structure),
+  ),
   read("apps/specimens/src/specimens.css"),
   read("apps/specimens/src/specimens-fixes.css"),
   read("apps/specimens/src/app.tsx"),
@@ -202,7 +207,10 @@ const assertions = [
         "const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;",
       ) &&
       specimenApp.includes(
-        "const packagePath = `@opencoven/ui/${sourceKind}/${specimen.id}`;",
+        'specimen.group === "Foundations" ? "components/ui" : sourceKind',
+      ) &&
+      specimenApp.includes(
+        "const packagePath = `@opencoven/ui/${sourceDirectory}/${specimen.id}`;",
       ) &&
       specimenApp.includes('.split("-")') &&
       specimenApp.includes(".toUpperCase()"),

@@ -408,7 +408,7 @@ async function auditSearchRecovery(client, scenario) {
       const input = document.querySelector(".specimen-search input");
       const bounds = input.getBoundingClientRect();
       return document.activeElement === input && input.value === "" &&
-        document.querySelectorAll(".specimen-card").length === 16 &&
+        document.querySelectorAll(".specimen-card").length === 20 &&
         bounds.top >= 0 && bounds.bottom <= innerHeight;
     })()`,
     "clear search restores visible input focus",
@@ -426,7 +426,7 @@ async function auditSearchRecovery(client, scenario) {
   await pressKey(client, "Escape", "Escape", 27);
   await waitForValue(
     client,
-    `document.querySelectorAll(".specimen-card").length === 16 &&
+    `document.querySelectorAll(".specimen-card").length === 20 &&
       document.activeElement === document.querySelector(".specimen-search input")`,
     "restored catalog",
   );
@@ -669,6 +669,7 @@ async function captureContactSheets(client, receipts, name) {
 }
 
 async function auditInventory(client, scenario) {
+  const registry = JSON.parse(await readFile("registry.json", "utf8"));
   const items = await evaluateValue(
     client,
     `[...document.querySelectorAll(".specimen-card")].map(card => ({ id: card.id, kind: card.dataset.kind }))`,
@@ -711,10 +712,12 @@ async function auditInventory(client, scenario) {
     })()`,
       true,
     );
-    const expected = await readFile(
-      `packages/ui/src/${item.kind}/${item.id}.tsx`,
-      "utf8",
+    const entry = registry.items.find(({ name }) => name === item.id);
+    const sourceFile = entry?.files.find(({ path }) =>
+      path.endsWith(`/${item.id}.tsx`),
     );
+    if (!sourceFile) throw new Error(`Missing registry source for ${item.id}`);
+    const expected = await readFile(sourceFile.path, "utf8");
     if (
       !result.stable ||
       !result.covers ||
@@ -1829,9 +1832,9 @@ try {
     }
     if (
       scenario.expected === "library" &&
-      (layout.cardCount !== 16 ||
-        layout.groupCount !== 3 ||
-        layout.stateFooterCount !== 16 ||
+      (layout.cardCount !== 20 ||
+        layout.groupCount !== 4 ||
+        layout.stateFooterCount !== layout.cardCount ||
         layout.statesTabCount !== 0 ||
         layout.libraryColumns.some((count) => count !== 1))
     ) {

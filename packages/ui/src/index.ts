@@ -30,6 +30,19 @@ export * from "./components/ui/progress";
 export * from "./components/ui/separator";
 export * from "./components/ui/tabs";
 export * from "./components/ui/textarea";
+export * from "./components/ui/switch";
 export * from "./components/ui/tooltip";
 
 export * from "./lib/utils";
+
+export {
+  CovenIconProvider,
+  type CovenGlyph,
+  type CovenGlyphProps,
+  type CovenIconRenderer,
+} from "./components/icon-provider";
+export * from "./components/ui/disclosure";
+export * from "./components/ui/notice";
+export * from "./components/ui/dialog-surface";
+export * from "./components/ui/list-row";
+export * from "./components/ui/segmented-control";

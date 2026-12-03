@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Bot, CornerDownLeft, PenLine } from "lucide-react";
+import {
+  Bot,
+  CornerDownLeft,
+  PenLine,
+} from "@opencoven/ui/components/icon-provider";
 
 import { AttachmentChip } from "@opencoven/ui/components/attachment-chip";
 import {

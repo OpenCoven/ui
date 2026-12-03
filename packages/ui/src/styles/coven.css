@@ -1,29 +1,8 @@
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("/fonts/inter/inter-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "EB Garamond";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/eb-garamond/eb-garamond-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/jetbrains-mono/jetbrains-mono-latin.woff2") format("woff2");
-}
+@import "./structure.css";
 
 /* Cave's Coven default typography/accents, with the docs UI's neutral surfaces. */
-:root[data-presentation="coven"] {
+:root[data-presentation="coven"],
+:root[data-theme="coven"] {
   --oc-bg: #f5f5f5;
   --oc-surface-1: #f1f1f1;
   --oc-surface-2: #ededed;
@@ -73,17 +52,21 @@
     var(--oc-presence) 8%,
     var(--oc-surface-1)
   );
-  --oc-font-display: Inter, "SF Pro Display", system-ui, sans-serif;
-  --oc-font-reading: Inter, "SF Pro Text", system-ui, sans-serif;
+  --oc-font-display:
+    var(--font-inter, Inter), "SF Pro Display", system-ui, sans-serif;
+  --oc-font-reading:
+    var(--font-inter, Inter), "SF Pro Text", system-ui, sans-serif;
   --oc-font-mono:
-    "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas,
-    monospace;
+    var(--font-jetbrains-mono, "JetBrains Mono"), "SFMono-Regular",
+    ui-monospace, Menlo, Monaco, Consolas, monospace;
   --oc-leading-heading: 1.05;
-  --oc-shadow-1: none;
+  /* A transparent shadow composes with the focus ring in Tailwind shadow lists. */
+  --oc-shadow-1: 0 0 transparent;
   --oc-shadow-2: 0 8px 24px
     color-mix(in oklch, oklch(0.45 0.01 291) 40%, transparent);
 
-  --font-editorial: "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --font-editorial:
+    var(--font-eb-garamond, "EB Garamond"), "Iowan Old Style", Georgia, serif;
   --popover: #fafafa;
   --accent: var(--oc-surface-2);
   --input: var(--oc-border-strong);
@@ -94,7 +77,8 @@
   --overlay: color-mix(in oklch, var(--oc-bg) 96%, transparent);
 }
 
-:root[data-presentation="coven"].dark {
+:root[data-presentation="coven"].dark,
+:root[data-theme="coven"][data-mode="dark"] {
   --oc-bg: #121212;
   --oc-surface-1: #191919;
   --oc-surface-2: #212121;

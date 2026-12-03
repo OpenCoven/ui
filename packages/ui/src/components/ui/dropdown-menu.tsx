@@ -1,8 +1,23 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 
 import { cn } from "@opencoven/ui/lib/utils";
+
+const surfaceClasses =
+  "rounded-md border border-border bg-popover text-popover-foreground shadow-[var(--elevation-2)] outline-none";
+
+/** Shared surface for consumers that already coordinate focus and positioning across portals. */
+function MenuSurface({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="menu-surface"
+      className={cn(surfaceClasses, className)}
+      {...props}
+    />
+  );
+}
 
 function DropdownMenu(props: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
@@ -32,7 +47,8 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 max-h-[var(--available-height)] min-w-52 origin-[var(--transform-origin)] overflow-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-[var(--elevation-2)] outline-none data-open:animate-in data-open:fade-in motion-reduce:transform-none",
+            surfaceClasses,
+            "z-50 max-h-[var(--available-height)] min-w-52 origin-[var(--transform-origin)] overflow-auto p-1 data-open:animate-in data-open:fade-in motion-reduce:transform-none",
             className,
           )}
           {...props}
@@ -74,6 +90,7 @@ function DropdownMenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
 }
 
 export {
+  MenuSurface,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,

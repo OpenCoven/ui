@@ -1,4 +1,4 @@
-import { Circle, TriangleAlert } from "lucide-react";
+import { Circle, TriangleAlert } from "@opencoven/ui/components/icon-provider";
 
 import { cn } from "@opencoven/ui/lib/utils";
 

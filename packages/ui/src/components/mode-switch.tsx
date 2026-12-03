@@ -1,8 +1,11 @@
 "use client";
 
+import { SegmentedControl } from "@opencoven/ui/components/ui/segmented-control";
+
 import { cn } from "@opencoven/ui/lib/utils";
 
 const MODES = ["chat", "do", "plan"] as const;
+const options = MODES.map((value) => ({ value, label: value }));
 type ComposerMode = (typeof MODES)[number];
 
 type ModeSwitchProps = {
@@ -21,37 +24,16 @@ function ModeSwitch({
   className,
 }: ModeSwitchProps) {
   return (
-    <div
+    <SegmentedControl
       data-slot="mode-switch"
-      data-density={density}
-      role="group"
       aria-label="Composer mode"
-      className={cn(
-        "inline-flex max-w-full flex-wrap rounded-md border border-border bg-card p-[3px]",
-        className,
-      )}
-    >
-      {MODES.map((mode) => {
-        const selected = value === mode;
-        return (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={selected}
-            disabled={disabled}
-            onClick={() => onValueChange(mode)}
-            className={cn(
-              "rounded-sm border border-transparent px-2.5 text-sm font-medium capitalize text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
-              density === "compact" ? "h-6 text-xs" : "h-7",
-              selected &&
-                "border-presence/25 bg-presence/12 font-semibold text-presence shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--presence)_22%,transparent)]",
-            )}
-          >
-            {mode}
-          </button>
-        );
-      })}
-    </div>
+      options={options}
+      value={value}
+      onValueChange={onValueChange}
+      density={density}
+      disabled={disabled}
+      className={cn("capitalize", className)}
+    />
   );
 }
 

@@ -1,4 +1,8 @@
-import { ArrowUp, CircleStop, ChevronDown } from "lucide-react";
+import {
+  ArrowUp,
+  CircleStop,
+  ChevronDown,
+} from "@opencoven/ui/components/icon-provider";
 
 import { Button } from "@opencoven/ui/components/ui/button";
 import { cn } from "@opencoven/ui/lib/utils";

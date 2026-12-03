@@ -34,6 +34,10 @@ import { ComponentPreview } from "./component-preview";
 import { Lab } from "./lab";
 import { labScenes } from "./lab-scenes";
 import {
+  ButtonExample,
+  SwitchExample,
+  TextareaExample,
+  SegmentedControlExample,
   CompletionPaletteExample,
   FailureSurfaceExample,
   SendControlExample,
@@ -51,7 +55,7 @@ function GitHubMark() {
 }
 
 type Scheme = "light" | "dark";
-type SpecimenGroup = "Composer" | "Run rail" | "Blocks";
+type SpecimenGroup = "Composer" | "Run rail" | "Foundations" | "Blocks";
 
 type Specimen = {
   id: string;
@@ -70,9 +74,14 @@ function preference(key: string, fallback: string) {
   }
 }
 
-const groupOrder: SpecimenGroup[] = ["Composer", "Run rail", "Blocks"];
+const groupOrder: SpecimenGroup[] = [
+  "Composer",
+  "Run rail",
+  "Foundations",
+  "Blocks",
+];
 const componentSources = import.meta.glob<string>(
-  "../../../packages/ui/src/{components,blocks}/*.tsx",
+  "../../../packages/ui/src/{components,components/ui,blocks}/*.tsx",
   { query: "?raw", import: "default", eager: true },
 );
 
@@ -86,6 +95,10 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
       id: "group-run-rail",
       description: "Execution evidence, limits, resources, and failure states.",
     },
+    Foundations: {
+      id: "group-foundations",
+      description: "Shared actions and settings controls.",
+    },
     Blocks: {
       id: "group-blocks",
       description: "Public components assembled into reusable agent workflows.",
@@ -94,18 +107,20 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
 
 function SpecimenCard({ specimen }: { specimen: Specimen }) {
   const sourceKind = specimen.group === "Blocks" ? "blocks" : "components";
+  const sourceDirectory =
+    specimen.group === "Foundations" ? "components/ui" : sourceKind;
   const headingId = `${specimen.id}-title`;
   const exportName = specimen.id
     .split("-")
     .map((part) => part[0]?.toUpperCase() + part.slice(1))
     .join("");
   const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;
-  const packagePath = `@opencoven/ui/${sourceKind}/${specimen.id}`;
+  const packagePath = `@opencoven/ui/${sourceDirectory}/${specimen.id}`;
   const importCode = `import { ${exportName} } from "${packagePath}";`;
   const labScene = labScenes.find((scene) => scene.source === specimen.id);
   const source =
     componentSources[
-      `../../../packages/ui/src/${sourceKind}/${specimen.id}.tsx`
+      `../../../packages/ui/src/${sourceDirectory}/${specimen.id}.tsx`
     ];
 
   return (
@@ -187,6 +202,40 @@ function useSpecimens() {
 
   return useMemo<Specimen[]>(
     () => [
+      {
+        id: "button",
+        title: "Button",
+        group: "Foundations",
+        description: "Actions with a shared hierarchy and focus treatment.",
+        states: "default, focus, disabled",
+        preview: <ButtonExample />,
+      },
+      {
+        id: "segmented-control",
+        title: "Segmented control",
+        group: "Foundations",
+        description:
+          "Use arrow keys to focus a layout or select a density. Enter or Space applies a focused layout.",
+        states: "selected, focus, disabled",
+        preview: <SegmentedControlExample />,
+      },
+      {
+        id: "textarea",
+        title: "Textarea",
+        group: "Foundations",
+        description: "A draft field that grows with its contents.",
+        states: "empty, editing, focus",
+        preview: <TextareaExample />,
+      },
+      {
+        id: "switch",
+        title: "Switch",
+        group: "Foundations",
+        description:
+          "A binary preference with a visible thumb and a stable label.",
+        states: "on, off, focus, disabled",
+        preview: <SwitchExample />,
+      },
       {
         id: "mode-switch",
         title: "Mode switch",

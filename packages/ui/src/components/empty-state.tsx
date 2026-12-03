@@ -1,11 +1,12 @@
-import { Inbox } from "lucide-react";
+import { Inbox } from "@opencoven/ui/components/icon-provider";
 import * as React from "react";
 
 import { cn } from "@opencoven/ui/lib/utils";
 
-type EmptyStateProps = React.ComponentProps<"div"> & {
-  title: string;
-  description: string;
+type EmptyStateProps = Omit<React.ComponentProps<"div">, "title"> & {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
   action?: React.ReactNode;
 };
 
@@ -13,6 +14,7 @@ function EmptyState({
   title,
   description,
   action,
+  icon = <Inbox aria-hidden="true" className="size-5 text-muted-foreground" />,
   className,
   ...props
 }: EmptyStateProps) {
@@ -25,11 +27,13 @@ function EmptyState({
       )}
       {...props}
     >
-      <Inbox aria-hidden="true" className="size-5 text-muted-foreground" />
-      <strong>{title}</strong>
-      <p className="m-0 max-w-sm text-sm text-muted-foreground">
-        {description}
-      </p>
+      {icon}
+      <div className="font-semibold">{title}</div>
+      {description != null && (
+        <div className="m-0 max-w-sm text-sm text-muted-foreground">
+          {description}
+        </div>
+      )}
       {action}
     </div>
   );

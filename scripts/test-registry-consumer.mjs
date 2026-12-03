@@ -145,9 +145,15 @@ function run(command, args) {
 }
 
 try {
-  const items = ["composer", "run-rail"];
+  const items = [
+    { name: "composer", directory: "blocks" },
+    { name: "run-rail", directory: "blocks" },
+    { name: "switch", directory: "ui" },
+    { name: "textarea", directory: "ui" },
+    { name: "segmented-control", directory: "ui" },
+  ];
   const itemUrls = items.map(
-    (item) => `http://127.0.0.1:${address.port}/${item}.json`,
+    ({ name }) => `http://127.0.0.1:${address.port}/${name}.json`,
   );
   await run("pnpm", [
     "exec",
@@ -161,20 +167,20 @@ try {
   await run("pnpm", ["--dir", consumer, "install", "--ignore-workspace"]);
   await run("pnpm", ["--dir", consumer, "exec", "tsc", "--noEmit"]);
 
-  for (const item of items) {
+  for (const { name, directory } of items) {
     const source = await readFile(
-      path.join(consumer, "src", "components", "blocks", `${item}.tsx`),
+      path.join(consumer, "src", "components", directory, `${name}.tsx`),
       "utf8",
     );
     if (source.includes("@opencoven/ui")) {
       throw new Error(
-        `Installed ${item} source retained package-internal aliases`,
+        `Installed ${name} source retained package-internal aliases`,
       );
     }
   }
 
   console.log(
-    `Clean consumer installed and type-checked ${items.join(" and ")}.`,
+    `Clean consumer installed and type-checked ${items.map(({ name }) => name).join(", ")}.`,
   );
 } finally {
   await new Promise((resolve, reject) =>

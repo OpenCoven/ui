@@ -1,0 +1,38 @@
+:root {
+  --oc-type--1: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+  --oc-type-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --oc-type-1: clamp(1.2rem, 1.08rem + 0.55vw, 1.5rem);
+  --oc-type-2: clamp(1.5rem, 1.28rem + 1vw, 2rem);
+  --oc-type-3: clamp(2rem, 1.55rem + 2vw, 3rem);
+  --oc-type-4: clamp(2.75rem, 1.9rem + 3.8vw, 5rem);
+  --oc-leading-reading: 1.62;
+  --oc-leading-heading: 1.05;
+  --oc-space-1: 0.25rem;
+  --oc-space-2: 0.5rem;
+  --oc-space-3: 0.75rem;
+  --oc-space-4: 1rem;
+  --oc-space-6: 1.5rem;
+  --oc-space-8: 2rem;
+  --oc-space-12: 3rem;
+  --oc-space-16: 4rem;
+  --oc-space-24: 6rem;
+  --density-control: 2rem;
+  --density-row: var(--oc-space-3);
+  --density-panel: var(--oc-space-6);
+  --density-gap: var(--oc-space-4);
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-4: 16px;
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --motion-slow: 320ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-density="compact"] {
+  --density-control: 1.75rem;
+  --density-row: var(--oc-space-2);
+  --density-panel: var(--oc-space-4);
+  --density-gap: var(--oc-space-2);
+}

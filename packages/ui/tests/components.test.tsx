@@ -131,7 +131,10 @@ describe("OpenCoven UI", () => {
 
   it("defines both densities, both schemes, exact radii, and reduced motion", async () => {
     const cssPath = path.resolve(process.cwd(), "src/styles/globals.css");
-    const css = await readFile(cssPath, "utf8");
+    const css = (await readFile(cssPath, "utf8")).replace(
+      '@import "./structure.css";',
+      await readFile(path.join(path.dirname(cssPath), "structure.css"), "utf8"),
+    );
 
     expect(css).toContain('[data-density="compact"]');
     expect(css).toContain(".dark");
