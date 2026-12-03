@@ -34,7 +34,7 @@ function FilePickerButton({
       data-density={density}
       className={cn(
         buttonVariants({ variant, density }),
-        "relative cursor-pointer has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/35 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
+        "relative cursor-pointer motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:min-w-11 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/35 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50",
         className,
       )}
     >
