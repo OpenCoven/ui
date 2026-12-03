@@ -23,7 +23,7 @@ const buttonVariants = cva(
         destructive:
           "border-destructive/35 bg-destructive/12 text-destructive hover:bg-destructive/20",
         "destructive-ghost": "text-destructive hover:bg-destructive/12",
-        link: "text-presence underline-offset-4 hover:underline",
+        link: "text-[color:color-mix(in_oklch,var(--presence,var(--foreground))_60%,var(--foreground))] underline-offset-4 hover:underline",
       },
       density: {
         default: "h-8 px-3",

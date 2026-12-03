@@ -436,6 +436,22 @@ async function auditSearchRecovery(client, scenario) {
 async function auditInteractions(client, scenario) {
   await auditNavigation(client, scenario);
   await auditSearchRecovery(client, scenario);
+  await clickElement(client, "#button button", "Save changes");
+  await waitForValue(
+    client,
+    'document.querySelector("#button button[data-variant=presence]").textContent.trim() === "Changes saved"',
+    "saved button state",
+  );
+  await evaluateValue(
+    client,
+    `document.querySelector('#button button[data-variant="link"]').focus()`,
+  );
+  await pressKey(client, " ", "Space", 32);
+  await waitForValue(
+    client,
+    'document.querySelector("#button button[data-variant=presence]").textContent.trim() === "Save changes"',
+    "keyboard reset via link button",
+  );
   await clickElement(client, ".scheme-control");
   await evaluateValue(
     client,
@@ -1464,6 +1480,17 @@ try {
             const resolvedPairs = pairs.map(([name, foreground, background, minimum]) =>
               [name, value(foreground), value(background), minimum]
             );
+            const link = document.querySelector('#button [data-variant="link"]');
+            if (link) {
+              // Reproduce a light consumer palette within an otherwise independent specimen.
+              const surface = document.createElement("div");
+              surface.style.cssText = "position:absolute;visibility:hidden;--presence:rgb(147 119 230);--foreground:rgb(46 37 49);background:rgb(250 243 252)";
+              const sample = link.cloneNode(true);
+              surface.append(sample);
+              document.body.append(surface);
+              resolvedPairs.push(["nested consumer link", getComputedStyle(sample).color, getComputedStyle(surface).backgroundColor, 4.5]);
+              surface.remove();
+            }
             const count = document.querySelector(".specimen-rail__nav small");
             if (count) {
               resolvedPairs.push(["navigation count", getComputedStyle(count).color, getComputedStyle(document.body).backgroundColor, 4.5]);
