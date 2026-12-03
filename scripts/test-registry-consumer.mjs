@@ -152,6 +152,7 @@ try {
     { name: "checkbox", directory: "ui" },
     { name: "textarea", directory: "ui" },
     { name: "segmented-control", directory: "ui" },
+    { name: "familiar-profile-card", directory: "" },
   ];
   const itemUrls = items.map(
     ({ name }) => `http://127.0.0.1:${address.port}/${name}.json`,

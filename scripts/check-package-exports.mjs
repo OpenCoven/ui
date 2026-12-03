@@ -33,6 +33,7 @@ const requiredExports = [
   "Checkbox",
   "RangeInput",
   "FilePickerButton",
+  "FamiliarProfileCard",
   "Switch",
   "SegmentedControl",
   "Tabs",
@@ -45,6 +46,18 @@ const requiredExports = [
   "ModeSwitch",
   "CompletionPalette",
 ];
+
+const familiarProfileCard = await import(
+  pathToFileURL(
+    path.join(packageRoot, "dist", "components", "familiar-profile-card.js"),
+  ).href
+);
+await access(
+  path.join(packageRoot, "dist", "components", "familiar-profile-card.d.ts"),
+);
+if (familiarProfileCard.FamiliarProfileCard !== publicApi.FamiliarProfileCard) {
+  throw new Error("FamiliarProfileCard package exports disagree");
+}
 
 const missing = requiredExports.filter((name) => !(name in publicApi));
 if (missing.length > 0) {

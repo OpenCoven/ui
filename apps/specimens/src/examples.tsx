@@ -26,6 +26,7 @@ import {
   EmptyState,
   ErrorState,
   FailureSurface,
+  FamiliarProfileCard,
   Input,
   MetricDisplay,
   ModeSwitch,
@@ -55,6 +56,31 @@ import {
   TooltipTrigger,
   TranscriptTurn,
 } from "@opencoven/ui";
+
+export function FamiliarProfileCardExample({
+  density = "default",
+}: {
+  density?: "default" | "compact";
+}) {
+  return (
+    <div className="w-full max-w-sm">
+      <FamiliarProfileCard
+        name="Mira Vale"
+        headingLevel={4}
+        portraitSrc="/specimens/mira-vale.webp"
+        role="Archive guide"
+        pronouns="they/them"
+        status="active"
+        description="Indexes field notes for a fictional observatory."
+        details={[
+          { label: "Sessions", value: 2 },
+          { label: "Last seen", value: "Just now" },
+        ]}
+        variant={density}
+      />
+    </div>
+  );
+}
 
 export function SegmentedControlExample() {
   const [view, setView] = useState<"table" | "board" | "timeline">("table");
