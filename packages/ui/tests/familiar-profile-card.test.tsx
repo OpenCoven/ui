@@ -69,3 +69,34 @@ it("renders a detail page heading and supporting fields", () => {
   expect(screen.getByText(/they\/them/)).toBeVisible();
   expect(screen.getByText("Keeps the index current.")).toBeVisible();
 });
+
+it("keeps a single native name link and an independent action on compact portrait tiles", async () => {
+  const activate = vi.fn();
+  const user = userEvent.setup();
+  render(
+    <FamiliarProfileCard
+      {...props}
+      variant="compact"
+      portraitSrc="/specimens/mira-vale.webp"
+      status="idle"
+      details={[
+        { label: "Channel", value: <a href="/channels/field">Field notes</a> },
+      ]}
+      renderName={(name) => <a href="/profiles/mira">{name}</a>}
+      actions={<button onClick={activate}>Pin familiar</button>}
+    />,
+  );
+  const card = screen.getByRole("article", { name: props.name });
+  expect(within(card).getByText("idle")).toBeVisible();
+  expect(within(card).getByText("Channel")).toBeInTheDocument();
+  await user.tab();
+  expect(within(card).getByRole("link", { name: props.name })).toHaveFocus();
+  await user.tab();
+  expect(within(card).getByRole("link", { name: "Field notes" })).toHaveFocus();
+  await user.tab();
+  expect(
+    within(card).getByRole("button", { name: "Pin familiar" }),
+  ).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(activate).toHaveBeenCalledOnce();
+});
