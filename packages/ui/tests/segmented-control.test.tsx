@@ -141,3 +141,49 @@ it("announces the saved radio on the server and enables selection on the client"
   for (const radio of html.querySelectorAll("button"))
     expect(radio).toBeDisabled();
 });
+
+it("leaves a required choice unanswered until the user selects an option", async () => {
+  const user = userEvent.setup();
+  const changed = vi.fn();
+  function Permissions() {
+    const [value, setValue] = useState<"read" | "full" | null>(null);
+    return (
+      <form aria-label="Workspace">
+        <SegmentedRadioGroup
+          aria-label="Access"
+          name="access"
+          required
+          options={[
+            { value: "read", label: "Read" },
+            { value: "full", label: "Full" },
+          ]}
+          value={value}
+          onValueChange={(next) => {
+            changed(next);
+            setValue(next);
+          }}
+        />
+        <button type="button" onClick={() => setValue(null)}>
+          Clear
+        </button>
+      </form>
+    );
+  }
+  render(<Permissions />);
+  const form = screen.getByRole<HTMLFormElement>("form", { name: "Workspace" });
+  const read = screen.getByRole("radio", { name: "Read" });
+  await user.tab();
+  expect(read).toHaveFocus();
+  expect(changed).not.toHaveBeenCalled();
+  expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+  expect(new FormData(form).has("access")).toBe(false);
+  expect(form.checkValidity()).toBe(false);
+  await user.keyboard(" ");
+  expect(read).toHaveAttribute("aria-checked", "true");
+  expect(new FormData(form).get("access")).toBe("read");
+  expect(form.checkValidity()).toBe(true);
+  await user.click(screen.getByRole("button", { name: "Clear" }));
+  expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+  expect(new FormData(form).has("access")).toBe(false);
+  expect(changed.mock.calls).toEqual([["read"]]);
+});

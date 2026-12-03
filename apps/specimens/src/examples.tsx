@@ -55,8 +55,8 @@ import {
 
 export function SegmentedControlExample() {
   const [view, setView] = useState<"table" | "board" | "timeline">("table");
-  const [density, setDensity] = useState<"comfortable" | "compact">(
-    "comfortable",
+  const [density, setDensity] = useState<"comfortable" | "compact" | null>(
+    null,
   );
   return (
     <div className="grid gap-4">

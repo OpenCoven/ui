@@ -85,12 +85,11 @@ function SegmentedControl<Value extends string>({
   );
 }
 
-type SegmentedRadioGroupProps<Value extends string> = Omit<
-  SegmentedControlProps<Value>,
-  "value"
-> & {
-  value: NoInfer<Value>;
-};
+type SegmentedRadioGroupProps<Value extends string> =
+  SegmentedControlProps<Value> & {
+    name?: string;
+    required?: boolean;
+  };
 
 function SegmentedRadioGroup<Value extends string>({
   options,
@@ -104,11 +103,13 @@ function SegmentedRadioGroup<Value extends string>({
 }: SegmentedRadioGroupProps<Value>) {
   const ready = useHydrated();
   return (
-    <RadioGroup<Value>
+    <RadioGroup<Value | null>
       data-slot="segmented-radio-group"
       {...props}
       value={value}
-      onValueChange={(next) => onValueChange(next)}
+      onValueChange={(next) => {
+        if (next !== null) onValueChange(next);
+      }}
       disabled={disabled || !ready}
       className={cn(groupClasses, className)}
       data-density={density}
