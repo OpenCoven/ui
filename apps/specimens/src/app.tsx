@@ -35,6 +35,7 @@ import { Lab } from "./lab";
 import { labScenes } from "./lab-scenes";
 import {
   ButtonExample,
+  FilePickerButtonExample,
   SwitchExample,
   TextareaExample,
   SegmentedControlExample,
@@ -209,6 +210,14 @@ function useSpecimens() {
         description: "Actions with a shared hierarchy and focus treatment.",
         states: "default, focus, disabled",
         preview: <ButtonExample />,
+      },
+      {
+        id: "file-picker-button",
+        title: "File picker button",
+        group: "Foundations",
+        description: "Choose a local file with the keyboard or pointer.",
+        states: "ready, focus, selected",
+        preview: <FilePickerButtonExample />,
       },
       {
         id: "segmented-control",

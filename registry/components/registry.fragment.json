@@ -410,6 +410,21 @@
       ]
     },
     {
+      "name": "file-picker-button",
+      "type": "registry:component",
+      "title": "File picker button",
+      "description": "A labeled native file chooser with shared button styling and visible keyboard focus.",
+      "dependencies": [],
+      "registryDependencies": ["button", "cn", "use-hydrated"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/file-picker-button.tsx",
+          "type": "registry:component",
+          "target": "@components/file-picker-button.tsx"
+        }
+      ]
+    },
+    {
       "name": "search-field",
       "type": "registry:component",
       "title": "Search field",

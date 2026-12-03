@@ -33,6 +33,7 @@ const inputs = [
   "send-control",
   "completion-palette",
   "attachment-chip",
+  "file-picker-button",
   "search-field",
 ];
 
