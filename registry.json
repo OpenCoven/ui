@@ -107,6 +107,26 @@
       }
     },
     {
+      "name": "range-input",
+      "type": "registry:ui",
+      "title": "Range input",
+      "description": "Native single-value slider with numeric steps, keyboard support and touch sizing.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/range-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/range-input.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "native"
+      }
+    },
+    {
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented control",

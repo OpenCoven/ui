@@ -37,6 +37,7 @@ import {
   ButtonExample,
   FilePickerButtonExample,
   CheckboxExample,
+  RangeInputExample,
   SwitchExample,
   TextareaExample,
   SegmentedControlExample,
@@ -228,6 +229,14 @@ function useSpecimens() {
         description: "A draft field that grows with its contents.",
         states: "empty, editing, focus",
         preview: <TextareaExample />,
+      },
+      {
+        id: "range-input",
+        title: "Range input",
+        group: "Foundations",
+        description: "Adjust a numeric value within a fixed range.",
+        states: "default, focus, disabled",
+        preview: <RangeInputExample />,
       },
       {
         id: "checkbox",

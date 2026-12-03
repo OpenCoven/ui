@@ -51,7 +51,7 @@ describe("catalog navigation", () => {
     expect(
       container.querySelector(".specimen-card__meta [data-slot=badge]"),
     ).toBeNull();
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(22);
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(23);
   });
 
   it("keeps documentation headings free of repeated decorative labels", () => {
@@ -106,7 +106,7 @@ describe("catalog navigation", () => {
     fireEvent.click(search.getByRole("button", { name: "Clear search" }));
     expect(input).toHaveValue("");
     expect(input).toHaveFocus();
-    expect(document.querySelectorAll(".specimen-card")).toHaveLength(22);
+    expect(document.querySelectorAll(".specimen-card")).toHaveLength(23);
     expect(search.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 
@@ -190,7 +190,7 @@ describe("catalog navigation", () => {
       name: "Component navigation",
     });
     const cards = [...container.querySelectorAll(".specimen-card")];
-    expect(cards).toHaveLength(22);
+    expect(cards).toHaveLength(23);
     expect(within(navigation).getAllByRole("link")).toHaveLength(
       cards.length + 1,
     );
@@ -203,7 +203,7 @@ describe("catalog navigation", () => {
     for (const [name, count] of [
       ["Composer", 5],
       ["Run rail", 8],
-      ["Foundations", 5],
+      ["Foundations", 6],
       ["Blocks", 4],
     ] as const) {
       expect(
@@ -248,7 +248,7 @@ describe("catalog navigation", () => {
     const { container } = render(<App />);
     const search = screen.getByPlaceholderText("Search components…");
     const status = screen.getByRole("status", { name: "Search results" });
-    expect(status).toHaveTextContent("All 22 components");
+    expect(status).toHaveTextContent("All 23 components");
     fireEvent.change(search, { target: { value: "Completion palette" } });
     expect(status).toHaveTextContent("1 result");
     fireEvent.change(search, { target: { value: "no-such-component" } });
@@ -257,8 +257,8 @@ describe("catalog navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(search).toHaveValue("");
     expect(search).toHaveFocus();
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(22);
-    expect(status).toHaveTextContent("All 22 components");
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(23);
+    expect(status).toHaveTextContent("All 23 components");
     expect(
       screen.queryByRole("button", { name: "Clear search" }),
     ).not.toBeInTheDocument();
@@ -274,7 +274,7 @@ describe("catalog navigation", () => {
     expect(search).toHaveFocus();
     expect(
       screen.getByRole("status", { name: "Search results" }),
-    ).toHaveTextContent("All 22 components");
+    ).toHaveTextContent("All 23 components");
   });
 
   it("does not clear an in-progress text composition with Escape", () => {
@@ -290,7 +290,7 @@ describe("catalog navigation", () => {
     const articles = [
       ...container.querySelectorAll<HTMLElement>(".specimen-card"),
     ];
-    expect(articles).toHaveLength(22);
+    expect(articles).toHaveLength(23);
     for (const article of articles) {
       const heading = within(article).getByRole("heading", { level: 3 });
       expect(

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   ActivityItem,
   AttachmentChip,
@@ -31,6 +31,7 @@ import {
   ModeSwitch,
   PlanRow,
   Progress,
+  RangeInput,
   ResourceRow,
   RunRail,
   FilePickerButton,
@@ -80,6 +81,34 @@ export function SegmentedControlExample() {
         ]}
         value={density}
         onValueChange={setDensity}
+      />
+    </div>
+  );
+}
+
+export function RangeInputExample() {
+  const id = useId();
+  const [intensity, setIntensity] = useState(40);
+  return (
+    <div className="grid w-full max-w-xs gap-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-medium">
+          Intensity
+        </label>
+        <output
+          htmlFor={id}
+          className="text-sm tabular-nums text-muted-foreground"
+        >
+          {intensity}%
+        </output>
+      </div>
+      <RangeInput
+        id={id}
+        min={10}
+        max={80}
+        value={intensity}
+        aria-valuetext={`${intensity} percent`}
+        onChange={(event) => setIntensity(event.currentTarget.valueAsNumber)}
       />
     </div>
   );

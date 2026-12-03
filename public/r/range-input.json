@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "range-input",
+  "title": "Range input",
+  "description": "Native single-value slider with numeric steps, keyboard support and touch sizing.",
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ui/range-input.tsx",
+      "content": "import type { ComponentProps } from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype RangeInputProps = Omit<\n  ComponentProps<\"input\">,\n  \"type\" | \"children\" | \"multiple\"\n> & {\n  density?: \"default\" | \"compact\";\n};\n\nfunction RangeInput({\n  className,\n  density = \"default\",\n  ...props\n}: RangeInputProps) {\n  return (\n    <input\n      {...props}\n      type=\"range\"\n      data-slot=\"range-input\"\n      data-density={density}\n      className={cn(\n        \"w-full min-w-0 cursor-pointer rounded-sm accent-presence focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11\",\n        density === \"compact\" ? \"h-6\" : \"h-8\",\n        className,\n      )}\n    />\n  );\n}\n\nexport { RangeInput, type RangeInputProps };\n",
+      "type": "registry:ui",
+      "target": "@ui/range-input.tsx"
+    }
+  ],
+  "meta": {
+    "primitive": "native"
+  },
+  "type": "registry:ui"
+}
