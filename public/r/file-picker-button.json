@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-picker-button",
+  "title": "File picker button",
+  "description": "A labeled native file chooser with shared button styling and visible keyboard focus.",
+  "dependencies": [],
+  "registryDependencies": [
+    "@opencoven/button",
+    "@opencoven/cn",
+    "@opencoven/use-hydrated"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/file-picker-button.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentPropsWithRef, ReactNode } from \"react\";\nimport { buttonVariants } from \"@/components/ui/button\";\nimport { useHydrated } from \"@/lib/use-hydrated\";\nimport { cn } from \"@/lib/utils\";\n\ntype FilePickerButtonProps = Omit<\n  ComponentPropsWithRef<\"input\">,\n  \"type\" | \"children\" | \"value\" | \"defaultValue\" | \"hidden\"\n> &\n  Pick<\n    NonNullable<Parameters<typeof buttonVariants>[0]>,\n    \"variant\" | \"density\"\n  > & {\n    children: ReactNode;\n  };\n\nfunction FilePickerButton({\n  children,\n  className,\n  variant = \"outline\",\n  density = \"default\",\n  disabled,\n  onChange,\n  ...inputProps\n}: FilePickerButtonProps) {\n  const ready = useHydrated();\n  const unavailable = disabled || (onChange != null && !ready);\n  return (\n    <label\n      data-slot=\"file-picker-button\"\n      data-variant={variant}\n      data-density={density}\n      className={cn(\n        buttonVariants({ variant, density }),\n        \"relative cursor-pointer motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:min-w-11 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/35 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50\",\n        className,\n      )}\n    >\n      {children}\n      <input\n        tabIndex={0}\n        {...inputProps}\n        type=\"file\"\n        className=\"sr-only\"\n        disabled={unavailable}\n        onChange={onChange}\n      />\n    </label>\n  );\n}\n\nexport { FilePickerButton, type FilePickerButtonProps };\n",
+      "type": "registry:component",
+      "target": "@components/file-picker-button.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

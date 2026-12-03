@@ -32,6 +32,7 @@ import {
   Progress,
   ResourceRow,
   RunRail,
+  FilePickerButton,
   SearchField,
   SendControl,
   SegmentedControl,
@@ -326,6 +327,33 @@ export function AttachmentChipExample() {
         <Button onClick={() => setAttached(true)}>Restore attachment</Button>
       )}
       <AttachmentChip name="preview.png" state="uploading" progress={62} />
+    </div>
+  );
+}
+
+export function FilePickerButtonExample({
+  density,
+}: {
+  density?: "compact" | "default";
+}) {
+  const [filename, setFilename] = useState("");
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <FilePickerButton
+        density={density}
+        accept="image/*"
+        onChange={(event) =>
+          setFilename(event.currentTarget.files?.[0]?.name ?? "")
+        }
+      >
+        Choose image
+      </FilePickerButton>
+      <span
+        role="status"
+        className="min-w-0 truncate text-sm text-muted-foreground"
+      >
+        {filename}
+      </span>
     </div>
   );
 }

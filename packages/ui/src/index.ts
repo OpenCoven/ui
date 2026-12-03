@@ -15,6 +15,7 @@ export * from "./components/metric-display";
 export * from "./components/mode-switch";
 export * from "./components/plan-row";
 export * from "./components/resource-row";
+export * from "./components/file-picker-button";
 export * from "./components/search-field";
 export * from "./components/send-control";
 export * from "./components/status-indicator";

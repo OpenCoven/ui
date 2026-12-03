@@ -35,6 +35,7 @@ import { Lab } from "./lab";
 import { labScenes } from "./lab-scenes";
 import {
   ButtonExample,
+  FilePickerButtonExample,
   SwitchExample,
   TextareaExample,
   SegmentedControlExample,
@@ -282,6 +283,14 @@ function useSpecimens() {
             <AttachmentChip name="trace.har" state="failed" meta="too large" />
           </div>
         ),
+      },
+      {
+        id: "file-picker-button",
+        title: "File picker button",
+        group: "Composer",
+        description: "Choose a local file with the keyboard or pointer.",
+        states: "ready, focus, selected",
+        preview: <FilePickerButtonExample />,
       },
       {
         id: "metric-display",
