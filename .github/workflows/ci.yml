@@ -25,3 +25,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Verify link contrast and keyboard activation in the built specimen
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          node scripts/serve-dist.mjs apps/specimens/dist 4321 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4321/
+          BASE_URL=http://127.0.0.1:4321 node scripts/verify-link-button.mjs

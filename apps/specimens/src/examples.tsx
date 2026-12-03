@@ -179,7 +179,7 @@ export function ButtonExample() {
       <Button variant="destructive-ghost" onClick={() => setSaved(false)}>
         Discard
       </Button>
-      <Button variant="outline" onClick={() => setSaved(false)}>
+      <Button variant="link" onClick={() => setSaved(false)}>
         Reset
       </Button>
       <Button disabled>Disabled</Button>
