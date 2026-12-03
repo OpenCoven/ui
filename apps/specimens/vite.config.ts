@@ -11,9 +11,9 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: "@opencoven/ui/globals.css",
+        find: /^@opencoven\/ui\/(globals|coven)\.css$/,
         replacement: new URL(
-          "../../packages/ui/src/styles/globals.css",
+          "../../packages/ui/src/styles/$1.css",
           import.meta.url,
         ).pathname,
       },

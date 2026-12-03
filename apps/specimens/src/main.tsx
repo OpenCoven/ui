@@ -2,7 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@opencoven/ui/globals.css";
-import "./coven-theme.css";
+import "@opencoven/ui/coven.css";
+import "./fonts.css";
 import "./specimens.css";
 import "./specimens-fixes.css";
 import "./lab.css";

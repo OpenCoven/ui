@@ -51,7 +51,7 @@ describe("catalog navigation", () => {
     expect(
       container.querySelector(".specimen-card__meta [data-slot=badge]"),
     ).toBeNull();
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(16);
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(20);
   });
 
   it("keeps documentation headings free of repeated decorative labels", () => {
@@ -62,7 +62,7 @@ describe("catalog navigation", () => {
     expect(screen.queryByText("Complete surfaces")).toBeNull();
     expect(container.querySelector(".catalog-group__count")).toBeNull();
     expect(container.querySelector(".specimen-rail__nav small")).toBeNull();
-    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(3);
+    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(4);
   });
 
   it.each([
@@ -87,6 +87,13 @@ describe("catalog navigation", () => {
       'import { ModeSwitch } from "@opencoven/ui/components/mode-switch";',
     );
     expect(specimen.queryByRole("tab", { name: "React API" })).toBeNull();
+    const foundation = within(
+      screen.getByRole("article", { name: /^Switch$/ }),
+    );
+    fireEvent.click(foundation.getByRole("tab", { name: "Import" }));
+    expect(foundation.getByLabelText("Import Switch")).toHaveTextContent(
+      'import { Switch } from "@opencoven/ui/components/ui/switch";',
+    );
   });
 
   it("keeps search clearing beside the query and restores input focus", () => {
@@ -99,7 +106,7 @@ describe("catalog navigation", () => {
     fireEvent.click(search.getByRole("button", { name: "Clear search" }));
     expect(input).toHaveValue("");
     expect(input).toHaveFocus();
-    expect(document.querySelectorAll(".specimen-card")).toHaveLength(16);
+    expect(document.querySelectorAll(".specimen-card")).toHaveLength(20);
     expect(search.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 
@@ -183,8 +190,10 @@ describe("catalog navigation", () => {
       name: "Component navigation",
     });
     const cards = [...container.querySelectorAll(".specimen-card")];
-    expect(cards).toHaveLength(16);
-    expect(within(navigation).getAllByRole("link")).toHaveLength(17);
+    expect(cards).toHaveLength(20);
+    expect(within(navigation).getAllByRole("link")).toHaveLength(
+      cards.length + 1,
+    );
     for (const card of cards) {
       const title = card.querySelector("h3")!.textContent!;
       expect(
@@ -194,6 +203,7 @@ describe("catalog navigation", () => {
     for (const [name, count] of [
       ["Composer", 4],
       ["Run rail", 8],
+      ["Foundations", 4],
       ["Blocks", 4],
     ] as const) {
       expect(
@@ -205,7 +215,7 @@ describe("catalog navigation", () => {
     expect(
       screen.getByRole("combobox", { name: "Jump to component" }),
     ).toHaveValue("library-overview");
-    expect(screen.getAllByRole("option")).toHaveLength(17);
+    expect(screen.getAllByRole("option")).toHaveLength(cards.length + 1);
   });
 
   it("keeps sidebar, mobile choices and context links aligned with search results", () => {
@@ -238,7 +248,7 @@ describe("catalog navigation", () => {
     const { container } = render(<App />);
     const search = screen.getByPlaceholderText("Search components…");
     const status = screen.getByRole("status", { name: "Search results" });
-    expect(status).toHaveTextContent("All 16 components");
+    expect(status).toHaveTextContent("All 20 components");
     fireEvent.change(search, { target: { value: "Completion palette" } });
     expect(status).toHaveTextContent("1 result");
     fireEvent.change(search, { target: { value: "no-such-component" } });
@@ -247,8 +257,8 @@ describe("catalog navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(search).toHaveValue("");
     expect(search).toHaveFocus();
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(16);
-    expect(status).toHaveTextContent("All 16 components");
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(20);
+    expect(status).toHaveTextContent("All 20 components");
     expect(
       screen.queryByRole("button", { name: "Clear search" }),
     ).not.toBeInTheDocument();
@@ -264,7 +274,7 @@ describe("catalog navigation", () => {
     expect(search).toHaveFocus();
     expect(
       screen.getByRole("status", { name: "Search results" }),
-    ).toHaveTextContent("All 16 components");
+    ).toHaveTextContent("All 20 components");
   });
 
   it("does not clear an in-progress text composition with Escape", () => {
@@ -280,7 +290,7 @@ describe("catalog navigation", () => {
     const articles = [
       ...container.querySelectorAll<HTMLElement>(".specimen-card"),
     ];
-    expect(articles).toHaveLength(16);
+    expect(articles).toHaveLength(20);
     for (const article of articles) {
       const heading = within(article).getByRole("heading", { level: 3 });
       expect(

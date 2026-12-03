@@ -6,12 +6,13 @@
       "type": "registry:block",
       "title": "Composer",
       "description": "Intent-taking surface with draft, attachments, tools, mode guidance, model, and send state.",
-      "dependencies": ["lucide-react"],
+      "dependencies": [],
       "registryDependencies": [
         "attachment-chip",
         "mode-switch",
         "send-control",
-        "textarea"
+        "textarea",
+        "icon-provider"
       ],
       "files": [
         {
@@ -30,7 +31,7 @@
       "type": "registry:block",
       "title": "Run rail",
       "description": "Live metrics, optional plan and changed files, activity, context-window use, and budget.",
-      "dependencies": ["lucide-react"],
+      "dependencies": [],
       "registryDependencies": [
         "activity-item",
         "budget-pill",
@@ -38,7 +39,8 @@
         "metric-display",
         "plan-row",
         "resource-row",
-        "card"
+        "card",
+        "icon-provider"
       ],
       "files": [
         {
@@ -74,8 +76,13 @@
       "type": "registry:block",
       "title": "Session header",
       "description": "Task title, branch, execution state, and budget in one line.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["budget-pill", "status-indicator", "cn"],
+      "dependencies": [],
+      "registryDependencies": [
+        "budget-pill",
+        "status-indicator",
+        "cn",
+        "icon-provider"
+      ],
       "files": [
         {
           "path": "../../packages/ui/src/blocks/session-header.tsx",

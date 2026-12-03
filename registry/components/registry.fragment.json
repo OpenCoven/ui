@@ -7,7 +7,7 @@
       "title": "Button",
       "description": "Base UI button with Coven action and density variants.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["cn", "coven-theme"],
+      "registryDependencies": ["cn", "coven-theme", "use-hydrated"],
       "files": [
         {
           "path": "../../packages/ui/src/components/ui/button.tsx",
@@ -15,7 +15,9 @@
           "target": "@ui/button.tsx"
         }
       ],
-      "meta": { "primitive": "Base UI" }
+      "meta": {
+        "primitive": "Base UI"
+      }
     },
     {
       "name": "input",
@@ -30,14 +32,52 @@
           "target": "@ui/input.tsx"
         }
       ],
-      "meta": { "primitive": "native" }
+      "meta": {
+        "primitive": "native"
+      }
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "Single-selection button group with keyboard navigation and responsive density.",
+      "registryDependencies": ["cn", "coven-theme", "use-hydrated"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "@ui/segmented-control.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI"
+      },
+      "dependencies": ["@base-ui/react"]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Accessible binary setting with a visible thumb and compact density.",
+      "registryDependencies": ["cn", "coven-theme", "use-hydrated"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/switch.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI"
+      },
+      "dependencies": ["@base-ui/react"]
     },
     {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Native multiline input with Coven semantic states.",
-      "registryDependencies": ["cn", "coven-theme"],
+      "description": "Multiline input with optional content sizing and hydration-safe controlled editing.",
+      "registryDependencies": ["cn", "coven-theme", "use-hydrated"],
       "files": [
         {
           "path": "../../packages/ui/src/components/ui/textarea.tsx",
@@ -45,7 +85,9 @@
           "target": "@ui/textarea.tsx"
         }
       ],
-      "meta": { "primitive": "native" }
+      "meta": {
+        "primitive": "native"
+      }
     },
     {
       "name": "badge",
@@ -75,7 +117,9 @@
           "target": "@ui/progress.tsx"
         }
       ],
-      "meta": { "primitive": "native ARIA" }
+      "meta": {
+        "primitive": "native ARIA"
+      }
     },
     {
       "name": "separator",
@@ -105,7 +149,9 @@
           "target": "@ui/tabs.tsx"
         }
       ],
-      "meta": { "primitive": "Base UI" }
+      "meta": {
+        "primitive": "Base UI"
+      }
     },
     {
       "name": "tooltip",
@@ -121,7 +167,9 @@
           "target": "@ui/tooltip.tsx"
         }
       ],
-      "meta": { "primitive": "Base UI" }
+      "meta": {
+        "primitive": "Base UI"
+      }
     },
     {
       "name": "dropdown-menu",
@@ -137,7 +185,9 @@
           "target": "@ui/dropdown-menu.tsx"
         }
       ],
-      "meta": { "primitive": "Base UI" }
+      "meta": {
+        "primitive": "Base UI"
+      }
     },
     {
       "name": "card",
@@ -158,7 +208,7 @@
       "type": "registry:component",
       "title": "Mode switch",
       "description": "Composer authority selector with pressed-state semantics.",
-      "registryDependencies": ["cn", "coven-theme"],
+      "registryDependencies": ["segmented-control"],
       "files": [
         {
           "path": "../../packages/ui/src/components/mode-switch.tsx",
@@ -166,15 +216,17 @@
           "target": "@components/mode-switch.tsx"
         }
       ],
-      "meta": { "primitive": "native" }
+      "meta": {
+        "primitive": "Base UI"
+      }
     },
     {
       "name": "send-control",
       "type": "registry:component",
       "title": "Send control",
       "description": "One filled action control with a stable running state.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["button"],
+      "dependencies": [],
+      "registryDependencies": ["button", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/send-control.tsx",
@@ -202,8 +254,8 @@
       "type": "registry:component",
       "title": "Attachment chip",
       "description": "Ready, uploading, and failed attachment states.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["button", "progress", "cn"],
+      "dependencies": [],
+      "registryDependencies": ["button", "progress", "cn", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/attachment-chip.tsx",
@@ -231,8 +283,8 @@
       "type": "registry:component",
       "title": "Status indicator",
       "description": "Icon and label state indicator that never relies on color alone.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["cn", "coven-theme"],
+      "dependencies": [],
+      "registryDependencies": ["cn", "coven-theme", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/status-indicator.tsx",
@@ -274,8 +326,8 @@
       "type": "registry:component",
       "title": "Activity item",
       "description": "Append-only tool activity with target and duration.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["tool-class-badge", "cn"],
+      "dependencies": [],
+      "registryDependencies": ["tool-class-badge", "cn", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/activity-item.tsx",
@@ -289,8 +341,8 @@
       "type": "registry:component",
       "title": "Resource row",
       "description": "Direction-aware file or context resource row.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["cn", "coven-theme"],
+      "dependencies": [],
+      "registryDependencies": ["cn", "coven-theme", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/resource-row.tsx",
@@ -318,8 +370,8 @@
       "type": "registry:component",
       "title": "Failure surface",
       "description": "Durable command failure receipt with explicit actions.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["button", "card", "cn"],
+      "dependencies": [],
+      "registryDependencies": ["button", "card", "cn", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/failure-surface.tsx",
@@ -347,8 +399,8 @@
       "type": "registry:component",
       "title": "Budget pill",
       "description": "Normal, warning, and over-budget spend state.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["cn", "coven-theme"],
+      "dependencies": [],
+      "registryDependencies": ["cn", "coven-theme", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/budget-pill.tsx",
@@ -362,8 +414,8 @@
       "type": "registry:component",
       "title": "Search field",
       "description": "Search input with icon, accessible label, and optional shortcut.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["input", "cn"],
+      "dependencies": [],
+      "registryDependencies": ["input", "cn", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/search-field.tsx",
@@ -377,8 +429,8 @@
       "type": "registry:component",
       "title": "Empty state",
       "description": "Actionable empty state with plain-language guidance.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["cn", "coven-theme"],
+      "dependencies": [],
+      "registryDependencies": ["cn", "coven-theme", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/empty-state.tsx",
@@ -392,13 +444,83 @@
       "type": "registry:component",
       "title": "Error state",
       "description": "Persistent error state with a corrective next action.",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["cn", "coven-theme"],
+      "dependencies": [],
+      "registryDependencies": ["cn", "coven-theme", "icon-provider"],
       "files": [
         {
           "path": "../../packages/ui/src/components/error-state.tsx",
           "type": "registry:component",
           "target": "@components/error-state.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-provider",
+      "type": "registry:component",
+      "title": "Icon provider",
+      "description": "Provide product glyphs to shared components, including portaled menus.",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/icon-provider.tsx",
+          "type": "registry:component",
+          "target": "@components/icon-provider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "title": "Disclosure",
+      "type": "registry:ui",
+      "description": "Native disclosure with a focusable summary and Escape dismissal.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/disclosure.tsx",
+          "type": "registry:ui",
+          "target": "@ui/disclosure.tsx"
+        }
+      ]
+    },
+    {
+      "name": "notice",
+      "title": "Notice",
+      "type": "registry:ui",
+      "description": "An inline notification with a semantic live region.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/notice.tsx",
+          "type": "registry:ui",
+          "target": "@ui/notice.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog-surface",
+      "title": "Dialog surface",
+      "type": "registry:ui",
+      "description": "A modal surface for a host-owned dialog and focus trap.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/dialog-surface.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dialog-surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "list-row",
+      "title": "List row",
+      "type": "registry:ui",
+      "description": "A semantic list item with selection and focus-within treatments for its controls.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/list-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/list-row.tsx"
         }
       ]
     }

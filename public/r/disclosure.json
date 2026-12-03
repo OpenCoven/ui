@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "disclosure",
+  "title": "Disclosure",
+  "description": "Native disclosure with a focusable summary and Escape dismissal.",
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ui/disclosure.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentProps, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\ntype DisclosureProps = Omit<ComponentProps<\"details\">, \"title\"> & {\n  summary: ReactNode;\n  summaryClassName?: string;\n  bodyClassName?: string;\n};\n\nexport function Disclosure({\n  summary,\n  children,\n  className,\n  summaryClassName,\n  bodyClassName,\n  onKeyDown,\n  ...props\n}: DisclosureProps) {\n  return (\n    <details\n      {...props}\n      data-slot=\"disclosure\"\n      className={cn(\"rounded-md border border-border bg-card\", className)}\n      onKeyDown={(event) => {\n        onKeyDown?.(event);\n        if (\n          event.defaultPrevented ||\n          event.key !== \"Escape\" ||\n          !event.currentTarget.open\n        )\n          return;\n        event.preventDefault();\n        event.stopPropagation();\n        event.currentTarget.open = false;\n        event.currentTarget\n          .querySelector<HTMLElement>(\":scope > summary\")\n          ?.focus();\n      }}\n    >\n      <summary\n        data-slot=\"disclosure-trigger\"\n        className={cn(\n          \"cursor-pointer rounded-md px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring\",\n          summaryClassName,\n        )}\n      >\n        {summary}\n      </summary>\n      <div\n        data-slot=\"disclosure-body\"\n        className={cn(\"px-3 pb-3 text-sm\", bodyClassName)}\n      >\n        {children}\n      </div>\n    </details>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/disclosure.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

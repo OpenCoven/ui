@@ -20,7 +20,7 @@ quietly drift back into copied HTML.
 | Density         | `default` and explicit `compact` variants     |
 | Language        | Strict TypeScript                             |
 | Styling         | Tailwind CSS 4 and CSS custom properties      |
-| Icons           | Lucide                                        |
+| Icons           | Lucide by default, Phosphor in Cave           |
 | Distribution    | `@opencoven/ui` package and shadcn registry   |
 
 Zinc supplies scaffold structure only. The package's colors and display/reading/mono font roles,
@@ -29,6 +29,8 @@ brand profile. Package fonts use its local/system fallback stacks without
 bundled font files or third-party font requests. Components consume semantic tokens such
 as `background`, `card`, `presence`, `success`, and the canonical
 `tool-read`/`tool-write`/`tool-exec`/`tool-net` mappings.
+
+Cave installs its Phosphor renderer through `CovenIconProvider` at the application root. Shared controls use semantic glyph names so nested and portaled controls inherit the host’s icon family. Consumers can use the same public component exports in a linked development checkout and a versioned production build. The `ui-vVERSION` release workflow publishes the checked package tarball and its GitHub asset digest.
 
 ## Workspace
 
@@ -62,7 +64,7 @@ The catalog retains the original `index.html` proportions: a 248px component
 sidebar, flexible main column, and 216px context rail within a 1680px shell.
 Main gutters follow the original `clamp(24px, 5vw, 72px)`. Below 1281px the
 context rail disappears and the sidebar becomes 232px; at 880px and below, a
-native grouped picker replaces the sidebar. All 16 component and block links
+native grouped picker replaces the sidebar. All 20 component and block links
 share the rendered catalog's inventory and search results. Hash links support
 direct navigation, while the selected entry follows page scrolling.
 
@@ -78,7 +80,7 @@ The Cave reference is
 [`foundations.css` at `47afd756`](https://github.com/OpenCoven/coven-cave/blob/47afd75644ad9e28136f480b4185409541adb68f/src/styles/globals/foundations.css).
 Color conveys interaction or semantic state, not catalog categories.
 Dark is the initial scheme; saved light preferences are respected.
-`coven-theme.css` scopes these aliases to the app, including portaled menus.
+The public `@opencoven/ui/coven.css` stylesheet supplies the same presentation to the specimen and Cave, including portaled menus. Consumers opt in at the document root with `data-presentation="coven"` and the `dark` class or Cave’s `data-theme="coven"` and `data-mode` attributes. Applications supply local font faces.
 The official mark, shared spacing scale, and public package/registry tokens stay
 unchanged.
 

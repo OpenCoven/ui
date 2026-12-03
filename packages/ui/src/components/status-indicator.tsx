@@ -1,4 +1,9 @@
-import { Check, Circle, LoaderCircle, TriangleAlert } from "lucide-react";
+import {
+  Check,
+  Circle,
+  LoaderCircle,
+  TriangleAlert,
+} from "@opencoven/ui/components/icon-provider";
 import * as React from "react";
 
 import { cn } from "@opencoven/ui/lib/utils";

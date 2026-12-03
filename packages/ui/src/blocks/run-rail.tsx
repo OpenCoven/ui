@@ -21,7 +21,7 @@ import {
   Files,
   ListChecks,
   ShieldCheck,
-} from "lucide-react";
+} from "@opencoven/ui/components/icon-provider";
 
 type RunRailProps = {
   metrics: MetricDisplayProps[];

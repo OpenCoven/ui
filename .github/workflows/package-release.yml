@@ -1,0 +1,41 @@
+name: Release OpenCoven UI package
+on:
+  push:
+    tags: ["ui-v*"]
+permissions:
+  contents: write
+concurrency:
+  group: ui-package-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Pack and publish the checked tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./packages/ui/package.json').version")
+          test "$GITHUB_REF_NAME" = "ui-v$version"
+          asset="opencoven-ui-$version.tgz"
+          pnpm --filter @opencoven/ui pack --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir existing
+            cmp "$asset" "existing/$asset"
+            exit 0
+          fi
+          args=()
+          [[ "$version" != *-* ]] || args+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" "$asset" --repo "$GITHUB_REPOSITORY" --verify-tag --title "OpenCoven UI $version" --generate-notes "${args[@]}"

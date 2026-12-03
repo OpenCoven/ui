@@ -21,6 +21,19 @@
       ]
     },
     {
+      "name": "use-hydrated",
+      "type": "registry:hook",
+      "title": "Hydration state",
+      "description": "Indicates when a server-rendered control can handle client events.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/use-hydrated.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-hydrated.ts"
+        }
+      ]
+    },
+    {
       "name": "coven-theme",
       "type": "registry:theme",
       "title": "Coven semantic theme",
@@ -30,6 +43,11 @@
           "path": "packages/ui/src/styles/globals.css",
           "type": "registry:theme",
           "target": "src/styles/opencoven.css"
+        },
+        {
+          "path": "packages/ui/src/styles/structure.css",
+          "type": "registry:theme",
+          "target": "src/styles/structure.css"
         }
       ],
       "meta": {
@@ -54,7 +72,8 @@
       ],
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/use-hydrated"
       ],
       "files": [
         {
@@ -88,13 +107,62 @@
       }
     },
     {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "Single-selection button group with keyboard navigation and responsive density.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme",
+        "@opencoven/use-hydrated"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "@ui/segmented-control.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI"
+      },
+      "dependencies": [
+        "@base-ui/react"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Accessible binary setting with a visible thumb and compact density.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme",
+        "@opencoven/use-hydrated"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/switch.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI"
+      },
+      "dependencies": [
+        "@base-ui/react"
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Native multiline input with Coven semantic states.",
+      "description": "Multiline input with optional content sizing and hydration-safe controlled editing.",
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/use-hydrated"
       ],
       "files": [
         {
@@ -257,8 +325,7 @@
       "title": "Mode switch",
       "description": "Composer authority selector with pressed-state semantics.",
       "registryDependencies": [
-        "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/segmented-control"
       ],
       "files": [
         {
@@ -268,7 +335,7 @@
         }
       ],
       "meta": {
-        "primitive": "native"
+        "primitive": "Base UI"
       }
     },
     {
@@ -276,11 +343,10 @@
       "type": "registry:component",
       "title": "Send control",
       "description": "One filled action control with a stable running state.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
-        "@opencoven/button"
+        "@opencoven/button",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -311,13 +377,12 @@
       "type": "registry:component",
       "title": "Attachment chip",
       "description": "Ready, uploading, and failed attachment states.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/button",
         "@opencoven/progress",
-        "@opencoven/cn"
+        "@opencoven/cn",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -349,12 +414,11 @@
       "type": "registry:component",
       "title": "Status indicator",
       "description": "Icon and label state indicator that never relies on color alone.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -403,12 +467,11 @@
       "type": "registry:component",
       "title": "Activity item",
       "description": "Append-only tool activity with target and duration.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/tool-class-badge",
-        "@opencoven/cn"
+        "@opencoven/cn",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -423,12 +486,11 @@
       "type": "registry:component",
       "title": "Resource row",
       "description": "Direction-aware file or context resource row.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -460,13 +522,12 @@
       "type": "registry:component",
       "title": "Failure surface",
       "description": "Durable command failure receipt with explicit actions.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/button",
         "@opencoven/card",
-        "@opencoven/cn"
+        "@opencoven/cn",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -498,12 +559,11 @@
       "type": "registry:component",
       "title": "Budget pill",
       "description": "Normal, warning, and over-budget spend state.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -518,12 +578,11 @@
       "type": "registry:component",
       "title": "Search field",
       "description": "Search input with icon, accessible label, and optional shortcut.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/input",
-        "@opencoven/cn"
+        "@opencoven/cn",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -538,12 +597,11 @@
       "type": "registry:component",
       "title": "Empty state",
       "description": "Actionable empty state with plain-language guidance.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -558,12 +616,11 @@
       "type": "registry:component",
       "title": "Error state",
       "description": "Persistent error state with a corrective next action.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/cn",
-        "@opencoven/coven-theme"
+        "@opencoven/coven-theme",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -574,18 +631,101 @@
       ]
     },
     {
+      "name": "icon-provider",
+      "type": "registry:component",
+      "title": "Icon provider",
+      "description": "Provide product glyphs to shared components, including portaled menus.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/icon-provider.tsx",
+          "type": "registry:component",
+          "target": "@components/icon-provider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "title": "Disclosure",
+      "type": "registry:ui",
+      "description": "Native disclosure with a focusable summary and Escape dismissal.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/disclosure.tsx",
+          "type": "registry:ui",
+          "target": "@ui/disclosure.tsx"
+        }
+      ]
+    },
+    {
+      "name": "notice",
+      "title": "Notice",
+      "type": "registry:ui",
+      "description": "An inline notification with a semantic live region.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/notice.tsx",
+          "type": "registry:ui",
+          "target": "@ui/notice.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog-surface",
+      "title": "Dialog surface",
+      "type": "registry:ui",
+      "description": "A modal surface for a host-owned dialog and focus trap.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/dialog-surface.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dialog-surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "list-row",
+      "title": "List row",
+      "type": "registry:ui",
+      "description": "A semantic list item with selection and focus-within treatments for its controls.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/list-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/list-row.tsx"
+        }
+      ]
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
       "description": "Intent-taking surface with draft, attachments, tools, mode guidance, model, and send state.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/attachment-chip",
         "@opencoven/mode-switch",
         "@opencoven/send-control",
-        "@opencoven/textarea"
+        "@opencoven/textarea",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -612,9 +752,7 @@
       "type": "registry:block",
       "title": "Run rail",
       "description": "Live metrics, optional plan and changed files, activity, context-window use, and budget.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/activity-item",
         "@opencoven/budget-pill",
@@ -622,7 +760,8 @@
         "@opencoven/metric-display",
         "@opencoven/plan-row",
         "@opencoven/resource-row",
-        "@opencoven/card"
+        "@opencoven/card",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {
@@ -674,13 +813,12 @@
       "type": "registry:block",
       "title": "Session header",
       "description": "Task title, branch, execution state, and budget in one line.",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@opencoven/budget-pill",
         "@opencoven/status-indicator",
-        "@opencoven/cn"
+        "@opencoven/cn",
+        "@opencoven/icon-provider"
       ],
       "files": [
         {

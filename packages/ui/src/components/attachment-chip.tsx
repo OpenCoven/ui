@@ -1,4 +1,9 @@
-import { AlertCircle, File, LoaderCircle, X } from "lucide-react";
+import {
+  AlertCircle,
+  File,
+  LoaderCircle,
+  X,
+} from "@opencoven/ui/components/icon-provider";
 
 import { Button } from "@opencoven/ui/components/ui/button";
 import { Progress } from "@opencoven/ui/components/ui/progress";

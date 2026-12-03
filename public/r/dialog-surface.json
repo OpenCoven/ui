@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog-surface",
+  "title": "Dialog surface",
+  "description": "A modal surface for a host-owned dialog and focus trap.",
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ui/dialog-surface.tsx",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\n/** Presentation for a dialog whose host owns its portal, focus trap and dismiss policy. */\nexport function DialogSurface({ className, ...props }: ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"dialog-surface\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      className={cn(\n        \"rounded-lg border border-border bg-popover text-popover-foreground shadow-[var(--elevation-2)]\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/dialog-surface.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

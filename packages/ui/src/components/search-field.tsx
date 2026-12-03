@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search } from "@opencoven/ui/components/icon-provider";
 
 import { Input, type InputProps } from "@opencoven/ui/components/ui/input";
 import { cn } from "@opencoven/ui/lib/utils";

@@ -12,6 +12,12 @@ import {
   CompletionPalette,
   Composer,
   ContextMeter,
+  CovenIconProvider,
+  type CovenIconRenderer,
+  Disclosure,
+  DialogSurface,
+  ListRow,
+  Notice,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -28,9 +34,12 @@ import {
   RunRail,
   SearchField,
   SendControl,
+  SegmentedControl,
+  SegmentedRadioGroup,
   Separator,
   SessionHeader,
   StatusIndicator,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -44,12 +53,63 @@ import {
   TranscriptTurn,
 } from "@opencoven/ui";
 
+export function SegmentedControlExample() {
+  const [view, setView] = useState<"table" | "board" | "timeline">("table");
+  const [density, setDensity] = useState<"comfortable" | "compact">(
+    "comfortable",
+  );
+  return (
+    <div className="grid gap-4">
+      <SegmentedControl
+        aria-label="Layout"
+        options={[
+          { value: "table", label: "Table" },
+          { value: "board", label: "Board" },
+          { value: "timeline", label: "Timeline", disabled: true },
+        ]}
+        value={view}
+        onValueChange={setView}
+      />
+      <SegmentedRadioGroup
+        aria-label="Density"
+        options={[
+          { value: "comfortable", label: "Comfortable" },
+          { value: "compact", label: "Compact" },
+        ]}
+        value={density}
+        onValueChange={setDensity}
+      />
+    </div>
+  );
+}
+
+export function SwitchExample({
+  density = "default",
+}: {
+  density?: "default" | "compact";
+}) {
+  const [checked, setChecked] = useState(true);
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Switch checked={checked} onCheckedChange={setChecked} density={density}>
+        Scheduled sync
+      </Switch>
+      <Switch disabled density={density}>
+        Managed by administrator
+      </Switch>
+    </div>
+  );
+}
+
 export function ButtonExample() {
   const [saved, setSaved] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="presence" onClick={() => setSaved(!saved)}>
         {saved ? "Changes saved" : "Save changes"}
+      </Button>
+      <Button variant="destructive-ghost" onClick={() => setSaved(false)}>
+        Discard
       </Button>
       <Button variant="outline" onClick={() => setSaved(false)}>
         Reset
@@ -176,10 +236,14 @@ export function TextareaExample({
 }: {
   density?: "default" | "compact";
 }) {
+  const [draft, setDraft] = useState("");
   return (
     <div className="flex w-full flex-col gap-2">
       <label htmlFor="example-notes">Your instructions</label>
       <Textarea
+        autoGrow
+        value={draft}
+        onChange={(event) => setDraft(event.currentTarget.value)}
         id="example-notes"
         density={density}
         placeholder="Make room for a bigger thought…"
@@ -514,5 +578,63 @@ export function TranscriptTurnExample() {
         every state explicit, and left the source in your hands.
       </p>
     </TranscriptTurn>
+  );
+}
+
+const SpecimenGlyph: CovenIconRenderer = ({ glyph, className }) => (
+  <span aria-hidden="true" className={className}>
+    {glyph === "Check" ? "✓" : "○"}
+  </span>
+);
+
+export function IconProviderExample() {
+  return (
+    <CovenIconProvider renderer={SpecimenGlyph}>
+      <StatusIndicator status="complete" />
+    </CovenIconProvider>
+  );
+}
+
+export function DisclosureExample() {
+  return (
+    <Disclosure summary="Connection details">
+      The workspace is connected.
+    </Disclosure>
+  );
+}
+
+export function NoticeExample() {
+  return <Notice>Changes saved.</Notice>;
+}
+
+export function DialogSurfaceExample() {
+  return (
+    <DialogSurface
+      role="group"
+      aria-modal={undefined}
+      aria-label="Dialog surface preview"
+      className="p-4"
+    >
+      Review project access
+    </DialogSurface>
+  );
+}
+
+export function ListRowExample() {
+  const [selected, setSelected] = useState("Notes");
+  return (
+    <ul aria-label="Documents">
+      {["Notes", "Decisions"].map((name) => (
+        <ListRow key={name} selected={name === selected}>
+          <Button
+            variant="ghost"
+            aria-current={selected === name ? "true" : undefined}
+            onClick={() => setSelected(name)}
+          >
+            {name}
+          </Button>
+        </ListRow>
+      ))}
+    </ul>
   );
 }

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notice",
+  "title": "Notice",
+  "description": "An inline notification with a semantic live region.",
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ui/notice.tsx",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport function Notice({\n  className,\n  role = \"status\",\n  ...props\n}: ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"notice\"\n      role={role}\n      className={cn(\n        \"flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm text-card-foreground\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/notice.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
