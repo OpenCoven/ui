@@ -1,4 +1,5 @@
 :root {
+  --oc-backdrop: rgb(0 0 0 / 40%);
   --oc-type--1: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
   --oc-type-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   --oc-type-1: clamp(1.2rem, 1.08rem + 0.55vw, 1.5rem);
@@ -28,6 +29,15 @@
   --motion-standard: 180ms;
   --motion-slow: 320ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark,
+[data-mode="dark"] {
+  --oc-backdrop: rgb(0 0 0 / 60%);
+}
+
+[data-mode="light"] {
+  --oc-backdrop: rgb(0 0 0 / 40%);
 }
 
 [data-density="compact"] {
