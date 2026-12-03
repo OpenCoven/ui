@@ -408,7 +408,7 @@ async function auditSearchRecovery(client, scenario) {
       const input = document.querySelector(".specimen-search input");
       const bounds = input.getBoundingClientRect();
       return document.activeElement === input && input.value === "" &&
-        document.querySelectorAll(".specimen-card").length === 21 &&
+        document.querySelectorAll(".specimen-card").length === 22 &&
         bounds.top >= 0 && bounds.bottom <= innerHeight;
     })()`,
     "clear search restores visible input focus",
@@ -426,7 +426,7 @@ async function auditSearchRecovery(client, scenario) {
   await pressKey(client, "Escape", "Escape", 27);
   await waitForValue(
     client,
-    `document.querySelectorAll(".specimen-card").length === 21 &&
+    `document.querySelectorAll(".specimen-card").length === 22 &&
       document.activeElement === document.querySelector(".specimen-search input")`,
     "restored catalog",
   );
@@ -1832,7 +1832,7 @@ try {
     }
     if (
       scenario.expected === "library" &&
-      (layout.cardCount !== 21 ||
+      (layout.cardCount !== 22 ||
         layout.groupCount !== 4 ||
         layout.stateFooterCount !== layout.cardCount ||
         layout.statesTabCount !== 0 ||

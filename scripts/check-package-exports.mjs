@@ -30,6 +30,7 @@ const publicApi = await import(
 );
 const requiredExports = [
   "Button",
+  "Checkbox",
   "FilePickerButton",
   "Switch",
   "SegmentedControl",

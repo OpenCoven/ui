@@ -55,6 +55,27 @@
       "dependencies": ["@base-ui/react"]
     },
     {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Independent selection with a mixed state for partial groups.",
+      "registryDependencies": [
+        "cn",
+        "coven-theme",
+        "use-hydrated",
+        "icon-provider"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/checkbox.tsx"
+        }
+      ],
+      "meta": { "primitive": "Base UI" },
+      "dependencies": ["@base-ui/react"]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",

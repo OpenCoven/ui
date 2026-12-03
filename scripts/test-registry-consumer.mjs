@@ -149,6 +149,7 @@ try {
     { name: "composer", directory: "blocks" },
     { name: "run-rail", directory: "blocks" },
     { name: "switch", directory: "ui" },
+    { name: "checkbox", directory: "ui" },
     { name: "textarea", directory: "ui" },
     { name: "segmented-control", directory: "ui" },
   ];
