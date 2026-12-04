@@ -13,6 +13,11 @@
           "path": "../../packages/ui/src/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "@ui/button.tsx"
+        },
+        {
+          "path": "../../packages/ui/src/components/ui/button-variants.ts",
+          "type": "registry:ui",
+          "target": "@ui/button-variants.ts"
         }
       ],
       "meta": {

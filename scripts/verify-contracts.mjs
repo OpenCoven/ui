@@ -13,7 +13,7 @@ const [
   specimenApp,
   codeSnippet,
   componentPreview,
-  button,
+  buttonVariants,
   tooltip,
   menu,
   portableJson,
@@ -35,7 +35,7 @@ const [
   read("apps/specimens/src/app.tsx"),
   read("apps/specimens/src/code-snippet.tsx"),
   read("apps/specimens/src/component-preview.tsx"),
-  read("packages/ui/src/components/ui/button.tsx"),
+  read("packages/ui/src/components/ui/button-variants.ts"),
   read("packages/ui/src/components/ui/tooltip.tsx"),
   read("packages/ui/src/components/ui/dropdown-menu.tsx"),
   read("contracts/web-interactions.v1.json"),
@@ -335,7 +335,7 @@ const assertions = [
   ],
   [
     "filled action variants are explicit",
-    button.includes("primary:") && button.includes("presence:"),
+    buttonVariants.includes("primary:") && buttonVariants.includes("presence:"),
   ],
 ];
 
