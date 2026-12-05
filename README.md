@@ -1,5 +1,9 @@
 # OpenCoven UI
 
+<img src="https://raw.githubusercontent.com/OpenCoven/.github/93d44fab673718401cf8374d1a579813c163db1b/profile/assets/readme-kit/craft.svg" width="100%" alt="" />
+
+[Browse the public package release](https://github.com/OpenCoven/ui/releases) · [Read the brand system](https://github.com/OpenCoven/brand)
+
 OpenCoven UI is the modular component library, block library, specimen app, and
 shadcn registry for OpenCoven agent surfaces.
 
