@@ -310,6 +310,21 @@
       ]
     },
     {
+      "name": "browser-window",
+      "type": "registry:component",
+      "title": "Browser window",
+      "description": "Browser chrome that frames screenshots or live content, with tabs, paging, and pausable autoplay.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["button", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/browser-window.tsx",
+          "type": "registry:component",
+          "target": "@components/browser-window.tsx"
+        }
+      ]
+    },
+    {
       "name": "familiar-profile-card",
       "type": "registry:component",
       "title": "Familiar profile card",

@@ -34,6 +34,7 @@ const requiredExports = [
   "RangeInput",
   "FilePickerButton",
   "FamiliarProfileCard",
+  "BrowserWindow",
   "Switch",
   "SegmentedControl",
   "Tabs",
