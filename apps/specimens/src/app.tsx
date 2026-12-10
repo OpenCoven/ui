@@ -34,6 +34,7 @@ import { ComponentPreview } from "./component-preview";
 import { Lab } from "./lab";
 import { labScenes } from "./lab-scenes";
 import {
+  BrowserWindowExample,
   ButtonExample,
   DialogSurfaceExample,
   DisclosureExample,
@@ -329,6 +330,15 @@ function useSpecimens() {
         description: "Choose a local file with the keyboard or pointer.",
         states: "ready, focus, selected",
         preview: <FilePickerButtonExample />,
+      },
+      {
+        id: "browser-window",
+        title: "Browser window",
+        group: "Run rail",
+        description:
+          "Browser chrome that frames a screenshot or a live surface.",
+        states: "compact, tabs, paging, autoplay, reduced motion",
+        preview: <BrowserWindowExample />,
       },
       {
         id: "familiar-profile-card",

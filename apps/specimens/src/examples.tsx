@@ -3,6 +3,7 @@ import {
   ActivityItem,
   AttachmentChip,
   Badge,
+  BrowserWindow,
   BudgetPill,
   Button,
   Card,
@@ -57,6 +58,46 @@ import {
   TooltipTrigger,
   TranscriptTurn,
 } from "@opencoven/ui";
+
+export function BrowserWindowExample() {
+  return (
+    <div className="w-full max-w-xl">
+      <BrowserWindow
+        chrome="tabs"
+        label="Run preview"
+        autoplay={false}
+        height={220}
+        pages={[
+          {
+            url: "cave.local/runs/412",
+            title: "Plan",
+            content: (
+              <div className="p-3">
+                <PlanRow
+                  title="Read the failing test"
+                  status="complete"
+                  duration="0:41"
+                />
+                <PlanRow title="Run the suite" status="active" />
+                <PlanRow title="Write the changelog" status="pending" />
+              </div>
+            ),
+          },
+          {
+            url: "cave.local/runs/412/context",
+            title: "Context",
+            content: (
+              <div className="grid gap-4 p-4">
+                <ContextMeter used={82_000} total={200_000} />
+                <ContextMeter used={172_000} total={200_000} />
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
 
 export function FamiliarProfileCardExample({
   density = "default",
