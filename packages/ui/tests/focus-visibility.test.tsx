@@ -1,0 +1,86 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { Composer } from "@opencoven/ui/blocks/composer";
+import { SendControl } from "@opencoven/ui/components/send-control";
+import { Button } from "@opencoven/ui/components/ui/button";
+
+const src = join(__dirname, "../src");
+
+function sourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return sourceFiles(path);
+    return /\.(tsx?|css)$/.test(entry.name) ? [path] : [];
+  });
+}
+
+const composerProps = {
+  value: "",
+  onValueChange: () => undefined,
+  mode: "do" as const,
+  onModeChange: () => undefined,
+};
+
+describe("focus visibility", () => {
+  it("gives every button variant a full-strength, offset focus outline", () => {
+    render(<Button variant="primary">Send</Button>);
+    const classes = screen.getByRole("button", { name: "Send" }).className;
+    expect(classes).toContain("focus-visible:outline-2");
+    expect(classes).toContain("focus-visible:outline-offset-2");
+    expect(classes).toContain("focus-visible:outline-ring");
+    // A translucent ring measured below 3:1 against every theme background.
+    expect(classes).not.toMatch(/ring-ring\/\d+/);
+  });
+
+  it("never removes the outline that forced-colors mode depends on", () => {
+    for (const file of sourceFiles(src)) {
+      const source = readFileSync(file, "utf8");
+      expect(source, file).not.toMatch(/\boutline-none\b/);
+    }
+  });
+
+  it("does not clip the send button's focus outline", () => {
+    render(<SendControl onSend={() => undefined} />);
+    const group = document.querySelector('[data-slot="send-control"]');
+    expect(group?.className).not.toContain("overflow-hidden");
+  });
+
+  it("marks selected segments in forced-colors mode", () => {
+    const globals = readFileSync(join(src, "styles/globals.css"), "utf8");
+    const forced = globals.slice(globals.indexOf("(forced-colors: active)"));
+    expect(forced).toContain('[data-slot="segment"][data-selected]');
+    expect(forced).toContain('[data-slot="radio-segment"][data-selected]');
+  });
+
+  it("surfaces composer focus on the panel border", () => {
+    render(<Composer {...composerProps} />);
+    expect(
+      document.querySelector('[data-slot="composer"]')?.className,
+    ).toContain("has-[textarea:focus-visible]:border-ring");
+  });
+});
+
+describe("motion", () => {
+  it("only uses animation utilities the stylesheet defines", () => {
+    for (const file of sourceFiles(src)) {
+      const source = readFileSync(file, "utf8");
+      expect(source, file).not.toMatch(/\b(animate-in|fade-in)\b/);
+    }
+  });
+});
+
+describe("composer model label", () => {
+  it("renders no model unless the host supplies one", () => {
+    const { rerender } = render(<Composer {...composerProps} />);
+    expect(document.querySelector('[data-slot="composer-model"]')).toBeNull();
+
+    rerender(<Composer {...composerProps} model="Host model" />);
+    expect(
+      document.querySelector('[data-slot="composer-model"]'),
+    ).toHaveTextContent("Host model");
+  });
+});

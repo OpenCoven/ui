@@ -247,6 +247,8 @@
   }
 
   [data-slot="tabs-trigger"][data-active],
+  [data-slot="segment"][data-selected],
+  [data-slot="radio-segment"][data-selected],
   [data-slot="mode-switch"] button[aria-pressed="true"] {
     outline: 2px solid Highlight;
     outline-offset: -4px;

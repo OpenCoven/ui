@@ -48,7 +48,7 @@ function Composer({
   onSend,
   running = false,
   onStop,
-  model = "GPT-5.6 Sol",
+  model,
   tools,
   density = "default",
   className,
@@ -67,7 +67,7 @@ function Composer({
       data-density={density}
       aria-label="Message composer"
       className={cn(
-        "surface grid min-w-0 gap-[var(--density-gap)] border-presence/30 p-[var(--density-panel)]",
+        "surface grid min-w-0 gap-[var(--density-gap)] border-presence/30 p-[var(--density-panel)] has-[textarea:focus-visible]:border-ring",
         className,
       )}
     >
@@ -76,10 +76,15 @@ function Composer({
           <PenLine aria-hidden="true" className="size-4" />
           Compose
         </span>
-        <span className="numeric flex items-center gap-1.5 rounded-md border border-presence/20 bg-presence/5 px-2 py-1 text-[0.65rem] text-presence">
-          <Bot aria-hidden="true" className="size-3" />
-          {model}
-        </span>
+        {model ? (
+          <span
+            data-slot="composer-model"
+            className="numeric flex items-center gap-1.5 rounded-md border border-presence/20 bg-presence/5 px-2 py-1 text-[0.65rem] text-presence"
+          >
+            <Bot aria-hidden="true" className="size-3" />
+            {model}
+          </span>
+        ) : null}
       </header>
       <label className="sr-only" htmlFor={messageId}>
         Message

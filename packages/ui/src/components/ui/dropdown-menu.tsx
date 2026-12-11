@@ -6,7 +6,7 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "@opencoven/ui/lib/utils";
 
 const surfaceClasses =
-  "rounded-md border border-border bg-popover text-popover-foreground shadow-[var(--elevation-2)] outline-none";
+  "rounded-md border border-border bg-popover text-popover-foreground shadow-[var(--elevation-2)] outline-hidden";
 
 /** Shared surface for consumers that already coordinate focus and positioning across portals. */
 function MenuSurface({ className, ...props }: ComponentProps<"div">) {
@@ -39,7 +39,7 @@ function DropdownMenuContent({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
-        className="isolate z-50 outline-none"
+        className="isolate z-50 outline-hidden"
         align={align}
         side={side}
         sideOffset={sideOffset}
@@ -48,7 +48,7 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           className={cn(
             surfaceClasses,
-            "z-50 max-h-[var(--available-height)] min-w-52 origin-[var(--transform-origin)] overflow-auto p-1 data-open:animate-in data-open:fade-in motion-reduce:transform-none",
+            "z-50 max-h-[var(--available-height)] min-w-52 origin-[var(--transform-origin)] overflow-auto p-1 transition-opacity duration-(--motion-fast) ease-(--motion-ease) data-ending-style:opacity-0 data-starting-style:opacity-0",
             className,
           )}
           {...props}
@@ -81,7 +81,7 @@ function DropdownMenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "grid cursor-default grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-muted focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
+        "grid cursor-default grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-muted focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       {...props}
