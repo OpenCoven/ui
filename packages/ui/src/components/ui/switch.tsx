@@ -32,7 +32,7 @@ function Switch({
       data-slot="switch"
       data-density={density}
       className={cn(
-        "group/switch inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent p-0 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+        "group/switch inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent p-0 text-sm text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
         density === "compact" ? "min-h-6" : "min-h-8",
         className,
       )}
