@@ -5,8 +5,15 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Composer } from "@opencoven/ui/blocks/composer";
+import { FilePickerButton } from "@opencoven/ui/components/file-picker-button";
 import { SendControl } from "@opencoven/ui/components/send-control";
 import { Button } from "@opencoven/ui/components/ui/button";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@opencoven/ui/components/ui/tabs";
 
 const src = join(__dirname, "../src");
 
@@ -47,6 +54,31 @@ describe("focus visibility", () => {
     render(<SendControl onSend={() => undefined} />);
     const group = document.querySelector('[data-slot="send-control"]');
     expect(group?.className).not.toContain("overflow-hidden");
+  });
+
+  it("insets the tab panel outline so a clipping parent cannot hide it", () => {
+    render(
+      <Tabs defaultValue="preview">
+        <TabsList>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+        </TabsList>
+        <TabsContent value="preview">Panel</TabsContent>
+      </Tabs>,
+    );
+    const classes = screen.getByRole("tabpanel").className;
+    expect(classes).toContain("focus-visible:outline-2");
+    expect(classes).toContain("focus-visible:-outline-offset-2");
+    expect(classes).toContain("focus-visible:outline-ring");
+  });
+
+  it("outlines the file picker when its hidden input has focus", () => {
+    render(<FilePickerButton>Choose files</FilePickerButton>);
+    const classes =
+      document.querySelector('input[type="file"]')?.parentElement?.className;
+    expect(classes).toContain("has-[:focus-visible]:outline-2");
+    expect(classes).toContain("has-[:focus-visible]:outline-offset-2");
+    expect(classes).toContain("has-[:focus-visible]:outline-ring");
+    expect(classes).not.toMatch(/ring-ring\/\d+/);
   });
 
   it("marks selected segments in forced-colors mode", () => {
