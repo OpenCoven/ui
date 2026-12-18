@@ -325,8 +325,12 @@ describe("catalog navigation", () => {
     const linked: [string, string][] = [];
     for (const id of ids) {
       open(id);
-      const link = screen.queryByRole("link", { name: "Open in Lab" });
-      if (link) linked.push([id, link.getAttribute("href")!]);
+      // A class lookup: a role query on all 29 pages outruns the time limit.
+      const link = container.querySelector("a.specimen-lab-link");
+      if (link) {
+        expect(link).toHaveTextContent("Open in Lab");
+        linked.push([id, link.getAttribute("href")!]);
+      }
     }
     expect(linked.sort()).toEqual(
       [
