@@ -35,4 +35,16 @@ export default defineConfig([
     files: ["apps/specimens/**/*.{ts,tsx}"],
     extends: [reactRefresh.configs.vite],
   },
+  {
+    // Copied from the shadcn registry and kept as shipped, so a later update
+    // stays a straight copy. These two rules object to shadcn's own patterns.
+    files: [
+      "apps/specimens/src/components/ui/**/*.tsx",
+      "apps/specimens/src/hooks/use-mobile.ts",
+    ],
+    rules: {
+      "react-refresh/only-export-components": "off",
+      "react-hooks/set-state-in-effect": "off",
+    },
+  },
 ]);

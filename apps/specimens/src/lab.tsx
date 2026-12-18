@@ -1,20 +1,25 @@
 import {
-  Badge,
   Button,
-  Card,
-  ResourceRow,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-  TranscriptTurn,
 } from "@opencoven/ui";
-import { ArrowLeft, ArrowRight, FileCode2, Wand2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { ComposerDemo, RunRailDemo } from "./block-demos";
-import { CodeSnippet, HighlightedCode } from "./code-snippet";
-import { labScenes as scenes } from "./lab-scenes";
+import {
+  ActionsBlock,
+  CardsBlock,
+  ContextBlock,
+  DashboardBlock,
+  GalleryBlock,
+  MessagesBlock,
+} from "./lab-blocks";
+import { FullScreenButton } from "./full-screen-button";
+import { useFullScreen } from "./use-full-screen";
+import { labScenes as scenes, labSets } from "./lab-scenes";
 
 function sceneIndexFromLocation() {
   return Math.max(
@@ -36,11 +41,11 @@ function replaceSceneHash(index: number) {
 
 function Lab({ density }: { density: "default" | "compact" }) {
   const [activeIndex, setActiveIndex] = useState(sceneIndexFromLocation);
-  const [actionStatus, setActionStatus] = useState(
-    "Choose an action to try its local preview.",
-  );
-  const [attached, setAttached] = useState(false);
-  const [prompt, setPrompt] = useState("Review this change.");
+  const {
+    attach: attachFullScreen,
+    active: isFullScreen,
+    toggle: toggleFullScreen,
+  } = useFullScreen<HTMLElement>();
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const scene = scenes[activeIndex]!;
   const SceneIcon = scene.icon;
@@ -61,163 +66,19 @@ function Lab({ density }: { density: "default" | "compact" }) {
 
   const views = {
     composer: <ComposerDemo density={density} />,
+    messages: <MessagesBlock />,
+    actions: <ActionsBlock />,
+    cards: <CardsBlock />,
+    dashboard: <DashboardBlock />,
     "run-rail": <RunRailDemo density={density} />,
-    messages: (
-      <div className="lab-message-stack">
-        <TranscriptTurn
-          familiar="Cody"
-          initials="CO"
-          role="Code Familiar"
-          model="GPT-5.6 Sol"
-          timestamp="now"
-        >
-          <p>
-            The draft stays yours. Use <HighlightedCode code="onValueChange" />{" "}
-            to keep it in sync with your application.
-          </p>
-          <CodeSnippet
-            label="Controlled draft"
-            language="typescript"
-            code={
-              'const [draft, setDraft] = useState("");\nconst [mode, setMode] = useState<ComposerMode>("do");\n\n<Composer\n  value={draft}\n  onValueChange={setDraft}\n  mode={mode}\n  onModeChange={setMode}\n/>'
-            }
-          />
-        </TranscriptTurn>
-      </div>
-    ),
-    context: (
-      <div className="lab-context">
-        <div className="lab-context__heading">
-          <FileCode2 aria-hidden="true" />
-          <h3>Linked to this session</h3>
-          <Badge>3 resources</Badge>
-        </div>
-        <Card>
-          <ResourceRow path="OpenCoven/ui" meta="main · component library" />
-          <ResourceRow
-            path="src/blocks/composer.tsx"
-            operation="M"
-            additions={24}
-            deletions={8}
-          />
-          <ResourceRow
-            path="tests/composer.test.tsx"
-            operation="A"
-            additions={18}
-          />
-        </Card>
-        <p className="demo-status">
-          Context stays explicit. File operations keep their own color and
-          label.
-        </p>
-      </div>
-    ),
-    actions: (
-      <div className="lab-actions">
-        <div className="lab-action-grid">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setAttached((value) => !value);
-              setActionStatus(
-                attached
-                  ? "Sample context removed."
-                  : "Sample changes.diff attached.",
-              );
-            }}
-          >
-            <FileCode2 />
-            <span>
-              <strong>{attached ? "Remove context" : "Attach context"}</strong>
-              <small>A sample diff, ready to reference</small>
-            </span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setPrompt(
-                "Review the changed files for behavior regressions. Suggest the smallest fix and explain the tradeoff.",
-              );
-              setActionStatus(
-                "Prompt expanded. Your scope stays focused on the changed files.",
-              );
-            }}
-          >
-            <Wand2 />
-            <span>
-              <strong>Clarify the prompt</strong>
-              <small>Make the next step more specific</small>
-            </span>
-          </Button>
-        </div>
-        <Card className="lab-action-result">
-          <span className="specimen-kicker numeric">Your draft</span>
-          <p>{prompt}</p>
-          {attached ? (
-            <Badge variant="presence">changes.diff · 8.1 KB</Badge>
-          ) : null}
-        </Card>
-        <p className="demo-status" role="status">
-          {actionStatus}
-        </p>
-      </div>
-    ),
-    cards: (
-      <div className="lab-card-grid">
-        {[
-          {
-            kind: "Pull request",
-            title: "Recover attachment ingestion",
-            meta: "12 checks passed",
-            detail:
-              "The sample change keeps attachment metadata intact across retries.",
-          },
-          {
-            kind: "Proposal",
-            title: "A smaller composer",
-            meta: "Ready for your review",
-            detail:
-              "Keep the draft visible, group supporting controls, and retain one primary send action.",
-          },
-          {
-            kind: "Attachment",
-            title: "Component preview",
-            meta: "384 KB · added by Cody",
-            detail:
-              "A sample image artifact associated with the current review.",
-          },
-          {
-            kind: "Handoff",
-            title: "Deployment notes",
-            meta: "Source, registry, package",
-            detail:
-              "Build the package and publish the same component source through the registry.",
-          },
-        ].map((card) => (
-          <Card key={card.kind} className="lab-artifact">
-            <details>
-              <summary>
-                <Badge
-                  variant={card.kind === "Proposal" ? "presence" : "neutral"}
-                >
-                  {card.kind}
-                </Badge>
-                <strong>{card.title}</strong>
-                <small>{card.meta}</small>
-                <span className="lab-artifact__open">
-                  Read details <ArrowRight aria-hidden="true" />
-                </span>
-              </summary>
-              <p>{card.detail}</p>
-            </details>
-          </Card>
-        ))}
-      </div>
-    ),
+    context: <ContextBlock />,
+    gallery: <GalleryBlock />,
   };
 
   return (
     <section
+      ref={attachFullScreen}
+      data-full-screen={isFullScreen || undefined}
       className="assembled-lab"
       id="assembled-lab"
       aria-label="Component scenes"
@@ -230,12 +91,18 @@ function Lab({ density }: { density: "default" | "compact" }) {
           </span>
           <div>
             <h2>{scene.title}</h2>
-            <p>{scene.subtitle}</p>
+            <p>
+              <span className="lab-scene-set">{scene.set}</span>
+              {" · "}
+              {scene.subtitle}
+            </p>
           </div>
         </div>
         <div className="lab-carousel-controls">
           <span className="numeric" role="status" aria-atomic="true">
-            <span className="sr-only">{scene.title}, scene </span>
+            <span className="sr-only">
+              {scene.title}, {scene.set} set, block{" "}
+            </span>
             {String(activeIndex + 1).padStart(2, "0")} /{" "}
             {String(scenes.length).padStart(2, "0")}
           </span>
@@ -253,6 +120,11 @@ function Lab({ density }: { density: "default" | "compact" }) {
           >
             <ArrowRight />
           </Button>
+          <FullScreenButton
+            title="the Lab"
+            active={isFullScreen}
+            onToggle={toggleFullScreen}
+          />
         </div>
       </header>
       <Tabs
@@ -307,19 +179,37 @@ function Lab({ density }: { density: "default" | "compact" }) {
         <div className="assembled-lab__nav">
           <TabsList
             className="assembled-lab__tabs"
-            aria-label="Choose a scene"
+            aria-label="Choose a block"
             activateOnFocus
           >
-            {scenes.map((item) => (
-              <TabsTrigger
-                key={item.id}
-                value={item.id}
-                data-scene-id={item.id}
-              >
-                <item.icon aria-hidden="true" />
-                <span>{item.title}</span>
-              </TabsTrigger>
-            ))}
+            {labSets.map((set) => {
+              const blocks = scenes.filter((item) => item.set === set);
+              return (
+                <div
+                  key={set}
+                  role="presentation"
+                  className="lab-set"
+                  data-active={scene.set === set || undefined}
+                  style={{ "--lab-set-size": blocks.length } as CSSProperties}
+                >
+                  <span className="lab-set__name" aria-hidden="true">
+                    {set}
+                  </span>
+                  <div role="presentation" className="lab-set__tabs">
+                    {blocks.map((item) => (
+                      <TabsTrigger
+                        key={item.id}
+                        value={item.id}
+                        data-scene-id={item.id}
+                      >
+                        <item.icon aria-hidden="true" />
+                        <span>{item.title}</span>
+                      </TabsTrigger>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </TabsList>
         </div>
       </Tabs>

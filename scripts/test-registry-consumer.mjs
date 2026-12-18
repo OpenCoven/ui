@@ -154,6 +154,8 @@ try {
     { name: "segmented-control", directory: "ui" },
     { name: "familiar-profile-card", directory: "" },
     { name: "browser-window", directory: "" },
+    { name: "fan-hover", directory: "" },
+    { name: "simple-graph", directory: "" },
   ];
   const itemUrls = items.map(
     ({ name }) => `http://127.0.0.1:${address.port}/${name}.json`,

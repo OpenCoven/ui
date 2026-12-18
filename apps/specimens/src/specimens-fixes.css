@@ -8,9 +8,8 @@
     position: static;
   }
 
-  .specimen-shell,
+  .specimen-main,
   .specimen-main__inner,
-  .specimen-rail,
   .specimen-card {
     box-sizing: border-box;
     width: 100%;
@@ -19,8 +18,7 @@
   }
 
   .specimen-hero,
-  .specimen-hero__copy,
-  .specimen-rail > * {
+  .specimen-hero__copy {
     min-width: 0;
     max-width: 100%;
   }

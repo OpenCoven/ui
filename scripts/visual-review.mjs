@@ -408,7 +408,7 @@ async function auditSearchRecovery(client, scenario) {
       const input = document.querySelector(".specimen-search input");
       const bounds = input.getBoundingClientRect();
       return document.activeElement === input && input.value === "" &&
-        document.querySelectorAll(".specimen-card").length === 27 &&
+        document.querySelectorAll(".specimen-card").length === 29 &&
         bounds.top >= 0 && bounds.bottom <= innerHeight;
     })()`,
     "clear search restores visible input focus",
@@ -426,7 +426,7 @@ async function auditSearchRecovery(client, scenario) {
   await pressKey(client, "Escape", "Escape", 27);
   await waitForValue(
     client,
-    `document.querySelectorAll(".specimen-card").length === 27 &&
+    `document.querySelectorAll(".specimen-card").length === 29 &&
       document.activeElement === document.querySelector(".specimen-search input")`,
     "restored catalog",
   );
@@ -582,8 +582,8 @@ async function auditInteractions(client, scenario) {
   await clickElement(client, 'button[aria-label="Next scene"]');
   await waitForValue(
     client,
-    `location.hash === "#run-rail" && document.querySelector(".assembled-lab__tabs [aria-selected=true]").dataset.sceneId === "run-rail"`,
-    "next scene",
+    `location.hash === "#messages" && document.querySelector(".assembled-lab__tabs [aria-selected=true]").dataset.sceneId === "messages"`,
+    "next block",
   );
   await clickElement(client, 'button[aria-label="Previous scene"]');
   await waitForValue(
@@ -591,10 +591,10 @@ async function auditInteractions(client, scenario) {
     `location.hash === "#composer" && document.querySelector(".lab-scene-panel:not([hidden]) textarea")?.value === "Keep this carousel draft"`,
     "carousel draft preservation",
   );
-  await evaluateValue(client, 'location.hash = "#messages"');
+  await evaluateValue(client, 'location.hash = "#dashboard"');
   await waitForValue(
     client,
-    `document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.dataset.sceneId === "messages"`,
+    `document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.dataset.sceneId === "dashboard"`,
     "external scene hash",
   );
   await evaluateValue(client, "history.back()");
@@ -607,8 +607,8 @@ async function auditInteractions(client, scenario) {
   await pressKey(client, "ArrowRight", "ArrowRight", 39);
   await waitForValue(
     client,
-    `document.querySelector(".assembled-lab__tabs [aria-selected=true]").dataset.sceneId === "run-rail"`,
-    "keyboard scene navigation",
+    `document.querySelector(".assembled-lab__tabs [aria-selected=true]").dataset.sceneId === "messages"`,
+    "keyboard block navigation",
   );
   await clickElement(client, ".assembled-lab__tabs [data-scene-id=actions]");
   await clickElement(
@@ -1859,8 +1859,8 @@ try {
     }
     if (
       scenario.expected === "library" &&
-      (layout.cardCount !== 27 ||
-        layout.groupCount !== 4 ||
+      (layout.cardCount !== 29 ||
+        layout.groupCount !== 5 ||
         layout.stateFooterCount !== layout.cardCount ||
         layout.statesTabCount !== 0 ||
         layout.libraryColumns.some((count) => count !== 1))
@@ -1872,7 +1872,7 @@ try {
     if (
       scenario.expected === "lab" &&
       (!layout.labVisible ||
-        layout.tabCount !== 6 ||
+        layout.tabCount !== 8 ||
         layout.verticalOverflow > 1)
     ) {
       failures.push(
@@ -1989,7 +1989,7 @@ try {
           client,
           `document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.textContent.trim()`,
         );
-        if (swipedScene !== "Run rail")
+        if (swipedScene !== "Messages")
           failures.push(`touch swipe selected ${swipedScene}`);
         await evaluateValue(
           client,
