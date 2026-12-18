@@ -13,7 +13,7 @@ import {
   ModeSwitch,
   PlanRow,
   ResourceRow,
-  SearchField,
+  Separator,
   SessionHeader,
   Tabs,
   TabsContent,
@@ -24,19 +24,37 @@ import {
   TranscriptTurn,
   type ComposerMode,
 } from "@opencoven/ui";
-import { ArrowUpRight, Link2, Moon, SearchX, Sun, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { AppSidebar } from "./app-sidebar";
 import { ComposerDemo, RunRailDemo } from "./block-demos";
 import { repository } from "./catalog";
 import { CodeSnippet } from "./code-snippet";
 import { ComponentPreview } from "./component-preview";
-import { Lab } from "./lab";
-import { labScenes } from "./lab-scenes";
 import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./components/ui/breadcrumb";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "./components/ui/sidebar";
+import { CopyName } from "./copy-name";
+import { Lab } from "./lab";
+import { labScenes, labSets } from "./lab-scenes";
+import {
+  BrowserWindowExample,
   ButtonExample,
   DialogSurfaceExample,
   DisclosureExample,
+  FanHoverExample,
+  SimpleGraphExample,
   FilePickerButtonExample,
   CheckboxExample,
   RangeInputExample,
@@ -61,7 +79,8 @@ function GitHubMark() {
 }
 
 type Scheme = "light" | "dark";
-type SpecimenGroup = "Composer" | "Run rail" | "Foundations" | "Blocks";
+type SpecimenGroup =
+  "Composer" | "Run rail" | "Foundations" | "Blocks" | "Showcase";
 
 type Specimen = {
   id: string;
@@ -85,6 +104,7 @@ const groupOrder: SpecimenGroup[] = [
   "Run rail",
   "Foundations",
   "Blocks",
+  "Showcase",
 ];
 const componentSources = import.meta.glob<string>(
   "../../../packages/ui/src/{components,components/ui,blocks}/*.tsx",
@@ -109,9 +129,22 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
       id: "group-blocks",
       description: "Public components assembled into reusable agent workflows.",
     },
+    Showcase: {
+      id: "group-showcase",
+      description:
+        "Expressive galleries for profiles and launch pages, not working views.",
+    },
   };
 
-function SpecimenCard({ specimen }: { specimen: Specimen }) {
+function SpecimenPage({
+  specimen,
+  previous,
+  next,
+}: {
+  specimen: Specimen;
+  previous: Specimen | undefined;
+  next: Specimen | undefined;
+}) {
   const sourceKind = specimen.group === "Blocks" ? "blocks" : "components";
   const sourceDirectory =
     specimen.group === "Foundations" ? "components/ui" : sourceKind;
@@ -138,32 +171,47 @@ function SpecimenCard({ specimen }: { specimen: Specimen }) {
       tabIndex={-1}
     >
       <header className="specimen-card__header">
+        <Breadcrumb className="specimen-breadcrumb">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="#library-overview">Library</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink href={`#${groupDetails[specimen.group].id}`}>
+                {specimen.group}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{specimen.title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         <div className="specimen-card__meta">
-          <h3 className="specimen-card__title" id={headingId}>
-            <a
-              className="specimen-permalink"
-              href={`#${specimen.id}`}
-              title={`Link to ${specimen.title}`}
-            >
-              <span>{specimen.title}</span>
-              <Link2 aria-hidden="true" />
-            </a>
-          </h3>
+          <h1 className="specimen-card__title" id={headingId}>
+            {specimen.title}
+          </h1>
           <span className="specimen-card__kind numeric">
             {sourceKind === "blocks" ? "Block" : "Component"}
           </span>
         </div>
-        {labScene ? (
-          <a className="specimen-lab-link" href={`/lab#${labScene.id}`}>
-            Open in Lab <ArrowUpRight aria-hidden="true" />
-          </a>
-        ) : null}
         <p className="specimen-card__description">{specimen.description}</p>
       </header>
       <ComponentPreview
         source={source}
         title={specimen.title}
         filename={`${specimen.id}.tsx`}
+        meta={
+          <>
+            <CopyName name={specimen.id} />
+            {labScene ? (
+              <a className="specimen-lab-link" href={`/lab#${labScene.id}`}>
+                Open in Lab <ArrowUpRight aria-hidden="true" />
+              </a>
+            ) : null}
+          </>
+        }
       >
         {specimen.preview}
       </ComponentPreview>
@@ -199,6 +247,28 @@ function SpecimenCard({ specimen }: { specimen: Specimen }) {
           ))}
         </ul>
       </footer>
+      <nav className="specimen-pager" aria-label="More components">
+        {previous ? (
+          <a href={`#${previous.id}`} rel="prev">
+            <ArrowLeft aria-hidden="true" />
+            <span>
+              <small>Previous</small>
+              {previous.title}
+            </span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a href={`#${next.id}`} rel="next">
+            <span>
+              <small>Next</small>
+              {next.title}
+            </span>
+            <ArrowRight aria-hidden="true" />
+          </a>
+        ) : null}
+      </nav>
     </article>
   );
 }
@@ -331,6 +401,15 @@ function useSpecimens() {
         preview: <FilePickerButtonExample />,
       },
       {
+        id: "browser-window",
+        title: "Browser window",
+        group: "Run rail",
+        description:
+          "Browser chrome that frames a screenshot or a live surface.",
+        states: "compact, tabs, paging, autoplay, reduced motion",
+        preview: <BrowserWindowExample />,
+      },
+      {
         id: "familiar-profile-card",
         title: "Familiar profile card",
         group: "Run rail",
@@ -353,6 +432,15 @@ function useSpecimens() {
             <MetricDisplay value="2:14" label="Elapsed" />
           </Card>
         ),
+      },
+      {
+        id: "simple-graph",
+        title: "Simple graph",
+        group: "Run rail",
+        description:
+          "One measure over time, read point by point on hover, touch, or arrow keys.",
+        states: "idle, selected, empty, reduced motion",
+        preview: <SimpleGraphExample />,
       },
       {
         id: "plan-row",
@@ -532,231 +620,78 @@ function useSpecimens() {
           />
         ),
       },
+      {
+        id: "fan-hover",
+        title: "Fan hover",
+        group: "Showcase",
+        description:
+          "Decks of covers that fan open on hover, focus, or a first tap, then link onward.",
+        states: "closed, open, receded, reduced motion",
+        preview: <FanHoverExample />,
+      },
     ],
     [mode],
   );
 }
 
-function Library({ specimens }: { specimens: Specimen[] }) {
-  if (specimens.length === 0) {
-    return (
-      <section className="catalog-empty" id="component-catalog">
-        <span className="catalog-empty__mark" aria-hidden="true">
-          <SearchX />
-        </span>
-        <h2>No matches found</h2>
-        <p>Try a component like Composer, or a state like running.</p>
-      </section>
-    );
-  }
-
-  return (
-    <div
-      className="catalog"
-      id="component-catalog"
-      aria-label="Component catalog"
-    >
-      {groupOrder.map((group) => {
-        const groupedSpecimens = specimens.filter(
-          (specimen) => specimen.group === group,
-        );
-
-        if (groupedSpecimens.length === 0) {
-          return null;
-        }
-
-        const detail = groupDetails[group];
-
-        return (
-          <section className="catalog-group" id={detail.id} key={group}>
-            <header className="catalog-group__header">
-              <div>
-                <h2>{group}</h2>
-                <p className="catalog-group__summary">{detail.description}</p>
-              </div>
-            </header>
-            <div className="specimen-grid">
-              {groupedSpecimens.map((specimen) => (
-                <SpecimenCard key={specimen.id} specimen={specimen} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
-
-function useCatalogLocation(specimens: Specimen[], enabled: boolean) {
-  const [activeId, setActiveId] = useState("library-overview");
-  const initialHash = useRef<string | null>(window.location.hash.slice(1));
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    let frame = 0;
-    const onHashChange = () => {
-      const id = window.location.hash.slice(1);
-      const target = document.getElementById(id);
-      if (id && !target) {
-        window.history.replaceState(
-          window.history.state,
-          "",
-          `${window.location.pathname}${window.location.search}`,
-        );
-      }
-      setActiveId(
-        target?.matches("#library-overview, .catalog-group, .specimen-card")
-          ? id
-          : "library-overview",
-      );
-    };
-    const updateLocation = () => {
-      frame = 0;
-      const top =
-        (parseFloat(
-          getComputedStyle(document.documentElement).scrollPaddingTop,
-        ) || 0) + 4;
-      const targets = [
-        ...document.querySelectorAll<HTMLElement>(
-          "#library-overview, .catalog-group, .specimen-card",
-        ),
-      ].filter((target) => target.getBoundingClientRect().height > 0);
-      if (targets.length === 0) return;
-      let current = "library-overview";
-      for (const target of targets) {
-        if (target.getBoundingClientRect().top <= top) current = target.id;
-      }
-      const root = document.documentElement;
-      if (
-        root.scrollHeight > window.innerHeight &&
-        window.scrollY + window.innerHeight >= root.scrollHeight - 1
-      ) {
-        current = targets.at(-1)?.id ?? current;
-      }
-      setActiveId(current);
-    };
-    const onScroll = () => {
-      if (!frame) {
-        frame = window.requestAnimationFrame(() => {
-          // The initial fragment can arrive before React creates its target.
-          if (initialHash.current !== null) {
-            const id = initialHash.current;
-            initialHash.current = null;
-            if (id && window.location.hash.slice(1) === id) {
-              const target = document.getElementById(id);
-              target?.scrollIntoView({ block: "start" });
-              target?.focus({ preventScroll: true });
-            }
-          }
-          updateLocation();
-        });
-      }
-    };
-
-    onHashChange();
-    onScroll();
-    window.addEventListener("hashchange", onHashChange);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("hashchange", onHashChange);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [enabled, specimens]);
-
-  return activeId;
-}
-
-function CatalogNavigation({
-  specimens,
-  activeId,
-}: {
-  specimens: Specimen[];
-  activeId: string;
-}) {
-  const groups = groupOrder.map((group) => ({
-    group,
-    items: specimens.filter((specimen) => specimen.group === group),
-  }));
-
+function Overview({ specimens }: { specimens: Specimen[] }) {
   return (
     <>
-      <nav className="specimen-rail__nav" aria-label="Component navigation">
-        <div className="specimen-rail__group">
-          <h2>Getting started</h2>
-          <a
-            href="#library-overview"
-            aria-current={
-              activeId === "library-overview" ? "location" : undefined
-            }
-          >
-            Overview
-          </a>
+      <header className="specimen-hero" id="library-overview" tabIndex={-1}>
+        <div className="specimen-hero__copy">
+          <h1>Component library</h1>
+          <p>
+            {`${specimens.length} components and blocks, one page each. Preview, inspect, and reuse.`}
+          </p>
         </div>
-        {groups.map(({ group, items }) =>
-          items.length ? (
-            <div
-              className="specimen-rail__group"
-              data-group={group}
-              key={group}
-            >
-              <h2>{group}</h2>
-              <ul aria-label={group}>
-                {items.map((specimen) => (
-                  <li key={specimen.id}>
-                    <a
-                      href={`#${specimen.id}`}
-                      aria-current={
-                        activeId === specimen.id ? "location" : undefined
-                      }
-                    >
-                      {specimen.title}
-                    </a>
-                  </li>
-                ))}
+      </header>
+      <div
+        className="catalog"
+        id="component-catalog"
+        aria-label="Component catalog"
+      >
+        {groupOrder.map((group) => {
+          const detail = groupDetails[group];
+          return (
+            <section className="catalog-group" id={detail.id} key={group}>
+              <header className="catalog-group__header">
+                <div>
+                  <h2>{group}</h2>
+                  <p className="catalog-group__summary">{detail.description}</p>
+                </div>
+              </header>
+              <ul className="specimen-grid" aria-label={`${group} components`}>
+                {specimens
+                  .filter((specimen) => specimen.group === group)
+                  .map((specimen) => (
+                    <li key={specimen.id}>
+                      <a className="specimen-tile" href={`#${specimen.id}`}>
+                        <strong>{specimen.title}</strong>
+                        <span>{specimen.description}</span>
+                      </a>
+                    </li>
+                  ))}
               </ul>
-            </div>
-          ) : null,
-        )}
-      </nav>
-      <div className="specimen-mobile-nav">
-        <label className="sr-only" htmlFor="component-picker">
-          Jump to component
-        </label>
-        <select
-          id="component-picker"
-          value={
-            specimens.some((specimen) => specimen.id === activeId)
-              ? activeId
-              : "library-overview"
-          }
-          onChange={(event) => {
-            window.location.hash = event.target.value;
-          }}
-        >
-          <option value="library-overview">Overview</option>
-          {groups.map(({ group, items }) =>
-            items.length ? (
-              <optgroup label={group} key={group}>
-                {items.map((specimen) => (
-                  <option value={specimen.id} key={specimen.id}>
-                    {specimen.title}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null,
-          )}
-        </select>
-      </div>
-      <div className="specimen-rail__package">
-        <span className="specimen-kicker numeric">Install</span>
-        <code className="numeric">@opencoven/ui</code>
+            </section>
+          );
+        })}
       </div>
     </>
   );
+}
+
+/** The fragment names the page: one component, or the overview. */
+function useLocationHash(enabled: boolean) {
+  const [hash, setHash] = useState(() => window.location.hash.slice(1));
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onHashChange = () => setHash(window.location.hash.slice(1));
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [enabled]);
+
+  return hash;
 }
 
 function App() {
@@ -770,24 +705,39 @@ function App() {
   const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const isLab = normalizedPath === "/lab";
   const specimens = useSpecimens();
+  // Pages follow the order of the side rail.
+  const ordered = useMemo(
+    () =>
+      groupOrder.flatMap((group) =>
+        specimens.filter((specimen) => specimen.group === group),
+      ),
+    [specimens],
+  );
   const normalizedQuery = query.trim().toLowerCase();
-  const isSearching = normalizedQuery.length > 0;
-  const filteredSpecimens = useMemo(() => {
-    return specimens.filter((specimen) =>
-      `${specimen.title} ${specimen.group} ${specimen.description} ${specimen.states}`
-        .toLowerCase()
-        .includes(normalizedQuery),
-    );
-  }, [normalizedQuery, specimens]);
-  const activeId = useCatalogLocation(filteredSpecimens, !isLab);
-  const activeGroup = filteredSpecimens.find(
-    (specimen) => specimen.id === activeId,
-  )?.group;
-
-  function clearSearch() {
-    setQuery("");
-    searchRef.current?.focus();
-  }
+  const matches = useMemo(
+    () =>
+      ordered.filter((specimen) =>
+        `${specimen.title} ${specimen.group} ${specimen.description} ${specimen.states}`
+          .toLowerCase()
+          .includes(normalizedQuery),
+      ),
+    [normalizedQuery, ordered],
+  );
+  const sidebarGroups = groupOrder.map((group) => ({
+    title: group,
+    items: matches.filter((specimen) => specimen.group === group),
+  }));
+  const hash = useLocationHash(!isLab);
+  const pageIndex = isLab
+    ? -1
+    : ordered.findIndex((specimen) => specimen.id === hash);
+  const page = ordered[pageIndex];
+  const isGroupLink = groupOrder.some(
+    (group) => groupDetails[group].id === hash,
+  );
+  const isKnownHash =
+    !hash || Boolean(page) || isGroupLink || hash === "library-overview";
+  const pageTitle = page?.title;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", scheme === "dark");
@@ -841,202 +791,133 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isLab) return;
+    if (!isKnownHash) {
+      // A link to something that no longer exists lands on the overview.
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      );
+    }
+    if (isGroupLink) {
+      document.getElementById(hash)?.scrollIntoView?.({ block: "start" });
+    } else {
+      // Each page opens at its top, as a new document would.
+      document.documentElement.scrollTop = 0;
+    }
+  }, [hash, isGroupLink, isKnownHash, isLab]);
+
+  useEffect(() => {
+    if (!pageTitle) return;
+    const siteTitle = document.title;
+    document.title = siteTitle ? `${pageTitle} · ${siteTitle}` : pageTitle;
+    return () => {
+      document.title = siteTitle;
+    };
+  }, [pageTitle]);
+
   return (
     <TooltipProvider>
-      <div className={`specimen-app${isLab ? " specimen-app--lab" : ""}`}>
+      <SidebarProvider
+        // The Lab uses the full width, so its rail starts tucked away.
+        defaultOpen={!isLab}
+        className={`specimen-app${isLab ? " specimen-app--lab" : ""}`}
+      >
         <a
           className="skip-link"
           href="#specimen-main"
           onClick={(event) => {
-            if (isLab) {
-              event.preventDefault();
-              mainRef.current?.focus({ preventScroll: true });
-            }
+            // The fragment names the page, so focus moves without changing it.
+            event.preventDefault();
+            mainRef.current?.focus({ preventScroll: true });
           }}
         >
           Skip to specimens
         </a>
-        <header className="specimen-topbar" ref={topbarRef}>
-          <div className="specimen-topbar__inner">
-            <div className="specimen-topbar__leading">
-              <a
-                href="/"
-                className="specimen-brand"
-                aria-label="OpenCoven UI home"
-              >
-                <span className="specimen-brand__mark" aria-hidden="true">
-                  <span />
+        <AppSidebar
+          groups={sidebarGroups}
+          total={specimens.length}
+          resultCount={matches.length}
+          activeId={isLab ? "" : (page?.id ?? "library-overview")}
+          surface={isLab ? "lab" : "library"}
+          query={query}
+          onQueryChange={setQuery}
+          searchRef={searchRef}
+        />
+        <SidebarInset
+          ref={mainRef}
+          className="specimen-main"
+          id="specimen-main"
+          tabIndex={-1}
+        >
+          <header className="specimen-topbar" ref={topbarRef}>
+            <div className="specimen-topbar__inner">
+              <div className="specimen-topbar__leading">
+                <SidebarTrigger className="sidebar-control" />
+                <Separator orientation="vertical" />
+                <span className="specimen-topbar__title">
+                  {isLab ? "Lab" : "Library"}
                 </span>
-                <span>OpenCoven UI</span>
-              </a>
-              <nav className="surface-switcher" aria-label="Specimen surfaces">
-                <a href="/" aria-current={!isLab ? "page" : undefined}>
-                  Library
-                </a>
-                <a href="/lab" aria-current={isLab ? "page" : undefined}>
-                  Lab
-                </a>
-              </nav>
-            </div>
-            {!isLab ? (
-              <div
-                role="search"
-                aria-label="Component search"
-                className="specimen-search"
-              >
-                <SearchField
-                  ref={searchRef}
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === "Escape" &&
-                      !event.nativeEvent.isComposing &&
-                      query
-                    ) {
-                      event.preventDefault();
-                      clearSearch();
-                    }
-                  }}
-                  aria-label="Search components"
-                  aria-controls="component-catalog"
-                  aria-keyshortcuts="Control+K Meta+K"
-                  placeholder="Search components…"
-                  shortcut={query ? undefined : "⌘K"}
-                />
-                {query ? (
-                  <Button
-                    variant="ghost"
-                    className="catalog-clear-search"
-                    aria-label="Clear search"
-                    title="Clear search"
-                    onClick={clearSearch}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                ) : null}
               </div>
-            ) : null}
-            <div className="specimen-topbar__actions">
-              <a
-                href={repository}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "repository-control",
-                )}
-                aria-label="OpenCoven UI on GitHub"
-                title="OpenCoven UI on GitHub"
-              >
-                <GitHubMark />
-              </a>
-              <Button
-                variant="ghost"
-                className="scheme-control"
-                aria-label={`Use ${scheme === "dark" ? "light" : "dark"} scheme`}
-                title={`Use ${scheme === "dark" ? "light" : "dark"} scheme`}
-                onClick={() =>
-                  setScheme((current) =>
-                    current === "dark" ? "light" : "dark",
-                  )
-                }
-              >
-                {scheme === "dark" ? <Sun /> : <Moon />}
-              </Button>
-            </div>
-          </div>
-        </header>
-        <div className="specimen-shell">
-          {!isLab ? (
-            <aside className="specimen-rail">
-              <CatalogNavigation
-                specimens={filteredSpecimens}
-                activeId={activeId}
-              />
-            </aside>
-          ) : null}
-          <main
-            ref={mainRef}
-            className="specimen-main"
-            id="specimen-main"
-            tabIndex={-1}
-          >
-            <div className="specimen-main__inner">
-              <header
-                className="specimen-hero"
-                id={!isLab ? "library-overview" : undefined}
-                tabIndex={-1}
-              >
-                <div className="specimen-hero__copy">
-                  <h1>{isLab ? "Component lab" : "Component library"}</h1>
-                  <p>
-                    {isLab
-                      ? `${labScenes.length} interactive scenes, built from the library.`
-                      : `${specimens.length} components and blocks. Preview, inspect, and reuse.`}
-                  </p>
-                </div>
-              </header>
-              {isLab ? (
-                <Lab density={density} />
-              ) : (
-                <>
-                  <div
-                    className="catalog-results"
-                    data-active={isSearching || undefined}
-                  >
-                    <p
-                      role="status"
-                      aria-label="Search results"
-                      className={
-                        isSearching ? "catalog-results__count" : "sr-only"
-                      }
-                    >
-                      {isSearching
-                        ? `${filteredSpecimens.length} ${filteredSpecimens.length === 1 ? "result" : "results"}`
-                        : `All ${specimens.length} components`}
-                    </p>
-                  </div>
-                  <Library specimens={filteredSpecimens} />
-                </>
-              )}
-            </div>
-          </main>
-          {!isLab ? (
-            <aside className="specimen-toc">
-              <nav aria-label="On this page">
-                <p className="specimen-kicker numeric">On this page</p>
+              <div className="specimen-topbar__actions">
                 <a
-                  href="#library-overview"
-                  aria-current={
-                    activeId === "library-overview" ? "location" : undefined
+                  href={repository}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    buttonVariants({ variant: "ghost" }),
+                    "repository-control",
+                  )}
+                  aria-label="OpenCoven UI on GitHub"
+                  title="OpenCoven UI on GitHub"
+                >
+                  <GitHubMark />
+                </a>
+                <Button
+                  variant="ghost"
+                  className="scheme-control"
+                  aria-label={`Use ${scheme === "dark" ? "light" : "dark"} scheme`}
+                  title={`Use ${scheme === "dark" ? "light" : "dark"} scheme`}
+                  onClick={() =>
+                    setScheme((current) =>
+                      current === "dark" ? "light" : "dark",
+                    )
                   }
                 >
-                  Overview
-                </a>
-                {groupOrder.map((group) =>
-                  filteredSpecimens.some(
-                    (specimen) => specimen.group === group,
-                  ) ? (
-                    <a
-                      key={group}
-                      href={`#${groupDetails[group].id}`}
-                      aria-current={
-                        activeGroup === group ||
-                        activeId === groupDetails[group].id
-                          ? "location"
-                          : undefined
-                      }
-                    >
-                      {group}
-                    </a>
-                  ) : null,
-                )}
-              </nav>
-            </aside>
-          ) : null}
-        </div>
-      </div>
+                  {scheme === "dark" ? <Sun /> : <Moon />}
+                </Button>
+              </div>
+            </div>
+          </header>
+          <div className="specimen-main__inner">
+            {isLab ? (
+              <>
+                <header className="specimen-hero" tabIndex={-1}>
+                  <div className="specimen-hero__copy">
+                    <h1>Component lab</h1>
+                    <p>
+                      {`${labScenes.length} interactive blocks in ${labSets.length} sets, built from the library.`}
+                    </p>
+                  </div>
+                </header>
+                <Lab density={density} />
+              </>
+            ) : page ? (
+              // One page at a time: the key gives each component a fresh start.
+              <SpecimenPage
+                key={page.id}
+                specimen={page}
+                previous={ordered[pageIndex - 1]}
+                next={ordered[pageIndex + 1]}
+              />
+            ) : (
+              <Overview specimens={ordered} />
+            )}
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
     </TooltipProvider>
   );
 }

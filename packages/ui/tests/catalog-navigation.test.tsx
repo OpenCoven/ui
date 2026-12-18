@@ -4,11 +4,26 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from "@testing-library/react";
 
 import { App } from "../../../apps/specimens/src/app";
+
+const total = 29;
+
+/** Follows a link to a page, as the browser would. */
+function open(id: string) {
+  act(() => {
+    window.history.replaceState(window.history.state, "", `#${id}`);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+}
+
+function navigation() {
+  return within(
+    screen.getByRole("navigation", { name: "Component navigation" }),
+  );
+}
 
 describe("catalog navigation", () => {
   beforeEach(() => {
@@ -45,16 +60,124 @@ describe("catalog navigation", () => {
     ).toBeVisible();
   });
 
-  it("keeps the catalog header free of decorative stats and framework badges", () => {
+  it("opens on an overview that links to every page and renders none of them", () => {
     const { container } = render(<App />);
     expect(container.querySelector(".specimen-hero dl")).toBeNull();
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(0);
+    const tiles = [
+      ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
+    ];
+    expect(tiles).toHaveLength(total);
+    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(5);
+    for (const tile of tiles) {
+      expect(
+        navigation().getByRole("link", {
+          name: tile.querySelector("strong")!.textContent!,
+        }),
+      ).toHaveAttribute("href", tile.getAttribute("href"));
+    }
+  });
+
+  it("shows one component per page, named by the address", () => {
+    window.history.replaceState(null, "", "#session-header");
+    const { container } = render(<App />);
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(1);
     expect(
-      container.querySelector(".specimen-card__meta [data-slot=badge]"),
+      screen.getByRole("heading", { level: 1, name: "Session header" }),
+    ).toBeVisible();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(document.title).toMatch(/^Session header/);
+    expect(
+      navigation().getByRole("link", { name: "Session header" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(navigation().getAllByRole("link", { current: "page" })).toHaveLength(
+      1,
+    );
+
+    open("mode-switch");
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(1);
+    expect(screen.getByRole("article", { name: "Mode switch" })).toBeVisible();
+    expect(
+      screen.queryByRole("article", { name: "Session header" }),
     ).toBeNull();
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(26);
+    expect(
+      navigation().getByRole("link", { name: "Mode switch" }),
+    ).toHaveAttribute("aria-current", "page");
+
+    open("library-overview");
+    expect(container.querySelectorAll(".specimen-card")).toHaveLength(0);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Component library" }),
+    ).toBeVisible();
+    expect(
+      navigation().getByRole("link", { name: "Overview" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(document.title).not.toMatch(/Session header|Mode switch/);
+  });
+
+  it("gives every component a page with one full screen control", () => {
+    const { container } = render(<App />);
+    const ids = [
+      ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
+    ].map((tile) => tile.getAttribute("href")!.slice(1));
+    expect(new Set(ids).size).toBe(total);
+    for (const id of ids) {
+      open(id);
+      const cards = container.querySelectorAll(".specimen-card");
+      expect(cards).toHaveLength(1);
+      expect(cards[0]).toHaveAttribute("id", id);
+      expect(
+        screen.getAllByRole("button", { name: /^View .+ in full screen$/ }),
+      ).toHaveLength(1);
+    }
+  });
+
+  it("leads each page with a trail back to its group and the library", () => {
+    window.history.replaceState(null, "", "#plan-row");
+    render(<App />);
+    const trail = within(
+      screen.getByRole("navigation", { name: "breadcrumb" }),
+    );
+    expect(trail.getByRole("link", { name: "Library" })).toHaveAttribute(
+      "href",
+      "#library-overview",
+    );
+    expect(trail.getByRole("link", { name: "Run rail" })).toHaveAttribute(
+      "href",
+      "#group-run-rail",
+    );
+    expect(trail.getByText("Plan row")).toHaveAttribute("aria-current", "page");
+    // A group link is a place on the overview, not a page of its own.
+    open("group-run-rail");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Component library" }),
+    ).toBeVisible();
+    expect(window.location.hash).toBe("#group-run-rail");
+  });
+
+  it("steps to the previous and next page in the order of the side rail", () => {
+    window.history.replaceState(null, "", "#mode-switch");
+    render(<App />);
+    const order = navigation()
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href")!);
+    const pager = () =>
+      within(screen.getByRole("navigation", { name: "More components" }));
+    // The first page has nothing before it.
+    expect(order[1]).toBe("#mode-switch");
+    expect(pager().getAllByRole("link")).toHaveLength(1);
+    expect(pager().getByRole("link")).toHaveAttribute("href", order[2]);
+    open(order[2]!.slice(1));
+    const [previous, next] = pager().getAllByRole("link");
+    expect(previous).toHaveAttribute("href", "#mode-switch");
+    expect(next).toHaveAttribute("href", order[3]);
+    open(order.at(-1)!.slice(1));
+    expect(pager().getAllByRole("link")).toHaveLength(1);
+    expect(pager().getByRole("link")).toHaveAttribute("href", order.at(-2));
   });
 
   it("renders a fictional portrait and package import in the Familiar profile card specimen", () => {
+    window.history.replaceState(null, "", "#familiar-profile-card");
     render(<App />);
     const specimen = within(
       screen.getByRole("article", { name: "Familiar profile card" }),
@@ -80,7 +203,10 @@ describe("catalog navigation", () => {
     expect(screen.queryByText("Complete surfaces")).toBeNull();
     expect(container.querySelector(".catalog-group__count")).toBeNull();
     expect(container.querySelector(".specimen-rail__nav small")).toBeNull();
-    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(4);
+    open("button");
+    expect(
+      container.querySelector(".specimen-card__meta [data-slot=badge]"),
+    ).toBeNull();
   });
 
   it.each([
@@ -95,22 +221,73 @@ describe("catalog navigation", () => {
   });
 
   it("names the installation and import actions accurately", () => {
+    window.history.replaceState(null, "", "#mode-switch");
     render(<App />);
     const specimen = within(
       screen.getByRole("article", { name: "Mode switch" }),
     );
     expect(specimen.getByRole("tab", { name: "Install" })).toBeVisible();
+    expect(specimen.getByLabelText("Install Mode switch")).toHaveTextContent(
+      'pnpm dlx shadcn@latest add "https://ui.opencoven.ai/r/mode-switch.json"',
+    );
     fireEvent.click(specimen.getByRole("tab", { name: "Import" }));
     expect(specimen.getByLabelText("Import Mode switch")).toHaveTextContent(
       'import { ModeSwitch } from "@opencoven/ui/components/mode-switch";',
     );
     expect(specimen.queryByRole("tab", { name: "React API" })).toBeNull();
+    expect(
+      specimen.getByRole("button", { name: "Copy the name mode-switch" }),
+    ).toBeVisible();
+    open("switch");
     const foundation = within(
       screen.getByRole("article", { name: /^Switch$/ }),
     );
     fireEvent.click(foundation.getByRole("tab", { name: "Import" }));
     expect(foundation.getByLabelText("Import Switch")).toHaveTextContent(
       'import { Switch } from "@opencoven/ui/components/ui/switch";',
+    );
+  });
+
+  it("uses the shadcn sidebar for the rail and its toggle", () => {
+    const { container } = render(<App />);
+    const rail = container.querySelector('[data-slot="sidebar"]')!;
+    expect(rail).toHaveAttribute("data-variant", "inset");
+    expect(rail).toHaveAttribute("data-state", "expanded");
+    expect(rail).toContainElement(
+      screen.getByRole("navigation", { name: "Component navigation" }),
+    );
+    expect(rail).toContainElement(
+      screen.getByRole("search", { name: "Component search" }),
+    );
+    expect(rail).toContainElement(
+      screen.getByRole("link", { name: "OpenCoven UI home" }),
+    );
+    expect(container.querySelector('[data-slot="sidebar-inset"]')).toBe(
+      screen.getByRole("main"),
+    );
+    const toggle = container.querySelector('[data-slot="sidebar-trigger"]')!;
+    expect(toggle).toHaveAccessibleName("Toggle Sidebar");
+    fireEvent.click(toggle);
+    expect(rail).toHaveAttribute("data-state", "collapsed");
+    expect(rail).toHaveAttribute("data-collapsible", "offcanvas");
+    fireEvent.click(toggle);
+    expect(rail).toHaveAttribute("data-state", "expanded");
+  });
+
+  it("keeps the rail tucked away in the Lab, with links back to library pages", () => {
+    window.history.replaceState(null, "", "/lab");
+    const { container } = render(<App />);
+    expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
+      "data-state",
+      "collapsed",
+    );
+    expect(
+      navigation().getByRole("link", { name: "Mode switch" }),
+    ).toHaveAttribute("href", "/#mode-switch");
+    expect(navigation().queryByRole("link", { current: "page" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Lab" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
   });
 
@@ -124,20 +301,16 @@ describe("catalog navigation", () => {
     fireEvent.click(search.getByRole("button", { name: "Clear search" }));
     expect(input).toHaveValue("");
     expect(input).toHaveFocus();
-    expect(document.querySelectorAll(".specimen-card")).toHaveLength(26);
+    expect(navigation().getAllByRole("link")).toHaveLength(total + 1);
     expect(search.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 
-  it("places search between navigation and an accessible icon-only theme action", () => {
+  it("keeps the theme action icon-only and accessibly named", () => {
     render(<App />);
-    const search = screen.getByRole("search", { name: "Component search" });
-    expect(search.previousElementSibling).toHaveClass(
-      "specimen-topbar__leading",
-    );
-    expect(search.nextElementSibling).toHaveClass("specimen-topbar__actions");
     const theme = screen.getByRole("button", { name: "Use light scheme" });
     expect(theme.textContent).toBe("");
     expect(theme).toHaveAttribute("title", "Use light scheme");
+    expect(theme.closest(".specimen-topbar__actions")).not.toBeNull();
     fireEvent.click(theme);
     expect(
       screen.getByRole("button", { name: "Use dark scheme" }),
@@ -145,22 +318,31 @@ describe("catalog navigation", () => {
   });
 
   it("links each assembled example to its matching Lab scene", () => {
-    render(<App />);
-    for (const [name, scene] of [
-      ["Composer block", "composer"],
-      ["Run rail block", "run-rail"],
-      ["Transcript turn", "messages"],
-      ["Resource row", "context"],
-      ["Completion palette", "actions"],
-      ["Session header", "cards"],
-    ]) {
-      const specimen = within(screen.getByRole("article", { name }));
-      expect(
-        specimen.getByRole("link", { name: "Open in Lab" }),
-      ).toHaveAttribute("href", `/lab#${scene}`);
+    const { container } = render(<App />);
+    const ids = [
+      ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
+    ].map((tile) => tile.getAttribute("href")!.slice(1));
+    const linked: [string, string][] = [];
+    for (const id of ids) {
+      open(id);
+      // A class lookup: a role query on all 29 pages outruns the time limit.
+      const link = container.querySelector("a.specimen-lab-link");
+      if (link) {
+        expect(link).toHaveTextContent("Open in Lab");
+        linked.push([id, link.getAttribute("href")!]);
+      }
     }
-    expect(screen.getAllByRole("link", { name: "Open in Lab" })).toHaveLength(
-      6,
+    expect(linked.sort()).toEqual(
+      [
+        ["composer", "/lab#composer"],
+        ["run-rail", "/lab#run-rail"],
+        ["transcript-turn", "/lab#messages"],
+        ["resource-row", "/lab#context"],
+        ["completion-palette", "/lab#actions"],
+        ["session-header", "/lab#cards"],
+        ["simple-graph", "/lab#dashboard"],
+        ["fan-hover", "/lab#gallery"],
+      ].sort(),
     );
   });
 
@@ -174,6 +356,15 @@ describe("catalog navigation", () => {
       "aria-selected",
       "true",
     );
+  });
+
+  it("keeps the open page when skipping to its main content", () => {
+    window.history.replaceState(null, "", "#tool-mix");
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Skip to specimens" }));
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(window.location.hash).toBe("#tool-mix");
+    expect(screen.getByRole("article", { name: "Tool mix" })).toBeVisible();
   });
 
   it.each([
@@ -202,71 +393,60 @@ describe("catalog navigation", () => {
     },
   );
 
-  it("lists every rendered component and block once, in the same groups", () => {
-    const { container } = render(<App />);
-    const navigation = screen.getByRole("navigation", {
-      name: "Component navigation",
-    });
-    const cards = [...container.querySelectorAll(".specimen-card")];
-    expect(cards).toHaveLength(26);
-    expect(within(navigation).getAllByRole("link")).toHaveLength(
-      cards.length + 1,
+  it("lists every component and block once in the rail, in its group", () => {
+    render(<App />);
+    const links = navigation().getAllByRole("link");
+    expect(links).toHaveLength(total + 1);
+    expect(new Set(links.map((link) => link.getAttribute("href"))).size).toBe(
+      total + 1,
     );
-    for (const card of cards) {
-      const title = card.querySelector("h3")!.textContent!;
-      expect(
-        within(navigation).getByRole("link", { name: title }),
-      ).toHaveAttribute("href", `#${card.id}`);
-    }
     for (const [name, count] of [
+      ["Get started", 1],
       ["Composer", 5],
-      ["Run rail", 9],
+      ["Run rail", 11],
       ["Foundations", 8],
       ["Blocks", 4],
+      ["Showcase", 1],
     ] as const) {
       expect(
-        within(within(navigation).getByRole("list", { name })).getAllByRole(
-          "link",
-        ),
+        within(navigation().getByRole("list", { name })).getAllByRole("link"),
       ).toHaveLength(count);
     }
-    expect(
-      screen.getByRole("combobox", { name: "Jump to component" }),
-    ).toHaveValue("library-overview");
-    expect(screen.getAllByRole("option")).toHaveLength(cards.length + 1);
   });
 
-  it("keeps sidebar, mobile choices and context links aligned with search results", () => {
-    const { container } = render(<App />);
-    fireEvent.change(screen.getByPlaceholderText("Search components…"), {
-      target: { value: "Completion palette" },
-    });
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(1);
-    const navigation = screen.getByRole("navigation", {
-      name: "Component navigation",
-    });
-    expect(within(navigation).getAllByRole("link")).toHaveLength(2);
-    expect(screen.getAllByRole("option")).toHaveLength(2);
-    for (const link of container.querySelectorAll(
-      '.specimen-rail a[href^="#"], .specimen-toc a[href^="#"]',
-    )) {
-      expect(
-        document.getElementById(link.getAttribute("href")!.slice(1)),
-      ).not.toBeNull();
-    }
-    fireEvent.change(screen.getByPlaceholderText("Search components…"), {
-      target: { value: "no-such-specimen" },
-    });
+  it("filters the rail without leaving the open page", () => {
+    window.history.replaceState(null, "", "#mode-switch");
+    render(<App />);
+    const search = screen.getByPlaceholderText("Search components…");
+    fireEvent.change(search, { target: { value: "Completion palette" } });
+    expect(navigation().getAllByRole("link")).toHaveLength(2);
+    expect(screen.getByRole("article", { name: "Mode switch" })).toBeVisible();
+    expect(window.location.hash).toBe("#mode-switch");
+    fireEvent.change(search, { target: { value: "no-such-specimen" } });
     expect(screen.getByText("No matches found")).toBeVisible();
-    expect(within(navigation).getAllByRole("link")).toHaveLength(1);
-    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(navigation().getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("article", { name: "Mode switch" })).toBeVisible();
+  });
+
+  it("opens the first match when Enter is pressed in search", () => {
+    render(<App />);
+    const search = screen.getByPlaceholderText("Search components…");
+    fireEvent.change(search, { target: { value: "context meter" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(window.location.hash).toBe("#context-meter");
+    act(() => {
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(
+      screen.getByRole("article", { name: "Context meter" }),
+    ).toBeVisible();
   });
 
   it("announces search results and restores the inventory and focus when cleared", () => {
-    const { container } = render(<App />);
+    render(<App />);
     const search = screen.getByPlaceholderText("Search components…");
     const status = screen.getByRole("status", { name: "Search results" });
-    expect(status).toHaveTextContent("All 26 components");
+    expect(status).toHaveTextContent(`All ${total} components`);
     fireEvent.change(search, { target: { value: "Completion palette" } });
     expect(status).toHaveTextContent("1 result");
     fireEvent.change(search, { target: { value: "no-such-component" } });
@@ -275,8 +455,8 @@ describe("catalog navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(search).toHaveValue("");
     expect(search).toHaveFocus();
-    expect(container.querySelectorAll(".specimen-card")).toHaveLength(26);
-    expect(status).toHaveTextContent("All 26 components");
+    expect(navigation().getAllByRole("link")).toHaveLength(total + 1);
+    expect(status).toHaveTextContent(`All ${total} components`);
     expect(
       screen.queryByRole("button", { name: "Clear search" }),
     ).not.toBeInTheDocument();
@@ -292,7 +472,7 @@ describe("catalog navigation", () => {
     expect(search).toHaveFocus();
     expect(
       screen.getByRole("status", { name: "Search results" }),
-    ).toHaveTextContent("All 26 components");
+    ).toHaveTextContent(`All ${total} components`);
   });
 
   it("does not clear an in-progress text composition with Escape", () => {
@@ -303,144 +483,69 @@ describe("catalog navigation", () => {
     expect(search).toHaveValue("Context");
   });
 
-  it("provides a permalink from every component heading without changing its name", () => {
-    const { container } = render(<App />);
-    const articles = [
-      ...container.querySelectorAll<HTMLElement>(".specimen-card"),
-    ];
-    expect(articles).toHaveLength(26);
-    for (const article of articles) {
-      const heading = within(article).getByRole("heading", { level: 3 });
-      expect(
-        within(heading).getByRole("link", { name: heading.textContent! }),
-      ).toHaveAttribute("href", `#${article.id}`);
-    }
-    expect(screen.getByRole("article", { name: "Mode switch" })).toBeVisible();
-  });
-
-  it("clears a stale catalog fragment when filtering removes its target", () => {
-    window.history.replaceState({ retained: true }, "", "/?navigation=keep");
+  it("lands on the overview and clears a link to something that is not there", () => {
+    window.history.replaceState(
+      { retained: true },
+      "",
+      "/?navigation=keep#no-such-component",
+    );
     render(<App />);
-    act(() => {
-      window.history.replaceState(window.history.state, "", "#mode-switch");
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
-    fireEvent.change(screen.getByPlaceholderText("Search components…"), {
-      target: { value: "Context meter" },
-    });
     expect(window.location.hash).toBe("");
     expect(window.location.search).toBe("?navigation=keep");
     expect(window.history.state).toEqual({ retained: true });
-    fireEvent.change(screen.getByPlaceholderText("Search components…"), {
-      target: { value: "" },
-    });
-    expect(window.location.hash).toBe("");
     expect(
-      screen.getByRole("combobox", { name: "Jump to component" }),
-    ).toHaveValue("library-overview");
-  });
-
-  it("navigates from the mobile picker and follows hash history without remounting previews", async () => {
-    render(<App />);
-    const mode = within(screen.getByRole("article", { name: "Mode switch" }));
-    const composer = screen.getByRole("article", { name: "Composer block" });
-    const draft = within(composer).getByRole("textbox", { name: "Message" });
-    fireEvent.change(draft, { target: { value: "Keep this preview draft" } });
-    fireEvent.click(within(composer).getByRole("tab", { name: "Source" }));
-    fireEvent.click(mode.getByRole("button", { name: "chat" }));
-    fireEvent.change(
-      screen.getByRole("combobox", { name: "Jump to component" }),
-      {
-        target: { value: "send-control" },
-      },
-    );
-    expect(window.location.hash).toBe("#send-control");
-    const navigation = screen.getByRole("navigation", {
-      name: "Component navigation",
-    });
-    await waitFor(() =>
-      expect(
-        within(navigation).getByRole("link", { name: "Send control" }),
-      ).toHaveAttribute("aria-current", "location"),
-    );
-    act(() => {
-      window.history.replaceState(null, "", "#mode-switch");
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
+      screen.getByRole("heading", { level: 1, name: "Component library" }),
+    ).toBeVisible();
     expect(
-      screen.getByRole("combobox", { name: "Jump to component" }),
-    ).toHaveValue("mode-switch");
-    expect(mode.getByRole("button", { name: "chat" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("article", { name: "Composer block" })).toBe(
-      composer,
-    );
+      navigation().getByRole("link", { name: "Overview" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("starts each page fresh and at the top", () => {
+    window.history.replaceState(null, "", "#composer");
+    render(<App />);
+    const draft = within(
+      screen.getByRole("article", { name: "Composer block" }),
+    ).getByRole("textbox", { name: "Message" });
+    fireEvent.change(draft, { target: { value: "A draft on this page" } });
+    document.documentElement.scrollTop = 400;
+    open("send-control");
+    expect(document.documentElement.scrollTop).toBe(0);
+    open("composer");
     expect(
-      within(composer).getByRole("tab", { name: "Source" }),
-    ).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(within(composer).getByRole("tab", { name: "Preview" }));
-    expect(within(composer).getByRole("textbox", { name: "Message" })).toBe(
-      draft,
-    );
-    expect(draft).toHaveValue("Keep this preview draft");
+      within(screen.getByRole("article", { name: "Composer block" })).getByRole(
+        "textbox",
+        { name: "Message" },
+      ),
+    ).not.toHaveValue("A draft on this page");
   });
 
-  it("keeps the selected link in step with manual page scrolling", async () => {
-    let scrollOffset = 0;
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-      function (this: HTMLElement) {
-        const top =
-          ({
-            "library-overview": 100,
-            "mode-switch": 500,
-            "send-control": 1000,
-          }[this.id] ?? 1500) - scrollOffset;
-        return new DOMRect(0, top, 832, 200);
-      },
+  it("lets a component fill the screen and hand it back", () => {
+    window.history.replaceState(null, "", "#button");
+    const { container } = render(<App />);
+    const card = screen.getByRole("article", { name: "Button" });
+    const preview = card.querySelector(".specimen-preview")!;
+    fireEvent.click(
+      within(card).getByRole("button", { name: "View Button in full screen" }),
     );
-    render(<App />);
-    scrollOffset = 1000;
-    fireEvent.scroll(window);
-    await waitFor(() =>
-      expect(
-        within(
-          screen.getByRole("navigation", { name: "Component navigation" }),
-        ).getByRole("link", { name: "Send control" }),
-      ).toHaveAttribute("aria-current", "location"),
+    expect(preview).toHaveAttribute("data-full-screen");
+    expect(document.documentElement).toHaveAttribute("data-full-screen");
+    // The rest of the page is out of reach while one preview is open.
+    expect(card.querySelector(".specimen-card__header")).toHaveAttribute(
+      "inert",
     );
-    expect(window.location.hash).toBe("");
-  });
+    expect(container.querySelector(".specimen-topbar")).toHaveAttribute(
+      "inert",
+    );
+    expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
+      "inert",
+    );
+    expect(preview.closest("[inert]")).toBeNull();
+    const exit = within(card).getByRole("button", { name: "Exit full screen" });
 
-  it("resolves an initial fragment after the client-rendered catalog mounts", async () => {
-    window.history.replaceState(null, "", "#session-header");
-    render(<App />);
-    const target = screen.getByRole("article", { name: "Session header" });
-    target.scrollIntoView = vi.fn();
-    await waitFor(() =>
-      expect(target.scrollIntoView).toHaveBeenCalledWith({ block: "start" }),
-    );
-    expect(target).toHaveFocus();
-  });
-
-  it("selects the last component at the page end even when it cannot reach the top", async () => {
-    vi.stubGlobal("innerHeight", 1000);
-    vi.stubGlobal("scrollY", 2000);
-    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(
-      3000,
-    );
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 250, 832, 635),
-    );
-    render(<App />);
-    fireEvent.scroll(window);
-    await waitFor(() =>
-      expect(
-        within(
-          screen.getByRole("navigation", { name: "Component navigation" }),
-        ).getByRole("link", { name: "Session header" }),
-      ).toHaveAttribute("aria-current", "location"),
-    );
+    fireEvent.keyDown(exit, { key: "Escape" });
+    expect(preview).not.toHaveAttribute("data-full-screen");
+    expect(document.documentElement).not.toHaveAttribute("data-full-screen");
+    expect(container.querySelector("[inert]")).toBeNull();
   });
 });
