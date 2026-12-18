@@ -28,6 +28,7 @@ function ComposerDemo({ density }: { density: "default" | "compact" }) {
         mode={mode}
         onModeChange={setMode}
         density={density}
+        model="GPT-5.6 Sol"
         running={running}
         onSend={() => {
           setRunning(true);

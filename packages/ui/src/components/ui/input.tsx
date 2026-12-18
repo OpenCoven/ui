@@ -13,7 +13,7 @@ function Input({ className, density = "default", type, ...props }: InputProps) {
       data-slot="input"
       data-density={density}
       className={cn(
-        "w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm text-foreground shadow-[var(--elevation-1)] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
+        "w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm text-foreground shadow-[var(--elevation-1)] outline-hidden placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
         density === "compact" ? "h-7 px-2 text-xs" : "h-8",
         className,
       )}
