@@ -9,11 +9,19 @@ import { FilePickerButton } from "@opencoven/ui/components/file-picker-button";
 import { SendControl } from "@opencoven/ui/components/send-control";
 import { Button } from "@opencoven/ui/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@opencoven/ui/components/ui/dropdown-menu";
+import { Input } from "@opencoven/ui/components/ui/input";
+import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@opencoven/ui/components/ui/tabs";
+import { Textarea } from "@opencoven/ui/components/ui/textarea";
 
 const src = join(__dirname, "../src");
 
@@ -79,6 +87,42 @@ describe("focus visibility", () => {
     expect(classes).toContain("has-[:focus-visible]:outline-offset-2");
     expect(classes).toContain("has-[:focus-visible]:outline-ring");
     expect(classes).not.toMatch(/ring-ring\/\d+/);
+  });
+
+  it("gives text fields a full-strength focus outline", () => {
+    render(
+      <>
+        <Input aria-label="Name" />
+        <Textarea aria-label="Notes" />
+      </>,
+    );
+    for (const name of ["Name", "Notes"]) {
+      const classes = screen.getByRole("textbox", { name }).className;
+      expect(classes).toContain("focus-visible:outline-2");
+      expect(classes).toContain("focus-visible:outline-offset-0");
+      expect(classes).toContain("focus-visible:outline-ring");
+      // The 30% halo measured 1.5:1; the outline must not be suppressed.
+      expect(classes).not.toMatch(/ring-ring\/\d+/);
+      expect(classes).not.toMatch(/(^|\s)outline-hidden\b/);
+    }
+  });
+
+  it("outlines the keyboard-highlighted menu item", () => {
+    render(
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Rename</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    const classes = screen.getByRole("menuitem", { name: "Rename" }).className;
+    expect(classes).toContain("focus-visible:outline-2");
+    expect(classes).toContain("focus-visible:-outline-offset-2");
+    expect(classes).toContain("focus-visible:outline-ring");
+    // bg-muted on the popover measured about 1.03:1 in dark.
+    expect(classes).not.toContain("focus:bg-muted");
+    expect(classes).not.toMatch(/(^|\s)outline-hidden\b/);
   });
 
   it("marks selected segments in forced-colors mode", () => {

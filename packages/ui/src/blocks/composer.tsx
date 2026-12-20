@@ -109,7 +109,7 @@ function Composer({
           }
         }}
         placeholder="Describe the change, attach context, pick a mode…"
-        className="min-h-24 resize-y border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+        className="min-h-24 resize-y border-0 bg-transparent p-0 shadow-none focus-visible:outline-hidden"
       />
       {attachments.length > 0 ? (
         <div className="flex flex-wrap gap-2" aria-label="Attachments">
