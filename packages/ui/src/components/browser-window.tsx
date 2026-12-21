@@ -249,7 +249,7 @@ function BrowserWindow({
               type="button"
               aria-pressed={position === active}
               onClick={() => goTo(position)}
-              className="inline-flex max-w-48 shrink-0 items-center gap-2 rounded-t-md border border-b-0 border-transparent px-3 py-1.5 text-xs font-medium transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-inset aria-pressed:border-border aria-pressed:bg-background aria-pressed:text-foreground"
+              className="inline-flex max-w-48 shrink-0 items-center gap-2 rounded-t-md border border-b-0 border-transparent px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-border aria-pressed:bg-background aria-pressed:text-foreground"
             >
               <Globe aria-hidden="true" className="size-3.5 shrink-0" />
               <span className="truncate">{item.title ?? item.url}</span>

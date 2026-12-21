@@ -149,7 +149,7 @@ function FamiliarProfileCard({
               id={nameId}
               className={`leading-tight font-semibold tracking-tight ${nameSize[variant]} ${
                 compact
-                  ? "[&_a]:after:absolute [&_a]:after:inset-0 [&_a]:after:z-10 [&_a]:after:rounded-lg [&_a]:after:content-[''] [&_a]:hover:text-[var(--oc-presence,#9a8ecd)] [&_a]:focus-visible:outline-none [&_a]:focus-visible:after:outline [&_a]:focus-visible:after:outline-2 [&_a]:focus-visible:after:outline-offset-4 [&_a]:focus-visible:after:outline-[var(--oc-focus,#b4aaeb)]"
+                  ? "[&_a]:after:absolute [&_a]:after:inset-0 [&_a]:after:z-10 [&_a]:after:rounded-lg [&_a]:after:content-[''] [&_a]:hover:text-[var(--oc-presence,#9a8ecd)] [&_a]:focus-visible:outline-hidden [&_a]:focus-visible:after:outline [&_a]:focus-visible:after:outline-2 [&_a]:focus-visible:after:outline-offset-4 [&_a]:focus-visible:after:outline-[var(--oc-focus,#b4aaeb)]"
                   : "[&>a]:rounded-sm [&>a]:no-underline [&>a]:hover:underline [&>a]:decoration-[var(--oc-presence,#9a8ecd)] [&>a]:underline-offset-4 [&>a]:hover:text-[var(--oc-focus,#b4aaeb)] [&>a]:focus-visible:outline-2 [&>a]:focus-visible:outline-offset-4 [&>a]:focus-visible:outline-[var(--oc-focus,#b4aaeb)]"
               }`}
             >
