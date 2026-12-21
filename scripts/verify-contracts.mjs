@@ -10,7 +10,9 @@ const [
   tokens,
   specimenCss,
   specimenFixes,
-  specimenApp,
+  specimenPage,
+  appSidebar,
+  sidebar,
   codeSnippet,
   componentPreview,
   buttonVariants,
@@ -33,6 +35,8 @@ const [
   read("apps/specimens/src/specimens.css"),
   read("apps/specimens/src/specimens-fixes.css"),
   read("apps/specimens/src/app.tsx"),
+  read("apps/specimens/src/app-sidebar.tsx"),
+  read("apps/specimens/src/components/ui/sidebar.tsx"),
   read("apps/specimens/src/code-snippet.tsx"),
   read("apps/specimens/src/component-preview.tsx"),
   read("packages/ui/src/components/ui/button-variants.ts"),
@@ -50,10 +54,8 @@ const manifest = JSON.parse(packageJson);
 const portable = JSON.parse(portableJson);
 const vectors = JSON.parse(vectorsJson);
 const specimenStyles = `${specimenCss}\n${specimenFixes}`;
-const specimenAt880 = specimenCss.slice(
-  specimenCss.indexOf("@media (max-width: 880px)"),
-  specimenCss.indexOf("@media (max-width: 48rem)"),
-);
+// The shell is the page plus the side rail it renders.
+const specimenApp = `${specimenPage}\n${appSidebar}`;
 const assertions = [
   ["style is base-nova", config.style === "base-nova"],
   ["base color is zinc", config.tailwind.baseColor === "zinc"],
@@ -140,7 +142,7 @@ const assertions = [
   ],
   [
     "documentation headings use the interface font",
-    /\.specimen-hero h1\s*\{[^}]*font-family:\s*var\(--font-display\);/.test(
+    /\.specimen-hero h1,\s*\.specimen-card__title\s*\{[^}]*font-family:\s*var\(--font-display\);/.test(
       specimenCss,
     ) &&
       /\.catalog-group__header h2\s*\{[^}]*font-family:\s*var\(--font-display\);/.test(
@@ -152,15 +154,16 @@ const assertions = [
     /\.specimen-topbar\s*\{[^}]*background:\s*var\(--background\);/.test(
       specimenCss,
     ) &&
-      /\.specimen-rail\s*\{[^}]*background:\s*var\(--background\);/.test(
-        specimenCss,
-      ),
+      // The inset rail keeps shadcn's neutral sidebar surface.
+      !/\.specimen-rail\s*\{[^}]*background:/.test(specimenCss),
   ],
   [
-    "topbar centers search between balanced side columns",
-    /\.specimen-topbar__inner\s*\{[^}]*display:\s*grid;[^}]*min-height:\s*3\.25rem;[^}]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, min\(22rem, 40vw\)\) minmax\(\s*0,\s*1fr\s*\);/.test(
-      specimenCss,
-    ),
+    "the rail is the shadcn sidebar and holds search",
+    appSidebar.includes('<Sidebar variant="inset"') &&
+      appSidebar.includes('role="search"') &&
+      appSidebar.includes("<SidebarRail />") &&
+      sidebar.includes('data-slot="sidebar-wrapper"') &&
+      sidebar.includes("<Sheet open={openMobile}"),
   ],
   [
     "mobile examples retain intrinsic control widths",
@@ -242,33 +245,28 @@ const assertions = [
     /html\s*\{[^}]*min-width:\s*320px/.test(specimenStyles),
   ],
   [
-    "catalog matches the original desktop shell and reading gutters",
-    /\.specimen-shell\s*\{[^}]*max-width:\s*1680px;[^}]*grid-template-columns:\s*248px minmax\(0,\s*1fr\) 216px;/.test(
-      specimenCss,
-    ) &&
-      specimenCss.includes("clamp(24px, 5vw, 72px)") &&
-      specimenCss.includes("grid-template-columns: 232px minmax(0, 1fr);"),
+    "the shell is a sidebar beside one page with a bounded measure",
+    ["<SidebarProvider", "<SidebarInset", "<SidebarTrigger"].every((part) =>
+      specimenPage.includes(part),
+    ) && specimenCss.includes("width: min(100%, 78rem);"),
   ],
   [
-    "responsive rail becomes a compact component picker at the original breakpoint",
-    specimenAt880.startsWith("@media (max-width: 880px)") &&
-      /\.specimen-shell\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/.test(
-        specimenAt880,
-      ) &&
-      /\.specimen-mobile-nav\s*\{[^}]*display:\s*block;/.test(specimenAt880),
+    "each component has its own page",
+    specimenPage.includes("key={page.id}") &&
+      specimenPage.includes("<Overview specimens={ordered} />"),
   ],
   [
     "responsive grids remove intrinsic sizing floors",
-    /\.specimen-shell[^{}]*\{[^}]*min-width:\s*0;/.test(specimenFixes) &&
+    /\.specimen-main[^{}]*\{[^}]*min-width:\s*0;/.test(specimenFixes) &&
       /\.specimen-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/.test(
         specimenCss,
       ),
   ],
   [
-    "mobile catalog navigation exposes the same grouped component inventory",
-    specimenApp.includes("<optgroup label={group} key={group}>") &&
-      specimenApp.includes("<option value={specimen.id} key={specimen.id}>") &&
-      specimenApp.includes('aria-label="Component navigation"'),
+    "the rail lists the grouped component inventory at every width",
+    appSidebar.includes('aria-label="Component navigation"') &&
+      appSidebar.includes("<SidebarMenu aria-label={title}>") &&
+      appSidebar.includes("onClick={closeMobile}"),
   ],
   [
     "mobile card tabs preserve enlarged labels",
@@ -290,16 +288,13 @@ const assertions = [
     /\.specimen-topbar__leading\s*\{[^}]*min-width:\s*0;[^}]*flex-wrap:\s*wrap;/.test(
       specimenCss,
     ) &&
-      specimenCss.includes(
-        'grid-template-areas: "leading actions" "search search";',
-      ) &&
       /\.specimen-search\s*\{[^}]*width:\s*100%;[^}]*min-width:\s*0;/.test(
         specimenCss,
       ) &&
       /\.specimen-main__inner[^{}]*\{[^}]*box-sizing:\s*border-box;/.test(
         specimenFixes,
       ) &&
-      /\.specimen-hero h1\s*\{[^}]*overflow-wrap:\s*anywhere;/.test(
+      /\.specimen-hero h1,\s*\.specimen-card__title\s*\{[^}]*overflow-wrap:\s*anywhere;/.test(
         specimenStyles,
       ),
   ],
@@ -347,8 +342,6 @@ const specimenSelectorPairs = [
   ],
   ["scheme control", 'className="scheme-control"', ".scheme-control"],
   ["rail groups", 'className="specimen-rail__group"', ".specimen-rail__group"],
-  ["mobile picker", 'className="specimen-mobile-nav"', ".specimen-mobile-nav"],
-  ["context rail", 'className="specimen-toc"', ".specimen-toc"],
   ["rail kicker", 'className="specimen-kicker numeric"', ".specimen-kicker"],
   [
     "rail package",
@@ -357,7 +350,8 @@ const specimenSelectorPairs = [
   ],
   ["hero", 'className="specimen-hero"', ".specimen-hero"],
   ["hero copy", 'className="specimen-hero__copy"', ".specimen-hero__copy"],
-  ["heading links", 'className="specimen-permalink"', ".specimen-permalink"],
+  ["page trail", 'className="specimen-breadcrumb"', ".specimen-breadcrumb"],
+  ["page steps", 'className="specimen-pager"', ".specimen-pager"],
   [
     "catalog summary",
     'className="catalog-group__summary"',
@@ -382,6 +376,10 @@ const obsoleteSpecimenSelectors = [
   ".catalog-group__grid",
   ".catalog-group__eyebrow",
   ".catalog-group__count",
+  ".specimen-shell",
+  ".specimen-toc",
+  ".specimen-mobile-nav",
+  ".specimen-permalink",
 ];
 
 for (const selector of obsoleteSpecimenSelectors) {

@@ -61,8 +61,8 @@ available on visual roots unless noted.
 
 The production specimen app in `apps/specimens/src/app.tsx` is the canonical
 example set. It renders every migrated legacy component, all four blocks, and
-the Composer, Messages, Context, Actions, and Cards assembled scenes from
-package exports.
+the Lab blocks (Composer, Messages, Actions, Cards, Dashboard, Run rail,
+Context, and Gallery) from package exports.
 
 Incorrect examples are enforced as contracts rather than maintained as visual
 anti-patterns: tests reject missing state labels, inconsistent tool mappings,

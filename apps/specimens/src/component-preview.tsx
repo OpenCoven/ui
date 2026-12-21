@@ -2,24 +2,36 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@opencoven/ui";
 import { type ReactNode, useRef, useState } from "react";
 
 import { CodeSnippet } from "./code-snippet";
+import { FullScreenButton } from "./full-screen-button";
+import { useFullScreen } from "./use-full-screen";
 
 function ComponentPreview({
   children,
   source,
   title,
   filename,
+  meta,
 }: {
   children: ReactNode;
+  /** Sits beside the view tabs: the item's name, a copy action, and so on. */
+  meta?: ReactNode;
   source: string | undefined;
   title: string;
   filename: string;
 }) {
   const [sourceOpen, setSourceOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const {
+    attach: attachFullScreen,
+    active: isFullScreen,
+    toggle: toggleFullScreen,
+  } = useFullScreen<HTMLDivElement>();
 
   return (
     <div
+      ref={attachFullScreen}
       className="specimen-preview"
+      data-full-screen={isFullScreen || undefined}
       onKeyDown={(event) => {
         if (event.key === "Escape" && sourceOpen) {
           event.preventDefault();
@@ -33,6 +45,16 @@ function ComponentPreview({
         onValueChange={(value) => setSourceOpen(value === "source")}
         className="specimen-preview__tabs"
       >
+        <FullScreenButton
+          className="specimen-preview__full-screen"
+          title={title}
+          active={isFullScreen}
+          onToggle={toggleFullScreen}
+        />
+        {isFullScreen ? (
+          <strong className="specimen-preview__title">{title}</strong>
+        ) : null}
+        {meta ? <div className="specimen-preview__meta">{meta}</div> : null}
         <TabsList
           variant="line"
           className="specimen-view-tabs"

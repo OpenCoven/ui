@@ -3,6 +3,7 @@ import {
   ActivityItem,
   AttachmentChip,
   Badge,
+  BrowserWindow,
   BudgetPill,
   Button,
   Card,
@@ -36,9 +37,11 @@ import {
   RangeInput,
   ResourceRow,
   RunRail,
+  FanHover,
   FilePickerButton,
   SearchField,
   SendControl,
+  SimpleGraph,
   SegmentedControl,
   SegmentedRadioGroup,
   Separator,
@@ -57,6 +60,111 @@ import {
   TooltipTrigger,
   TranscriptTurn,
 } from "@opencoven/ui";
+
+import { fanDecks } from "./fan-covers";
+
+export function FanHoverExample() {
+  return <FanHover label="Collections" items={fanDecks} />;
+}
+
+const weeklyUsers = [12, 18, 15, 26, 22, 34, 31, 42, 38, 51, 47, 58];
+const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const graphPoints = weeklyUsers.map((value, index) => ({
+  label: months[index]!,
+  value,
+}));
+const graphOptions = [
+  ["curved", "Curved"],
+  ["dots", "Dots"],
+  ["gradient", "Gradient"],
+  ["percentChange", "% change"],
+  ["guide", "Guide"],
+  ["glow", "Glow"],
+] as const;
+
+export function SimpleGraphExample() {
+  const [run, setRun] = useState(0);
+  const [options, setOptions] = useState({
+    curved: true,
+    dots: true,
+    gradient: true,
+    percentChange: true,
+    guide: false,
+    glow: false,
+  });
+  return (
+    <div className="grid w-full max-w-3xl gap-5">
+      <div>
+        <strong className="mb-2 block text-sm font-semibold">
+          Weekly active users
+        </strong>
+        <SimpleGraph
+          key={run}
+          label="Weekly active users"
+          data={graphPoints}
+          {...options}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {graphOptions.map(([key, name]) => (
+          <Switch
+            key={key}
+            density="compact"
+            checked={options[key]}
+            onCheckedChange={(checked) =>
+              setOptions((current) => ({ ...current, [key]: checked }))
+            }
+          >
+            {name}
+          </Switch>
+        ))}
+        <Button density="compact" onClick={() => setRun((count) => count + 1)}>
+          Replay
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function BrowserWindowExample() {
+  return (
+    <div className="w-full max-w-xl">
+      <BrowserWindow
+        chrome="tabs"
+        label="Run preview"
+        autoplay={false}
+        height={220}
+        pages={[
+          {
+            url: "cave.local/runs/412",
+            title: "Plan",
+            content: (
+              <div className="p-3">
+                <PlanRow
+                  title="Read the failing test"
+                  status="complete"
+                  duration="0:41"
+                />
+                <PlanRow title="Run the suite" status="active" />
+                <PlanRow title="Write the changelog" status="pending" />
+              </div>
+            ),
+          },
+          {
+            url: "cave.local/runs/412/context",
+            title: "Context",
+            content: (
+              <div className="grid gap-4 p-4">
+                <ContextMeter used={82_000} total={200_000} />
+                <ContextMeter used={172_000} total={200_000} />
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
 
 export function FamiliarProfileCardExample({
   density = "default",

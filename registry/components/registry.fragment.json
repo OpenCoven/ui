@@ -310,6 +310,49 @@
       ]
     },
     {
+      "name": "browser-window",
+      "type": "registry:component",
+      "title": "Browser window",
+      "description": "Browser chrome that frames screenshots or live content, with tabs, paging, and pausable autoplay.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["button", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/browser-window.tsx",
+          "type": "registry:component",
+          "target": "@components/browser-window.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fan-hover",
+      "type": "registry:component",
+      "title": "Fan hover",
+      "description": "Linked decks of covers that fan open on hover, keyboard focus, or a first tap.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/fan-hover.tsx",
+          "type": "registry:component",
+          "target": "@components/fan-hover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "simple-graph",
+      "type": "registry:component",
+      "title": "Simple graph",
+      "description": "A single-series line graph with a hover, touch, and keyboard readout.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/simple-graph.tsx",
+          "type": "registry:component",
+          "target": "@components/simple-graph.tsx"
+        }
+      ]
+    },
+    {
       "name": "familiar-profile-card",
       "type": "registry:component",
       "title": "Familiar profile card",

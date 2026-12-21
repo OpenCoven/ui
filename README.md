@@ -124,8 +124,13 @@ mounted drafts, and unknown scene fragments normalize to Composer.
 **View in library** returns to the relevant specimen.
 
 The Lab
-fits the viewport and offers six scenes through tabs, previous/next controls,
-and touch swipes. Only the active scene scrolls when space is limited or text
+fits the viewport and offers eight blocks through tabs, previous/next controls,
+and touch swipes. The tabs are grouped into four sets that follow the library's
+component groups: Composer, Foundations, Run rail, and Showcase.
+
+Every library preview and the Lab have a full screen button. The component
+fills the window in place, so its state is kept; Escape or the same button
+returns to the page. Only the active scene scrolls when space is limited or text
 is enlarged; the page and navigation stay fixed. Demo actions are local and
 do not send agent requests.
 

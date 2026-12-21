@@ -29,45 +29,522 @@ body {
   translate: 0;
 }
 
+/*
+ * Shell: shadcn's inset sidebar, as in dashboard-01. The rail sits on the
+ * sidebar colour and the page is a rounded panel beside it; the bar above
+ * the page holds the rail toggle and site actions.
+ */
+.specimen-main {
+  min-width: 0;
+}
+
 .specimen-topbar {
   position: sticky;
   inset-block-start: 0;
   z-index: 50;
-  border-block-end: 1px solid var(--border);
+  /* Follow the panel's rounded top corners. */
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
   background: var(--background);
 }
 
 .specimen-topbar__inner {
-  display: grid;
+  display: flex;
   min-height: 3.25rem;
-  max-width: 1680px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(22rem, 40vw)) minmax(
-      0,
-      1fr
-    );
-  grid-template-areas: "leading search actions";
   align-items: center;
-  gap: 0.75rem;
-  margin-inline: auto;
+  justify-content: space-between;
+  gap: var(--oc-space-3);
   padding-inline: clamp(1rem, 3vw, 1.5rem);
 }
 
 .specimen-topbar__leading {
   display: flex;
-  grid-area: leading;
   min-width: 0;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--oc-space-2);
+}
+
+.specimen-topbar__leading [data-slot="separator"] {
+  height: 1rem;
+}
+
+.specimen-topbar__title {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sidebar-control {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+}
+
+[data-slot="sidebar-header"] {
+  gap: var(--oc-space-2);
+}
+
+.specimen-brand > span:last-child {
+  flex: 1;
+}
+
+[data-slot="sidebar-header"] [data-slot="sidebar-menu-badge"] {
+  inset-block-start: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.surface-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.125rem;
+  border-radius: var(--radius-2);
+  background: var(--muted);
+  padding: 0.125rem;
+}
+
+.surface-switcher a {
+  display: flex;
+  min-height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oc-space-2);
+  border-radius: calc(var(--radius-2) - 2px);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.surface-switcher svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+
+.surface-switcher a:hover {
+  color: var(--foreground);
+}
+
+.surface-switcher a[aria-current="page"] {
+  background: var(--sidebar);
+  color: var(--foreground);
+  box-shadow: var(--elevation-1);
+}
+
+.specimen-search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.catalog-clear-search {
+  position: absolute;
+  inset-inline-end: 0.125rem;
+  inset-block-start: 50%;
+  width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  transform: translateY(-50%);
+}
+
+.specimen-rail__nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.specimen-rail__group [data-slot="sidebar-group-label"] {
+  justify-content: space-between;
+}
+
+.specimen-rail__group [data-slot="sidebar-group-label"] > span {
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.specimen-rail__nav [data-slot="sidebar-menu-button"] {
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.specimen-rail__nav [data-slot="sidebar-menu-button"]:hover,
+.specimen-rail__nav [data-slot="sidebar-menu-button"][data-active] {
+  color: var(--sidebar-accent-foreground);
+}
+
+.specimen-rail__package {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--oc-space-2);
+  border-block-start: 1px solid var(--sidebar-border);
+  padding: var(--oc-space-3) var(--oc-space-2) var(--oc-space-1);
+}
+
+.specimen-rail__package code {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--oc-space-2);
+  padding: var(--oc-space-6) var(--oc-space-4);
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .specimen-rail__nav [data-slot="sidebar-menu-button"],
+  .surface-switcher a {
+    min-height: 2.75rem;
+  }
+
+  .specimen-search input,
+  .sidebar-control,
+  .scheme-control,
+  .repository-control {
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .sidebar-control,
+  .scheme-control,
+  .repository-control {
+    width: 2.75rem;
+  }
+
+  .catalog-clear-search {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+
+/* Page: breadcrumb, title, one large preview, then how to install it. */
+.specimen-main__inner {
+  box-sizing: border-box;
+  width: min(100%, 78rem);
+  margin-inline: auto;
+  padding: var(--oc-space-6) clamp(1rem, 4vw, 3rem) 6rem;
+}
+
+.specimen-hero h1,
+.specimen-card__title {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+  font-weight: 600;
+  letter-spacing: var(--oc-tracking-heading);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.specimen-card__header {
+  display: grid;
+  gap: var(--oc-space-2);
+  min-height: 0;
+  padding: 0 0 var(--oc-space-6);
+}
+
+.specimen-breadcrumb {
+  margin-block-end: var(--oc-space-3);
+}
+
+.specimen-breadcrumb a {
+  text-decoration: none;
+}
+
+.specimen-breadcrumb [data-slot="breadcrumb-page"] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.specimen-card__description {
+  max-width: var(--oc-reading-measure);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  line-height: var(--oc-leading-reading);
+}
+
+.specimen-preview__tabs {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tabs meta full"
+    "canvas canvas canvas";
+  grid-template-rows: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--oc-space-3);
 }
 
-.specimen-brand {
-  display: inline-flex;
+.specimen-view-tabs {
+  grid-area: tabs;
+  width: auto;
+  height: auto;
+  gap: 0.125rem;
+  border-radius: var(--radius-2);
+  background: var(--muted);
+  padding: 0.1875rem;
+}
+
+.specimen-view-tabs [role="tab"] {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 2rem;
+  border: 0;
+  border-radius: calc(var(--radius-2) - 2px);
+  padding-inline: var(--oc-space-3);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.specimen-view-tabs [role="tab"][data-active] {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: var(--elevation-1);
+}
+
+/* The filled segment marks the selection, so the underline is not drawn. */
+.specimen-view-tabs [role="tab"]::after {
+  display: none;
+}
+
+.specimen-preview__meta {
+  display: flex;
+  grid-area: meta;
+  min-width: 0;
   align-items: center;
-  gap: var(--oc-space-2);
-  min-width: max-content;
+  justify-content: space-between;
+  gap: var(--oc-space-3);
+}
+
+.specimen-name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--oc-space-1);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.specimen-name code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.specimen-name button {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.specimen-lab-link {
+  display: inline-flex;
+  flex: none;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: var(--oc-space-1);
+  border-radius: var(--radius-1);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.specimen-preview .specimen-preview__full-screen {
+  grid-area: full;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  border-color: var(--border);
+  padding: 0;
+  color: var(--muted-foreground);
+}
+
+.specimen-preview__canvas {
+  grid-area: canvas;
+  align-self: stretch;
+}
+
+.specimen-preview__title {
+  display: flex;
+  grid-area: title;
+  min-height: 2.25rem;
+  align-items: center;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.specimen-preview[data-full-screen] .specimen-preview__tabs {
+  grid-template-areas:
+    "title title full"
+    "tabs meta meta"
+    "canvas canvas canvas";
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.specimen-preview[data-full-screen] .specimen-preview__full-screen {
+  color: var(--foreground);
+}
+
+.specimen-stage {
+  display: grid;
+  flex: 1;
+  /* Tall enough to hold the page, short enough to keep Install in reach. */
+  min-height: clamp(18rem, 52vh, 34rem);
+  align-content: center;
+  justify-items: center;
+  padding: var(--oc-space-6);
+}
+
+.specimen-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--oc-space-3);
+  margin-block-start: var(--oc-space-12);
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--oc-space-6);
+}
+
+.specimen-pager a {
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: var(--oc-space-3);
+  border-radius: var(--radius-2);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.specimen-pager a[rel="next"] {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.specimen-pager a > span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.specimen-pager small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.specimen-pager svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.specimen-pager a:hover svg,
+.specimen-pager a:hover > span {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Overview: every page, by group. */
+.specimen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--oc-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .specimen-grid {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+}
+
+.specimen-tile {
+  display: grid;
+  height: 100%;
+  box-sizing: border-box;
+  align-content: start;
+  gap: var(--oc-space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  background: var(--card);
+  padding: var(--oc-space-4);
   color: var(--foreground);
   text-decoration: none;
+}
+
+.specimen-tile:hover {
+  border-color: var(--oc-border-strong);
+  background: var(--muted);
+}
+
+.specimen-tile strong {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.specimen-tile span {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 40rem) {
+  .specimen-preview__tabs {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tabs full"
+      "meta meta"
+      "canvas canvas";
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .specimen-view-tabs {
+    justify-self: start;
+  }
+
+  .specimen-view-tabs [role="tab"],
+  .specimen-lab-link {
+    min-height: 2.75rem;
+  }
+
+  .specimen-preview .specimen-preview__full-screen {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .specimen-preview[data-full-screen] .specimen-preview__tabs {
+    grid-template-areas:
+      "title full"
+      "tabs tabs"
+      "meta meta"
+      "canvas canvas";
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
 }
 
 .specimen-brand__mark {
@@ -94,43 +571,6 @@ body {
   font-family: var(--font-display);
 }
 
-.surface-switcher {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.125rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-2);
-  background: transparent;
-}
-
-.surface-switcher a {
-  border: 0;
-  border-radius: calc(var(--radius-2) - 2px);
-  background: transparent;
-  color: var(--muted-foreground);
-  padding: 0.375rem 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.25rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.surface-switcher a:hover {
-  background: var(--muted);
-  color: var(--foreground);
-}
-
-.surface-switcher a[aria-current="page"] {
-  background: transparent;
-  color: var(--foreground);
-  font-weight: 600;
-}
-
 .specimen-topbar__actions {
   display: flex;
   grid-area: actions;
@@ -138,15 +578,6 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
-}
-
-.specimen-search {
-  position: relative;
-  grid-area: search;
-  width: 100%;
-  max-width: 22rem;
-  min-width: 0;
-  justify-self: center;
 }
 
 .specimen-search input {
@@ -174,26 +605,6 @@ body {
   height: 0.875rem;
 }
 
-.specimen-shell {
-  display: grid;
-  max-width: 1680px;
-  min-height: calc(100vh - var(--specimen-topbar-height));
-  grid-template-columns: 248px minmax(0, 1fr) 216px;
-  margin-inline: auto;
-}
-
-.specimen-rail {
-  position: sticky;
-  inset-block-start: var(--specimen-topbar-height);
-  align-self: start;
-  height: calc(100vh - var(--specimen-topbar-height));
-  overflow-y: auto;
-  border-inline-end: 0;
-  background: var(--background);
-  padding: 28px 16px 40px 20px;
-  scrollbar-width: thin;
-}
-
 .specimen-kicker {
   margin: 0;
   color: var(--muted-foreground);
@@ -203,131 +614,8 @@ body {
   letter-spacing: 0;
 }
 
-.specimen-rail__nav {
-  display: grid;
-  gap: 24px;
-}
-
-.specimen-rail__group {
-  min-width: 0;
-}
-
-.specimen-rail__group h2 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 12px 8px;
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.specimen-rail__group ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.specimen-rail__nav a {
-  display: block;
-  border: 0;
-  border-radius: var(--radius-2);
-  color: var(--muted-foreground);
-  padding: 6px 12px;
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.4;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.specimen-rail__nav a:hover {
-  background: var(--muted);
-  color: var(--foreground);
-}
-
-.specimen-rail__nav a[aria-current] {
-  background: var(--muted);
-  color: var(--foreground);
-  font-weight: 500;
-}
-
-.specimen-mobile-nav {
-  display: none;
-}
-
-.specimen-mobile-nav select {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 2.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-2);
-  background: var(--card);
-  color: var(--foreground);
-  padding: 0.5rem 0.75rem;
-  font: inherit;
-  font-size: 0.875rem;
-  text-overflow: ellipsis;
-}
-
-.specimen-toc {
-  position: sticky;
-  inset-block-start: var(--specimen-topbar-height);
-  align-self: start;
-  max-height: calc(100vh - var(--specimen-topbar-height));
-  overflow-y: auto;
-  padding: 32px 20px;
-  scrollbar-width: thin;
-}
-
-.specimen-toc nav {
-  display: grid;
-  gap: 4px;
-}
-
-.specimen-toc .specimen-kicker {
-  margin-block-end: 8px;
-}
-
-.specimen-toc a {
-  color: var(--muted-foreground);
-  padding: 6px 0;
-  font-size: 0.75rem;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.specimen-toc a:hover,
-.specimen-toc a[aria-current] {
-  color: var(--foreground);
-}
-
-.specimen-rail__package {
-  margin-block-start: 1.5rem;
-  border-block-start: 1px solid var(--border);
-  padding: 1rem 0.625rem 0;
-}
-
-.specimen-rail__package code {
-  display: block;
-  overflow: hidden;
-  margin-block-start: 0.5rem;
-  color: var(--foreground);
-  font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .specimen-main {
   min-width: 0;
-}
-
-.specimen-main__inner {
-  width: 100%;
-  margin-inline: auto;
-  padding: var(--oc-space-12) clamp(24px, 5vw, 72px) 120px;
 }
 
 [data-density="compact"] .specimen-main__inner {
@@ -345,19 +633,6 @@ body {
   min-width: 0;
 }
 
-.specimen-hero h1 {
-  max-width: 22ch;
-  overflow-wrap: anywhere;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-  color: var(--foreground);
-  text-wrap: balance;
-}
-
 .specimen-hero__copy > p:last-child {
   max-width: var(--oc-reading-measure);
   margin: var(--oc-space-2) 0 0;
@@ -371,33 +646,10 @@ body {
   gap: clamp(2.75rem, 5vw, 4.5rem);
 }
 
-.catalog-results {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--oc-space-2) var(--oc-space-4);
-}
-
-.catalog-results[data-active] {
-  margin-block-end: var(--oc-space-4);
-}
-
 .catalog-results__count {
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--oc-type--1);
-}
-
-.catalog-clear-search {
-  position: absolute;
-  inset-inline-end: 0.125rem;
-  inset-block-start: 50%;
-  width: 2rem;
-  height: 2rem;
-  min-height: 2rem;
-  padding: 0;
-  transform: translateY(-50%);
 }
 
 .catalog-group {
@@ -434,12 +686,6 @@ body {
   line-height: 1.5;
 }
 
-.specimen-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--oc-space-8);
-}
-
 .specimen-card {
   display: flex;
   flex-direction: column;
@@ -449,15 +695,6 @@ body {
   border: 0;
   background: transparent;
   color: var(--card-foreground);
-}
-
-.specimen-card__header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--oc-space-2) var(--oc-space-3);
-  min-height: 0;
-  padding: 0 0 var(--oc-space-4);
 }
 
 .specimen-card__meta {
@@ -477,29 +714,6 @@ body {
   font-weight: 500;
 }
 
-.specimen-card__title {
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: var(--oc-tracking-heading);
-}
-
-.specimen-lab-link {
-  display: inline-flex;
-  min-height: 2.5rem;
-  align-items: center;
-  justify-self: end;
-  gap: var(--oc-space-1);
-  border-radius: var(--radius-1);
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  text-decoration: none;
-}
-
 .specimen-lab-link svg {
   width: 0.875rem;
   height: 0.875rem;
@@ -511,49 +725,6 @@ body {
   color: var(--foreground);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.specimen-permalink {
-  display: inline-flex;
-  max-width: 100%;
-  align-items: baseline;
-  gap: var(--oc-space-2);
-  border-radius: var(--radius-1);
-  color: inherit;
-  text-decoration: none;
-}
-
-.specimen-permalink span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.specimen-permalink svg {
-  width: 0.65em;
-  height: 0.65em;
-  flex: none;
-  color: var(--muted-foreground);
-}
-
-.specimen-permalink:hover span,
-.specimen-permalink:focus-visible span {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.specimen-permalink:hover svg,
-.specimen-permalink:focus-visible svg {
-  color: var(--foreground);
-}
-
-.specimen-card__description {
-  grid-column: 1 / -1;
-  max-width: var(--oc-reading-measure);
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--oc-type--1);
-  line-height: var(--oc-leading-reading);
 }
 
 .specimen-preview {
@@ -568,50 +739,34 @@ body {
   background: transparent;
 }
 
-.specimen-preview__tabs {
-  flex: 1;
-  min-width: 0;
-  gap: var(--oc-space-3);
-}
-
-.specimen-view-tabs {
-  width: 100%;
-  gap: var(--oc-space-4);
-  border-block-end: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
-  justify-content: flex-start;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.specimen-view-tabs [role="tab"] {
-  flex: 0 0 auto;
-  min-width: 0;
-  min-height: 2.75rem;
-  gap: var(--oc-space-2);
-  padding-inline: var(--oc-space-2);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--muted-foreground);
-  border: 0;
-  border-radius: 0;
-}
-
-.specimen-view-tabs [role="tab"][data-active] {
-  background: transparent;
-  color: var(--foreground);
-  box-shadow: none;
-}
-
-.specimen-view-tabs [role="tab"][data-active]::after {
-  inset-block-end: 0;
-  background: var(--foreground);
-}
-
 .specimen-view-tabs [role="tab"]:focus-visible {
   outline-offset: -3px;
+}
+
+/* Full screen: one preview, or the Lab, fills the window in place. */
+html[data-full-screen] {
+  overflow: hidden;
+}
+
+.specimen-preview[data-full-screen] {
+  position: fixed;
+  inset: 0;
+  /* Level with the top bar, below menus and dialogs. */
+  z-index: 50;
+  box-sizing: border-box;
+  padding: max(0.75rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: var(--background);
+}
+
+.specimen-preview[data-full-screen] .specimen-preview__canvas {
+  min-height: 0;
+  overflow: auto;
+}
+
+.specimen-preview[data-full-screen] .specimen-stage > * {
+  max-width: min(100%, 72rem);
 }
 
 .specimen-preview__canvas {
@@ -664,15 +819,6 @@ body {
 
 .specimen-source-overlay .code-copy-error {
   flex: none;
-}
-
-.specimen-stage {
-  display: grid;
-  flex: 1;
-  min-height: 10rem;
-  align-content: center;
-  justify-items: center;
-  padding: var(--oc-space-6);
 }
 
 .specimen-stage > * {
@@ -979,17 +1125,6 @@ p > .hljs {
   content: "";
 }
 
-.catalog-empty {
-  display: grid;
-  min-height: min(20rem, 320px);
-  place-items: center;
-  align-content: center;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-3);
-  padding: min(var(--oc-space-8), 32px);
-  text-align: center;
-}
-
 .catalog-empty__mark {
   display: grid;
   width: 2.75rem;
@@ -1077,96 +1212,6 @@ p > .hljs {
   margin-inline: auto;
 }
 
-@media (max-width: 68rem) {
-  .specimen-topbar__inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "leading actions" "search search";
-    gap: var(--oc-space-1) var(--oc-space-3);
-    padding-block: var(--oc-space-1) var(--oc-space-2);
-  }
-
-  .specimen-topbar__leading {
-    min-height: 2.75rem;
-  }
-
-  .specimen-search input {
-    height: 2.75rem;
-  }
-
-  .scheme-control,
-  .repository-control {
-    width: 2.75rem;
-    height: 2.75rem;
-    min-height: 2.75rem;
-  }
-
-  .catalog-clear-search {
-    width: 2.5rem;
-    height: 2.5rem;
-    min-height: 2.5rem;
-  }
-}
-
-@media (pointer: coarse) and (min-width: 68.01rem) {
-  .specimen-search input,
-  .scheme-control,
-  .repository-control {
-    height: 2.75rem;
-    min-height: 2.75rem;
-  }
-
-  .scheme-control,
-  .repository-control {
-    width: 2.75rem;
-  }
-
-  .catalog-clear-search {
-    width: 2.5rem;
-    height: 2.5rem;
-    min-height: 2.5rem;
-  }
-}
-
-@media (max-width: 1280px) {
-  .specimen-shell {
-    grid-template-columns: 232px minmax(0, 1fr);
-  }
-
-  .specimen-toc {
-    display: none;
-  }
-}
-
-@media (max-width: 880px) {
-  .specimen-shell {
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .specimen-rail {
-    position: static;
-    display: block;
-    height: auto;
-    overflow: visible;
-    border-inline-end: 0;
-    border-block-end: 1px solid var(--border);
-    padding: 4px clamp(1rem, 4vw, 2rem);
-  }
-
-  .specimen-rail__nav,
-  .specimen-rail__package {
-    display: none;
-  }
-
-  .specimen-mobile-nav {
-    display: block;
-  }
-
-  .specimen-main__inner {
-    padding-block-start: clamp(1.5rem, 4vw, 2.5rem);
-  }
-}
-
 @media (max-width: 48rem) {
   .specimen-hero {
     margin-block-end: 1.5rem;
@@ -1187,10 +1232,6 @@ p > .hljs {
 }
 
 @media (max-width: 36rem) {
-  .specimen-brand > span:last-child {
-    display: none;
-  }
-
   .specimen-main__inner {
     padding-inline: 1rem;
   }
