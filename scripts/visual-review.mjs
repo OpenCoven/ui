@@ -9,6 +9,10 @@ const outputDir = path.resolve(
   process.env.VISUAL_OUTPUT_DIR ?? "artifacts/visual-review",
 );
 const debuggingPort = Number(process.env.CHROME_DEBUGGING_PORT ?? 9222);
+// Below this width the side rail leaves the page and opens as a sheet.
+const railBreakpoint = 768;
+// Library page ids in rail order, read from the overview before the scenarios run.
+let pageIds = [];
 const selectAllModifier = process.platform === "darwin" ? 4 : 2;
 
 if (!chromePath) {
@@ -160,18 +164,26 @@ async function waitForRender(client, selector, timeoutMs = 15_000) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
-  throw new Error(`Timed out waiting for ${selector}`);
+  const state = await evaluateValue(
+    client,
+    `location.href + " cards=" + [...document.querySelectorAll(".specimen-card")].map(card => card.id)`,
+  );
+  throw new Error(`Timed out waiting for ${selector}; ${state}`);
 }
 
 async function navigate(client, url) {
-  const loaded = client.waitForEvent("Page.loadEventFired");
-  const response = await client.send("Page.navigate", { url });
+  // A fragment-only change would stay in the same document, so leave it first:
+  // every visit then starts cold, as a followed link would.
+  for (const target of new URL(url).hash ? ["about:blank", url] : [url]) {
+    const loaded = client.waitForEvent("Page.loadEventFired");
+    const response = await client.send("Page.navigate", { url: target });
 
-  if (response.errorText) {
-    throw new Error(`Navigation failed: ${response.errorText}`);
+    if (response.errorText) {
+      throw new Error(`Navigation failed: ${response.errorText}`);
+    }
+
+    await loaded;
   }
-
-  await loaded;
 }
 
 async function evaluateValue(client, expression, awaitPromise = false) {
@@ -284,60 +296,140 @@ async function pressKey(client, key, code, keyCode, modifiers = 0) {
   }
 }
 
-async function auditNavigation(client, scenario) {
-  await navigate(
+const usesRailSheet = (scenario) => scenario.width < railBreakpoint;
+
+async function openPage(client, id) {
+  await evaluateValue(client, `location.hash = ${JSON.stringify(`#${id}`)}`);
+  await waitForValue(
     client,
-    new URL("/?navigation-audit#session-header", baseUrl).href,
+    `document.querySelectorAll(".specimen-card").length === 1 &&
+      document.querySelector(".specimen-card").id === ${JSON.stringify(id)}`,
+    `component page ${id}`,
   );
-  await waitForRender(client, "#session-header");
   await evaluateValue(
     client,
     "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
     true,
   );
-  await waitForValue(
-    client,
-    `document.querySelector('.specimen-rail__nav a[href="#session-header"]')?.getAttribute("aria-current") === "location" &&
-      document.getElementById("session-header").getBoundingClientRect().top >= 0 &&
-      document.getElementById("session-header").getBoundingClientRect().top < innerHeight / 2`,
-    "cold component deep link",
-  );
-  await navigate(client, baseUrl);
-  await waitForRender(client, "#component-picker");
-  if (scenario.mobile) {
+}
+
+async function openRail(client, scenario) {
+  if (!usesRailSheet(scenario)) return;
+  if (
     await evaluateValue(
       client,
-      `document.querySelector("#component-picker").focus()`,
+      `Boolean(document.querySelector('[data-mobile="true"] .specimen-rail__nav'))`,
+    )
+  )
+    return;
+  await clickElement(client, ".sidebar-control");
+  await waitForRender(client, '[data-mobile="true"] .specimen-rail__nav');
+}
+
+async function closeRail(client, scenario) {
+  if (!usesRailSheet(scenario)) return;
+  if (
+    !(await evaluateValue(
+      client,
+      `Boolean(document.querySelector('[data-mobile="true"]'))`,
+    ))
+  )
+    return;
+  await pressKey(client, "Escape", "Escape", 27);
+  await waitForValue(
+    client,
+    `!document.querySelector('[data-mobile="true"]')`,
+    "rail sheet closes",
+  );
+}
+
+async function auditNavigation(client, scenario) {
+  const sheet = usesRailSheet(scenario);
+  const current = (id) =>
+    sheet
+      ? "true"
+      : `document.querySelector('.specimen-rail__nav a[aria-current="page"]')?.getAttribute("href") === ${JSON.stringify(`#${id}`)}`;
+  const onPage = (id) =>
+    `location.hash === ${JSON.stringify(`#${id}`)} &&
+      document.querySelectorAll(".specimen-card").length === 1 &&
+      document.querySelector(".specimen-card").id === ${JSON.stringify(id)} &&
+      ${current(id)}`;
+  const onOverview = `Boolean(document.querySelector("#library-overview")) &&
+      !document.querySelector(".specimen-card") && ${current("library-overview")}`;
+
+  await navigate(
+    client,
+    new URL("/?navigation-audit#session-header", baseUrl).href,
+  );
+  await waitForRender(client, "#session-header");
+  await waitForValue(
+    client,
+    `${onPage("session-header")} && scrollY === 0 &&
+      document.title.startsWith("Session header")`,
+    "cold component deep link",
+  );
+  await navigate(client, new URL("/#no-such-component", baseUrl).href);
+  await waitForValue(
+    client,
+    `location.hash === "" && ${onOverview}`,
+    "unknown fragment lands on the overview",
+  );
+
+  await openRail(client, scenario);
+  await clickElement(client, '.specimen-rail__nav a[href="#mode-switch"]');
+  await waitForValue(client, onPage("mode-switch"), "component navigation");
+  if (sheet) {
+    await waitForValue(
+      client,
+      `!document.querySelector('[data-mobile="true"]')`,
+      "rail sheet closes after navigation",
     );
-    await pressKey(client, "ArrowDown", "ArrowDown", 40);
-  } else {
-    await clickElement(client, '.specimen-rail__nav a[href="#mode-switch"]');
   }
-  await waitForValue(
-    client,
-    `location.hash === "#mode-switch" &&
-      document.querySelector('.specimen-rail__nav a[href="#mode-switch"]').getAttribute("aria-current") === "location"`,
-    "component navigation",
-  );
-  await clickElement(client, "#send-control .specimen-permalink");
-  await waitForValue(
-    client,
-    `location.hash === "#send-control" &&
-      document.querySelector('.specimen-rail__nav a[href="#send-control"]').getAttribute("aria-current") === "location"`,
-    "component heading permalink",
-  );
+
+  const next = pageIds[pageIds.indexOf("mode-switch") + 1];
   await evaluateValue(
     client,
-    `document.getElementById("plan-row").scrollIntoView({ block: "start" })`,
+    "scrollTo(0, document.documentElement.scrollHeight)",
+  );
+  await clickElement(client, '.specimen-pager a[rel="next"]');
+  await waitForValue(
+    client,
+    `${onPage(next)} && scrollY === 0`,
+    "pager opens the next page at its top",
+  );
+  await clickElement(client, '.specimen-pager a[rel="prev"]');
+  await waitForValue(
+    client,
+    onPage("mode-switch"),
+    "pager returns to the previous page",
+  );
+
+  await clickElement(
+    client,
+    '.specimen-breadcrumb a[href="#library-overview"]',
   );
   await waitForValue(
     client,
-    `document.querySelector('.specimen-rail__nav a[href="#plan-row"]').getAttribute("aria-current") === "location"`,
-    "scroll-synchronized component navigation",
+    `location.hash === "#library-overview" && ${onOverview}`,
+    "breadcrumb returns to the overview",
+  );
+  await clickElement(client, '.specimen-tile[href="#plan-row"]');
+  await waitForValue(client, onPage("plan-row"), "overview tile navigation");
+  await evaluateValue(client, "history.back()");
+  await waitForValue(
+    client,
+    `location.hash === "#library-overview" && ${onOverview}`,
+    "browser Back returns to the overview",
   );
 }
 
 async function auditSearchRecovery(client, scenario) {
+  const total = pageIds.length;
+  // Overview plus every component.
+  const allLinks = `document.querySelectorAll(".specimen-rail__nav a").length === ${total + 1}`;
+  await navigate(client, baseUrl);
+  await waitForRender(client, "#library-overview");
+  await openRail(client, scenario);
   await pressKey(client, "k", "KeyK", 75, 2);
   await waitForValue(
     client,
@@ -348,11 +440,6 @@ async function auditSearchRecovery(client, scenario) {
   await waitForRender(client, ".catalog-empty");
   await waitForValue(
     client,
-    'location.hash === ""',
-    "filtered-out component fragment cleared",
-  );
-  await waitForValue(
-    client,
     `document.querySelector('[role="status"][aria-label="Search results"]').textContent === "0 results"`,
     "empty search feedback",
   );
@@ -361,7 +448,7 @@ async function auditSearchRecovery(client, scenario) {
     `(() => {
       const root = document.documentElement;
       const emptyStyle = getComputedStyle(document.querySelector(".catalog-empty"));
-      const elements = [...document.querySelectorAll(".catalog-results, .catalog-clear-search, .catalog-empty, .catalog-empty h2, .catalog-empty p")];
+      const elements = [...document.querySelectorAll(".catalog-results__count, .catalog-clear-search, .catalog-empty, .catalog-empty h2, .catalog-empty p")];
       return {
         fontSize: getComputedStyle(root).fontSize,
         emptyPadding: parseFloat(emptyStyle.paddingLeft),
@@ -372,16 +459,6 @@ async function auditSearchRecovery(client, scenario) {
       };
     })()`,
   );
-  if (scenario.textScale) {
-    await evaluateValue(
-      client,
-      `(async () => {
-        document.querySelector(".catalog-results").scrollIntoView({ block: "start" });
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      })()`,
-      true,
-    );
-  }
   const emptySearch = await client.send("Page.captureScreenshot", {
     format: "png",
     fromSurface: true,
@@ -408,7 +485,7 @@ async function auditSearchRecovery(client, scenario) {
       const input = document.querySelector(".specimen-search input");
       const bounds = input.getBoundingClientRect();
       return document.activeElement === input && input.value === "" &&
-        document.querySelectorAll(".specimen-card").length === 29 &&
+        ${allLinks} &&
         bounds.top >= 0 && bounds.bottom <= innerHeight;
     })()`,
     "clear search restores visible input focus",
@@ -417,25 +494,35 @@ async function auditSearchRecovery(client, scenario) {
   await client.send("Input.insertText", { text: "Context meter" });
   await waitForValue(
     client,
-    `document.querySelectorAll(".specimen-card").length === 1 &&
-      Boolean(document.querySelector("#context-meter")) &&
-      document.querySelectorAll(".specimen-rail__nav a").length === 2 &&
-      document.querySelectorAll("#component-picker option").length === 2`,
-    "filtered specimen",
+    `(() => {
+      const links = [...document.querySelectorAll(".specimen-rail__nav a")].map(link => link.getAttribute("href"));
+      return links.length === 2 && links[0] === "#library-overview" && links[1] === "#context-meter" &&
+        document.querySelector('[role="status"][aria-label="Search results"]').textContent === "1 result";
+    })()`,
+    "filtered navigation",
   );
   await pressKey(client, "Escape", "Escape", 27);
   await waitForValue(
     client,
-    `document.querySelectorAll(".specimen-card").length === 29 &&
+    `${allLinks} &&
       document.activeElement === document.querySelector(".specimen-search input")`,
-    "restored catalog",
+    "restored navigation",
   );
+  await client.send("Input.insertText", { text: "Context meter" });
+  await pressKey(client, "Enter", "Enter", 13);
+  await waitForValue(
+    client,
+    `location.hash === "#context-meter" && document.querySelector(".specimen-card")?.id === "context-meter"`,
+    "Enter opens the first match",
+  );
+  await closeRail(client, scenario);
   return searchLayout;
 }
 
 async function auditInteractions(client, scenario) {
   await auditNavigation(client, scenario);
   await auditSearchRecovery(client, scenario);
+  await openPage(client, "button");
   await clickElement(client, "#button button", "Save changes");
   await waitForValue(
     client,
@@ -465,6 +552,7 @@ async function auditInteractions(client, scenario) {
   );
   await clickElement(client, ".scheme-control");
 
+  await openPage(client, "composer");
   await clickElement(client, "#composer textarea");
   await pressKey(client, "a", "KeyA", 65, selectAllModifier);
   await client.send("Input.insertText", { text: "Preserve this audit draft" });
@@ -548,6 +636,7 @@ async function auditInteractions(client, scenario) {
     "stop control",
   );
 
+  await openPage(client, "run-rail");
   const sceneLoaded = client.waitForEvent("Page.loadEventFired");
   await clickElement(client, "#run-rail .specimen-lab-link");
   await sceneLoaded;
@@ -572,6 +661,7 @@ async function auditInteractions(client, scenario) {
     "return to the matching library specimen",
   );
 
+  await openRail(client, scenario);
   const loaded = client.waitForEvent("Page.loadEventFired");
   await clickElement(client, '.surface-switcher a[href="/lab"]');
   await loaded;
@@ -686,12 +776,10 @@ async function captureContactSheets(client, receipts, name) {
 
 async function auditInventory(client, scenario) {
   const registry = JSON.parse(await readFile("registry.json", "utf8"));
-  const items = await evaluateValue(
-    client,
-    `[...document.querySelectorAll(".specimen-card")].map(card => ({ id: card.id, kind: card.dataset.kind }))`,
-  );
   const receipts = [];
-  for (const item of items) {
+  for (const [index, id] of pageIds.entries()) {
+    const item = { id };
+    await openPage(client, id);
     const result = await evaluateValue(
       client,
       `(async () => {
@@ -713,7 +801,9 @@ async function auditInventory(client, scenario) {
       const result = {
         source,
         visibleCodeLines: (codeViewport.clientHeight - parseFloat(codeStyle.paddingTop) - parseFloat(codeStyle.paddingBottom)) / parseFloat(codeStyle.lineHeight),
-        permalink: card.querySelector(".specimen-permalink")?.getAttribute("href") === "#" + card.id,
+        pager: (card.querySelector('.specimen-pager a[rel="prev"]')?.getAttribute("href") ?? null) === ${JSON.stringify(index > 0 ? `#${pageIds[index - 1]}` : null)} &&
+          (card.querySelector('.specimen-pager a[rel="next"]')?.getAttribute("href") ?? null) === ${JSON.stringify(index < pageIds.length - 1 ? `#${pageIds[index + 1]}` : null)},
+        titled: document.title.startsWith(card.querySelector("h1").textContent.trim()),
         stable: Math.abs(before.page - document.documentElement.scrollHeight) < 1 &&
           Math.abs(before.card - card.getBoundingClientRect().height) < 1 && Math.abs(before.scroll - scrollY) < 1,
         covers: Math.abs(overlay.getBoundingClientRect().height - canvas.clientHeight) < 1 &&
@@ -737,7 +827,8 @@ async function auditInventory(client, scenario) {
     if (
       !result.stable ||
       !result.covers ||
-      !result.permalink ||
+      !result.pager ||
+      !result.titled ||
       !Number.isFinite(result.visibleCodeLines) ||
       result.visibleCodeLines < 2 ||
       result.overflow > 1 ||
@@ -780,14 +871,29 @@ async function auditInventory(client, scenario) {
 }
 
 const scenarios = [
-  ...[1920, 1281, 1280, 1024, 881, 880].map((width) => ({
-    name: `library-layout-${width}`,
+  // 768 and 767 sit either side of the rail breakpoint.
+  ...[1920, 1280, 1024, 768, 767].flatMap((width) =>
+    [undefined, "mode-switch"].map((page) => ({
+      name: `library-${page ? "page-" : ""}layout-${width}`,
+      pathname: "/",
+      page,
+      width,
+      height: 1000,
+      scheme: "dark",
+      legacyDensity: "default",
+      mobile: width < railBreakpoint,
+      expected: "library",
+    })),
+  ),
+  ...["dark", "light"].map((scheme) => ({
+    name: `library-button-page-${scheme}`,
     pathname: "/",
-    width,
+    page: "button",
+    width: 1440,
     height: 1000,
-    scheme: "dark",
+    scheme,
     legacyDensity: "default",
-    mobile: width <= 880,
+    mobile: false,
     expected: "library",
   })),
   {
@@ -879,6 +985,7 @@ const scenarios = [
   {
     name: "library-forced-colors-desktop",
     pathname: "/",
+    page: "mode-switch",
     width: 1440,
     height: 1000,
     scheme: "dark",
@@ -1073,7 +1180,25 @@ try {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
 
+  await client.send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await navigate(client, new URL("/", baseUrl).href);
+  await waitForRender(client, ".specimen-tile");
+  pageIds = await evaluateValue(
+    client,
+    `[...document.querySelectorAll(".specimen-tile")].map(tile => tile.getAttribute("href").slice(1))`,
+  );
+  if (pageIds.length === 0 || new Set(pageIds).size !== pageIds.length)
+    throw new Error(`Overview lists no or repeated pages: ${pageIds}`);
+
   for (const scenario of selectedScenarios) {
+    console.log(`Reviewing ${scenario.name}`);
+    const pageId =
+      scenario.page ?? scenario.codeTargetId ?? scenario.previewTargetId;
     await client.send("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-reduced-motion", value: "reduce" },
@@ -1121,6 +1246,13 @@ try {
     });
 
     await navigate(client, new URL("/", baseUrl).href);
+    // The app writes its own scheme once mounted, so let that settle first.
+    await waitForRender(client, "#specimen-main");
+    await evaluateValue(
+      client,
+      "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+      true,
+    );
     await evaluateValue(
       client,
       `localStorage.setItem("coven-ui:scheme", ${JSON.stringify(
@@ -1129,8 +1261,13 @@ try {
         scenario.legacyDensity,
       )});`,
     );
-    await navigate(client, new URL(scenario.pathname, baseUrl).href);
+    await navigate(
+      client,
+      new URL(`${scenario.pathname}${pageId ? `#${pageId}` : ""}`, baseUrl)
+        .href,
+    );
     await waitForRender(client, "#specimen-main");
+    if (pageId) await waitForRender(client, `#${pageId}.specimen-card`);
     await evaluateValue(
       client,
       `document.documentElement.style.fontSize = ${JSON.stringify(
@@ -1215,9 +1352,11 @@ try {
         const topbar = document.querySelector(".specimen-topbar");
         const rail = document.querySelector(".specimen-rail");
         const main = document.querySelector("#specimen-main");
-        const hero = document.querySelector(".specimen-hero");
+        const hero = document.querySelector(
+          ".specimen-hero, .specimen-card__header",
+        );
         const firstContent = document.querySelector(
-          ".specimen-card, .assembled-lab",
+          ".specimen-card, .catalog, .assembled-lab",
         );
         const topbarControls = [
           ...document.querySelectorAll(
@@ -1350,22 +1489,20 @@ try {
             } : null;
           })(),
           previewVisible: isVisible(codeCard?.querySelector(".specimen-preview")),
-          logoMask: getComputedStyle(document.querySelector(".specimen-brand__mark > span")).maskImage,
+          logoMask: (() => {
+            // The brand lives in the rail, which a narrow viewport keeps in a closed sheet.
+            const mark = document.querySelector(".specimen-brand__mark > span");
+            return mark ? getComputedStyle(mark).maskImage : null;
+          })(),
           topbarVisible: isVisible(topbar),
           headerPresentation: (() => {
-            const search = document.querySelector(".specimen-search");
-            const header = document.querySelector(".specimen-topbar__inner");
-            const searchBox = bounds(search);
-            const headerBox = bounds(header);
+            const searchBox = bounds(document.querySelector(".specimen-search"));
             const theme = document.querySelector(".scheme-control");
             return {
-              searchCenterOffset: searchBox
-                ? Math.abs(searchBox.left + searchBox.width / 2 - (headerBox.left + headerBox.width / 2))
-                : null,
               height: bounds(topbar).height,
               searchHeight: searchBox?.height ?? null,
               themeText: theme.textContent.trim(),
-              titleSize: parseFloat(getComputedStyle(document.querySelector("h1")).fontSize),
+              titleSize: parseFloat(getComputedStyle(document.querySelector(".specimen-topbar__title")).fontSize),
             };
           })(),
           railVisible: isVisible(rail),
@@ -1373,32 +1510,33 @@ try {
             const inner = document.querySelector(".specimen-main__inner");
             const style = getComputedStyle(inner);
             const links = [...document.querySelectorAll(".specimen-rail__nav a")];
-            const options = [...document.querySelectorAll("#component-picker option")];
+            const tiles = [...document.querySelectorAll(".specimen-tile")];
+            const mainBounds = bounds(main);
+            const currentLinks = links.filter(link => link.getAttribute("aria-current") === "page");
             return {
-              shellWidth: bounds(document.querySelector(".specimen-shell"))?.width,
-              topbarWidth: bounds(document.querySelector(".specimen-topbar__inner"))?.width,
-              railWidth: railBounds?.width,
-              mainWidth: bounds(main)?.width,
+              topbarWidth: bounds(document.querySelector(".specimen-topbar"))?.width,
+              railWidth: railBounds?.width ?? 0,
+              mainWidth: mainBounds?.width,
               contentWidth: bounds(inner)?.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-              tocWidth: bounds(document.querySelector(".specimen-toc"))?.width,
-              desktopNavVisible: isVisible(document.querySelector(".specimen-rail__nav")),
-              pickerVisible: isVisible(document.querySelector("#component-picker")),
+              railOverlap: railBounds && mainBounds && isVisible(rail)
+                ? Math.max(0, Math.min(railBounds.right, mainBounds.right) - Math.max(railBounds.left, mainBounds.left))
+                : 0,
+              railNavVisible: isVisible(document.querySelector(".specimen-rail__nav")),
+              railControlVisible: isVisible(document.querySelector(".sidebar-control")),
               links: links.map(link => link.getAttribute("href").slice(1)),
-              options: options.map(option => option.value),
-              expectedIds: ["library-overview", ...cards.map(card => card.id)],
-              validTargets: [...links, ...document.querySelectorAll(".specimen-toc a")].every(link => document.getElementById(link.getAttribute("href").slice(1))),
+              current: currentLinks.map(link => link.getAttribute("href").slice(1)),
+              tiles: tiles.map(tile => tile.getAttribute("href").slice(1)),
+              breadcrumb: [...document.querySelectorAll(".specimen-breadcrumb a")].map(link => link.getAttribute("href")),
+              groupTargets: [...document.querySelectorAll(".catalog-group")].map(group => group.id),
             };
           })(),
           mainVisible: isVisible(main),
           topbarHeight: topbarBounds?.height ?? null,
-          mobileChromeBottom: Math.max(
-            topbarBounds?.bottom ?? 0,
-            railBounds?.bottom ?? 0,
-          ),
+          // The rail sits beside the page or in a sheet, never above the content.
+          mobileChromeBottom: topbarBounds?.bottom ?? 0,
           heroHeight: heroBounds?.height ?? null,
           contentTop: contentBounds?.top ?? null,
           cardCount: cards.length,
-          smallPreviewHeight: bounds(document.querySelector("#mode-switch .specimen-stage"))?.height,
           previewPresentation: (() => {
             const card = document.querySelector("#mode-switch");
             if (!card) return null;
@@ -1420,7 +1558,8 @@ try {
             };
           })(),
           stateFooterCount: document.querySelectorAll(".specimen-states").length,
-          libraryColumns: [...document.querySelectorAll(".specimen-grid")].map(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length),
+          tileCount: document.querySelectorAll(".specimen-tile").length,
+          pagerLinks: document.querySelectorAll(".specimen-pager a").length,
           runRailColumns: (() => {
             const rail = codeCard?.querySelector('.specimen-stage > [data-slot="run-rail"]');
             return rail ? getComputedStyle(rail).gridTemplateColumns.split(" ").length : null;
@@ -1442,8 +1581,6 @@ try {
           presentationBackground: getComputedStyle(root).getPropertyValue("--oc-bg").trim(),
           neutralHeading: getComputedStyle(document.querySelector("h1")).color === getComputedStyle(document.body).color,
           documentationChrome: {
-            unifiedSurfaces: [topbar, rail].filter(Boolean).every(element =>
-              getComputedStyle(element).backgroundColor === getComputedStyle(document.body).backgroundColor),
             sansSectionHeadings: [...document.querySelectorAll(".catalog-group h2")].every(element =>
               getComputedStyle(element).fontFamily.includes("Inter")),
             sidebarBorder: rail ? parseFloat(getComputedStyle(rail).borderInlineEndWidth) : 0,
@@ -1562,44 +1699,19 @@ try {
         };
       })()`,
     );
-    layout.stickyRailClearance = await evaluateValue(
-      client,
-      `(async () => {
-        const topbar = document.querySelector(".specimen-topbar");
-        const rail = document.querySelector(".specimen-rail");
-        const initialScrollY = scrollY;
-        scrollTo(0, Math.min(500, document.documentElement.scrollHeight - innerHeight));
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        );
-        const clearance =
-          rail && topbar
-            ? rail.getBoundingClientRect().top -
-              topbar.getBoundingClientRect().bottom
-            : null;
-        scrollTo(0, initialScrollY);
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        );
-        return clearance;
-      })()`,
-      true,
-    );
-
     const failures = [];
     const header = layout.headerPresentation;
     if (
-      (header.searchCenterOffset !== null && header.searchCenterOffset > 1) ||
       header.themeText !== "" ||
       (!scenario.textScale &&
-        scenario.width > 1088 &&
         (header.height > 53 ||
           header.titleSize > 28 ||
-          (header.searchHeight !== null && header.searchHeight > 36)))
+          // A coarse pointer gets taller controls.
+          (!scenario.mobile &&
+            header.searchHeight !== null &&
+            header.searchHeight > 36)))
     ) {
-      failures.push(
-        `centered slim header regressed: ${JSON.stringify(header)}`,
-      );
+      failures.push(`slim header regressed: ${JSON.stringify(header)}`);
     }
     if (layout.previewPresentation) {
       const preview = layout.previewPresentation;
@@ -1617,7 +1729,6 @@ try {
         );
       }
       if (
-        !layout.documentationChrome.unifiedSurfaces ||
         !layout.documentationChrome.sansSectionHeadings ||
         layout.documentationChrome.sidebarBorder !== 0 ||
         layout.documentationChrome.decorativeLabels !== 0
@@ -1632,7 +1743,7 @@ try {
         }
         if (layout.scrollY < 1 && scenario.height >= 800) {
           const maximumTop =
-            layout.viewportWidth > 880
+            layout.viewportWidth >= railBreakpoint
               ? layout.topbarHeight + 340
               : layout.mobileChromeBottom + 380;
           if (preview.top > maximumTop || preview.bottom > scenario.height) {
@@ -1650,42 +1761,31 @@ try {
         );
       }
     }
-    if (
-      scenario.expected === "library" &&
-      !scenario.textScale &&
-      layout.smallPreviewHeight > 161
-    ) {
-      failures.push(
-        `small preview has excessive empty space: ${layout.smallPreviewHeight}px`,
-      );
-    }
     if (scenario.expected === "library") {
       const nav = layout.catalogLayout;
-      const desktop = layout.viewportWidth > 880;
-      const context = layout.viewportWidth > 1280;
-      const shellWidth = Math.min(layout.viewportWidth, 1680);
-      const railWidth = context ? 248 : desktop ? 232 : shellWidth;
-      const mainWidth = desktop
-        ? shellWidth - railWidth - (context ? 216 : 0)
-        : shellWidth;
-      const contentWidth =
-        mainWidth - 2 * Math.min(72, Math.max(24, scenario.width * 0.05));
+      const sheet = usesRailSheet(scenario);
       if (
-        Math.abs(nav.shellWidth - shellWidth) > 1 ||
-        Math.abs(nav.topbarWidth - shellWidth) > 1 ||
-        Math.abs(nav.railWidth - railWidth) > 1 ||
-        Math.abs(nav.mainWidth - mainWidth) > 1 ||
-        (desktop && Math.abs(nav.contentWidth - contentWidth) > 1) ||
-        nav.tocWidth !== (context ? 216 : 0)
+        Math.abs(nav.topbarWidth - nav.mainWidth) > 1 ||
+        nav.railWidth + nav.mainWidth > layout.viewportWidth + 1 ||
+        nav.railOverlap > 1 ||
+        nav.contentWidth > nav.mainWidth + 1 ||
+        (sheet ? nav.railWidth !== 0 : nav.railWidth < 200)
       ) {
-        failures.push(`original layout mismatch: ${JSON.stringify(nav)}`);
+        failures.push(`shell layout mismatch: ${JSON.stringify(nav)}`);
       }
+      const expectedLinks = sheet ? [] : ["library-overview", ...pageIds];
       if (
-        nav.desktopNavVisible !== desktop ||
-        nav.pickerVisible === desktop ||
-        !nav.validTargets ||
-        JSON.stringify(nav.links) !== JSON.stringify(nav.expectedIds) ||
-        JSON.stringify(nav.options) !== JSON.stringify(nav.expectedIds)
+        nav.railNavVisible === sheet ||
+        !nav.railControlVisible ||
+        JSON.stringify(nav.links) !== JSON.stringify(expectedLinks) ||
+        (!sheet &&
+          JSON.stringify(nav.current) !==
+            JSON.stringify([pageId ?? "library-overview"])) ||
+        (pageId
+          ? nav.breadcrumb[0] !== "#library-overview" ||
+            !/^#group-/.test(nav.breadcrumb[1] ?? "")
+          : JSON.stringify(nav.tiles) !== JSON.stringify(pageIds) ||
+            nav.groupTargets.some((id) => !/^group-/.test(id)))
       ) {
         failures.push(
           `incomplete or inconsistent component navigation: ${JSON.stringify(nav)}`,
@@ -1740,7 +1840,9 @@ try {
     }
     if (
       !layout.topbarVisible ||
-      (scenario.expected !== "lab" && !layout.railVisible) ||
+      (scenario.expected !== "lab" &&
+        !usesRailSheet(scenario) &&
+        !layout.railVisible) ||
       !layout.mainVisible
     ) {
       failures.push("required shell landmarks are not visible");
@@ -1791,15 +1893,6 @@ try {
             dimensions: layout.sourceDimensions,
           },
         )}`,
-      );
-    }
-    if (
-      scenario.expected !== "lab" &&
-      layout.viewportWidth > 880 &&
-      (layout.stickyRailClearance === null || layout.stickyRailClearance < -1)
-    ) {
-      failures.push(
-        `sticky rail clearance is ${layout.stickyRailClearance ?? "missing"}px`,
       );
     }
     if (
@@ -1859,14 +1952,18 @@ try {
     }
     if (
       scenario.expected === "library" &&
-      (layout.cardCount !== 29 ||
-        layout.groupCount !== 5 ||
-        layout.stateFooterCount !== layout.cardCount ||
+      (layout.stateFooterCount !== layout.cardCount ||
         layout.statesTabCount !== 0 ||
-        layout.libraryColumns.some((count) => count !== 1))
+        (pageId
+          ? layout.cardCount !== 1 ||
+            layout.tileCount !== 0 ||
+            layout.pagerLinks < 1
+          : layout.cardCount !== 0 ||
+            layout.tileCount !== pageIds.length ||
+            layout.groupCount !== 5))
     ) {
       failures.push(
-        `library rendered ${layout.cardCount} cards across ${layout.groupCount} groups`,
+        `library rendered ${layout.cardCount} cards and ${layout.tileCount} tiles across ${layout.groupCount} groups`,
       );
     }
     if (
@@ -1879,7 +1976,11 @@ try {
         `assembled lab rendered visible=${layout.labVisible} tabs=${layout.tabCount} page overflow=${layout.verticalOverflow}px`,
       );
     }
-    if (!layout.logoMask.includes("opencoven-mark.svg")) {
+    if (
+      layout.logoMask === null
+        ? !usesRailSheet(scenario) && scenario.expected !== "lab"
+        : !layout.logoMask.includes("opencoven-mark.svg")
+    ) {
       failures.push("canonical OpenCoven mark is missing");
     }
     if (scenario.expected === "lab") {
