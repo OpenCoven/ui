@@ -129,12 +129,28 @@
     padding-block-end: 0.75rem;
   }
 
-  .specimen-hero h1 {
-    font-size: 1.5rem;
+  /* Enlarged text must still fit a word on a 320px line. */
+  .specimen-hero h1,
+  .specimen-card__title {
+    font-size: min(1.5rem, 13vw);
   }
 
   .catalog-group__header {
     gap: 0.375rem;
+  }
+
+  .catalog-group {
+    min-width: 0;
+  }
+
+  .catalog-group__summary,
+  .specimen-tile {
+    overflow-wrap: anywhere;
+  }
+
+  .specimen-view-tabs {
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 }
 

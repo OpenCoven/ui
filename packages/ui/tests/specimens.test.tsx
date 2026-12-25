@@ -197,7 +197,7 @@ describe("specimen source and scenes", () => {
 
   it("supports carousel wraparound, keyboard tabs, and persistent drafts", async () => {
     const user = userEvent.setup();
-    const { container } = render(<Lab density="compact" />);
+    render(<Lab density="compact" />);
     const carousel = screen.getByRole("region", { name: "Component scenes" });
     const input = within(carousel).getByRole("textbox", { name: "Message" });
     fireEvent.change(input, { target: { value: "Keep this draft" } });
@@ -215,10 +215,22 @@ describe("specimen source and scenes", () => {
       "true",
     );
     expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+  });
+
+  // The audit walks about a thousand nodes and took most of the carousel
+  // test's time, which timed out on CI at the 5s default. It runs alone
+  // with its own limit so a slow runner cannot fail the scene checks.
+  it("passes the accessibility audit on a scene reached from Composer", async () => {
+    const { container } = render(<Lab density="compact" />);
+    fireEvent.click(screen.getByRole("tab", { name: "Messages" }));
+    expect(screen.getByRole("tab", { name: "Messages" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await act(async () => {
       expect((await axe(container)).violations).toEqual([]);
     });
-  });
+  }, 20_000);
 
   it("fills the screen with the Lab and keeps the draft and block", async () => {
     const user = userEvent.setup();
