@@ -430,12 +430,18 @@ async function auditSearchRecovery(client, scenario) {
   await navigate(client, baseUrl);
   await waitForRender(client, "#library-overview");
   await openRail(client, scenario);
-  await pressKey(client, "k", "KeyK", 75, 2);
-  await waitForValue(
-    client,
-    `document.activeElement === document.querySelector(".specimen-search input")`,
-    "search shortcut focus",
-  );
+  // The page can paint before its key listener is attached, so a single
+  // press straight after load is sometimes lost. Press until focus lands.
+  const searchFocused = `document.activeElement === document.querySelector(".specimen-search input")`;
+  for (
+    let attempt = 0;
+    attempt < 20 && !(await evaluateValue(client, searchFocused));
+    attempt += 1
+  ) {
+    await pressKey(client, "k", "KeyK", 75, 2);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  await waitForValue(client, searchFocused, "search shortcut focus");
   await client.send("Input.insertText", { text: "no-such-specimen" });
   await waitForRender(client, ".catalog-empty");
   await waitForValue(
@@ -508,7 +514,24 @@ async function auditSearchRecovery(client, scenario) {
       document.activeElement === document.querySelector(".specimen-search input")`,
     "restored navigation",
   );
+  if (usesRailSheet(scenario)) {
+    // Escape clears the query; it must not also dismiss the sheet. Give a
+    // dismissal time to finish before looking, or it hides behind its exit.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await waitForValue(
+      client,
+      `Boolean(document.querySelector('[data-mobile="true"] .specimen-rail__nav')) &&
+        document.activeElement === document.querySelector(".specimen-search input")`,
+      "Escape clears the search and leaves the rail sheet open",
+    );
+  }
   await client.send("Input.insertText", { text: "Context meter" });
+  // Enter acts on the rendered match, so let the filter settle first.
+  await waitForValue(
+    client,
+    `document.querySelectorAll(".specimen-rail__nav a").length === 2`,
+    "filtered navigation before Enter",
+  );
   await pressKey(client, "Enter", "Enter", 13);
   await waitForValue(
     client,
