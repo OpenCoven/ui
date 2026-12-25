@@ -325,6 +325,20 @@
       ]
     },
     {
+      "name": "boundary-map",
+      "type": "registry:component",
+      "title": "Boundary map",
+      "description": "Nested zones, the parts inside them, and the links that cross, each selectable to read what it means.",
+      "registryDependencies": ["button", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/boundary-map.tsx",
+          "type": "registry:component",
+          "target": "@components/boundary-map.tsx"
+        }
+      ]
+    },
+    {
       "name": "fan-hover",
       "type": "registry:component",
       "title": "Fan hover",

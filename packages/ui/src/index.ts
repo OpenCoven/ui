@@ -5,6 +5,7 @@ export * from "./blocks/transcript-turn";
 
 export * from "./components/activity-item";
 export * from "./components/attachment-chip";
+export * from "./components/boundary-map";
 export * from "./components/browser-window";
 export * from "./components/budget-pill";
 export * from "./components/completion-palette";

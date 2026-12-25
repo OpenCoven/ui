@@ -49,6 +49,7 @@ import { CopyName } from "./copy-name";
 import { Lab } from "./lab";
 import { labScenes, labSets } from "./lab-scenes";
 import {
+  BoundaryMapExample,
   BrowserWindowExample,
   ButtonExample,
   DialogSurfaceExample,
@@ -399,6 +400,15 @@ function useSpecimens() {
         description: "Choose a local file with the keyboard or pointer.",
         states: "ready, focus, selected",
         preview: <FilePickerButtonExample />,
+      },
+      {
+        id: "boundary-map",
+        title: "Boundary map",
+        group: "Run rail",
+        description:
+          "What sits inside a boundary, what crosses it, and what stays out of reach.",
+        states: "overview, selected, links drawn, links listed",
+        preview: <BoundaryMapExample />,
       },
       {
         id: "browser-window",
