@@ -272,6 +272,7 @@ try {
   const results = [];
 
   for (const scenario of cases) {
+    console.log(`Reviewing ${scenario.name}`);
     await send("Emulation.setDeviceMetricsOverride", {
       width: scenario.width,
       height: 900,
@@ -280,8 +281,17 @@ try {
       screenWidth: scenario.width,
       screenHeight: 900,
     });
+    // Touch targets grow for a coarse pointer, so review them as a phone would.
+    await send("Emulation.setTouchEmulationEnabled", {
+      enabled: true,
+      maxTouchPoints: 1,
+    });
 
     await navigate(new URL("/", baseUrl).href);
+    // The app writes its own scheme once mounted, so let that settle first.
+    await evaluate(
+      "new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+    );
     await evaluate(`(() => {
       localStorage.setItem("coven-ui:scheme", ${JSON.stringify(scenario.scheme)});
       localStorage.setItem("coven-ui:density", ${JSON.stringify(scenario.legacyDensity)});
@@ -301,7 +311,7 @@ try {
       }
     })()`);
 
-    const measurement = await evaluate(`(async () => {
+    const shell = await evaluate(`(async () => {
       await document.fonts.ready;
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
@@ -309,45 +319,12 @@ try {
 
       const root = document.documentElement;
       const topbar = document.querySelector(".specimen-topbar");
-      const rail = document.querySelector(".specimen-rail");
-      const railLinks = [
-        ...document.querySelectorAll("#component-picker"),
-      ];
       const topbarControls = [
         ...document.querySelectorAll(
-          ".specimen-brand, .surface-switcher, .specimen-search, .specimen-search input, .specimen-search kbd, .scheme-control",
+          ".sidebar-control, .specimen-topbar__title, .repository-control, .scheme-control",
         ),
       ];
-      const firstCard = document.querySelector(".specimen-card");
-      const cards = [...document.querySelectorAll(".specimen-card")];
-      const stages = [...document.querySelectorAll(".specimen-stage")];
-      const cardTabRoots = cards
-        .map((card) => card.querySelector(':scope > [data-slot="tabs"]'))
-        .filter(Boolean);
-      const cardLists = cardTabRoots
-        .map((tabs) => tabs.querySelector(':scope > [data-slot="tabs-list"]'))
-        .filter(Boolean);
-      const activePanels = cardTabRoots
-        .map((tabs) => tabs.querySelector(':scope > [data-slot="tabs-content"]'))
-        .filter(Boolean);
-      const transcript = document.querySelector(
-        '#transcript-turn [data-slot="transcript-turn"]',
-      );
-      const session = document.querySelector(
-        '#session-header [data-slot="session-header"]',
-      );
-      const sessionTitle = session?.querySelector("strong");
-      const clipped = (element) =>
-        element ? Math.max(0, element.scrollWidth - element.clientWidth) : 0;
       const rect = (element) => element?.getBoundingClientRect();
-      const tabHeights = cardLists.flatMap((list) =>
-        [...list.querySelectorAll('[role="tab"]')].map(
-          (tab) => rect(tab)?.height ?? 0,
-        ),
-      );
-      const tabTargets = cardLists.flatMap((list) => [
-        ...list.querySelectorAll('[role="tab"]'),
-      ]);
       const label = (element) =>
         element
           ? [
@@ -384,60 +361,24 @@ try {
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       );
-      const skipMainBounds = rect(document.querySelector("#specimen-main"));
-      const skipTopbarBounds = rect(topbar);
       const skipNavigation = {
-        clearance: skipMainBounds
-          ? skipMainBounds.top - Math.max(0, skipTopbarBounds?.bottom ?? 0)
-          : null,
-        scrollY,
-        mainTop: skipMainBounds?.top ?? null,
-        topbarBottom: skipTopbarBounds?.bottom ?? null,
-        topbarHeight: skipTopbarBounds?.height ?? null,
-        topbarPosition: topbar ? getComputedStyle(topbar).position : null,
-        scrollPaddingTop: getComputedStyle(root).scrollPaddingTop,
-      };
-      scrollTo(0, initialScrollY);
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const picker = document.querySelector("#component-picker");
-      const targetId = picker?.querySelector("optgroup option")?.value;
-      const railTarget = targetId ? document.getElementById(targetId) : null;
-      if (picker && targetId) {
-        picker.value = targetId;
-        picker.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      );
-      const railTargetClearance = (() => {
-        const targetBounds = rect(railTarget);
-        const topbarBounds = rect(topbar);
-        return targetBounds
-          ? targetBounds.top - Math.max(0, topbarBounds?.bottom ?? 0)
-          : null;
-      })();
-      const componentNavigation = {
-        visible: Boolean(picker?.getBoundingClientRect().height),
-        targets: [...(picker?.querySelectorAll("option") ?? [])].map(option => option.value),
-        selected: picker?.value,
-        targetId,
+        focused: document.activeElement?.id === "specimen-main",
         hash: location.hash,
-        minHeight: rect(picker)?.height ?? 0,
+        scrollY,
       };
       scrollTo(0, initialScrollY);
       await new Promise((resolve) => requestAnimationFrame(resolve));
+      const tiles = [...document.querySelectorAll(".specimen-tile")];
 
       return {
         viewport: root.clientWidth,
         fixedSizing: root.dataset.density === "compact" &&
-          !document.querySelector('.density-control, [aria-label="Display density"]') &&
-          ![...document.querySelectorAll(".specimen-stats dt")].some(label => /densit|compact|cozy/i.test(label.textContent)),
+          !document.querySelector('.density-control, [aria-label="Display density"]'),
         documentOverflow: Math.max(0, root.scrollWidth - root.clientWidth),
-        chromeBottom: Math.max(
-          rect(topbar)?.bottom ?? 0,
-          rect(rail)?.bottom ?? 0,
-        ),
-        firstCardTop: rect(firstCard)?.top ?? null,
+        // The rail waits in a sheet, so the topbar is the only chrome above the page.
+        chromeBottom: rect(topbar)?.bottom ?? 0,
+        railInPage: Boolean(document.querySelector(".specimen-rail__nav")),
+        firstContentTop: rect(document.querySelector(".catalog"))?.top ?? null,
         headingWordLines: (() => {
           const heading = document.querySelector("h1");
           let start = 0;
@@ -449,22 +390,6 @@ try {
             return range.getClientRects().length;
           });
         })(),
-        railNavOverflow: clipped(
-          document.querySelector(".specimen-mobile-nav"),
-        ),
-        maxRailLinkContentOverflow: Math.max(
-          0,
-          ...railLinks.map(clipped),
-        ),
-        maxRailLinkViewportOverflow: Math.max(
-          0,
-          ...railLinks.map((link) => {
-            const bounds = rect(link);
-            return bounds
-              ? Math.max(0, -bounds.left, bounds.right - root.clientWidth)
-              : 0;
-          }),
-        ),
         maxTopbarControlViewportOverflow: Math.max(
           0,
           ...topbarControls.map((control) => {
@@ -474,170 +399,278 @@ try {
               : 0;
           }),
         ),
-        cardCount: cards.length,
-        tabRootCount: cardTabRoots.length,
-        tabListCount: cardLists.length,
-        activePanelCount: activePanels.length,
-        tabTargetCount: tabHeights.length,
-        viewTabCount: document.querySelectorAll(".specimen-view-tabs [role=tab]").length,
-        stateFooterCount: document.querySelectorAll(".specimen-states").length,
-        clippedCards: cards.filter(card => clipped(card) > 1).map(card => ({ id: card.id, overflow: clipped(card) })),
-        clippedStages: stages.filter(stage => clipped(stage) > 1).map(stage => ({
-          id: stage.closest(".specimen-card").id,
-          overflow: clipped(stage),
-          children: [...stage.querySelectorAll("*")].filter(child => clipped(child) > 1).map(child => ({
-            slot: child.dataset.slot,
-            tag: child.tagName,
-            text: child.textContent.slice(0, 80),
-            overflow: clipped(child),
-          })),
-        })),
-        maxCardOverflow: Math.max(0, ...cards.map(clipped)),
-        maxStageOverflow: Math.max(0, ...stages.map(clipped)),
-        maxTabRootOverflow: Math.max(0, ...cardTabRoots.map(clipped)),
-        maxTabListOverflow: Math.max(0, ...cardLists.map(clipped)),
-        maxTabTargetContentOverflow: Math.max(
-          0,
-          ...tabTargets.map(clipped),
-        ),
-        minTabHeight: tabHeights.length > 0 ? Math.min(...tabHeights) : null,
-        stackedTabs: cardLists.every((list, index) => {
-          const listRect = rect(list);
-          const panelRect = rect(activePanels[index]);
-          return listRect && panelRect && panelRect.top >= listRect.bottom - 1;
-        }),
-        fullWidthTabs: cardLists.every((list, index) => {
-          const listRect = rect(list);
-          const rootRect = rect(cardTabRoots[index]);
-          return (
-            listRect &&
-            rootRect &&
-            Math.abs(listRect.width - rootRect.width) <= 1
-          );
-        }),
-        transcriptOverflow: clipped(transcript),
-        sessionOverflow: clipped(session),
-        sessionTitleEllipsized: sessionTitle
-          ? getComputedStyle(sessionTitle).textOverflow === "ellipsis"
+        railControlHeight: rect(document.querySelector(".sidebar-control"))?.height ?? 0,
+        pageIds: tiles.map((tile) => tile.getAttribute("href").slice(1)),
+        minTileHeight: tiles.length
+          ? Math.min(...tiles.map((tile) => rect(tile).height))
           : null,
         direction: root.dir,
         reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
         skipNavigation,
-        railTargetClearance,
-        componentNavigation,
         overflowingElements,
       };
     })()`);
+
+    // The rail opens as a sheet, lists every page, and closes once a page is chosen.
+    await evaluate(`document.querySelector(".sidebar-control").click()`);
+    await waitForRender('[data-mobile="true"] .specimen-rail__nav');
+    const railSheet = await evaluate(`(async () => {
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const root = document.documentElement;
+      const sheet = document.querySelector('[data-mobile="true"]');
+      // Measure the sheet at rest, not part-way through sliding in.
+      await Promise.allSettled(
+        sheet.getAnimations({ subtree: true }).map((animation) => animation.finished),
+      );
+      const nav = sheet.querySelector(".specimen-rail__nav");
+      const links = [...nav.querySelectorAll("a")];
+      const clipped = (element) =>
+        Math.max(0, element.scrollWidth - element.clientWidth);
+      const bounds = sheet.getBoundingClientRect();
+      return {
+        targets: links.map((link) => link.getAttribute("href").slice(1)),
+        minLinkHeight: Math.min(...links.map((link) => link.getBoundingClientRect().height)),
+        maxLinkContentOverflow: Math.max(0, ...links.map(clipped)),
+        maxLinkViewportOverflow: Math.max(
+          0,
+          ...links.map((link) => {
+            const box = link.getBoundingClientRect();
+            return Math.max(0, -box.left, box.right - root.clientWidth);
+          }),
+        ),
+        navOverflow: clipped(nav),
+        sheetViewportOverflow: Math.max(0, -bounds.left, bounds.right - root.clientWidth),
+        documentOverflow: Math.max(0, root.scrollWidth - root.clientWidth),
+      };
+    })()`);
+    const railTargetId = railSheet.targets[1];
+    await evaluate(
+      `document.querySelector('[data-mobile="true"] .specimen-rail__nav a[href=${JSON.stringify(`#${railTargetId}`)}]').click()`,
+    );
+    await waitForRender(`#${railTargetId}.specimen-card`);
+    const railNavigation = await evaluate(`(async () => {
+      const deadline = Date.now() + 5000;
+      while (document.querySelector('[data-mobile="true"]') && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const card = document.querySelector(".specimen-card").getBoundingClientRect();
+      const topbar = document.querySelector(".specimen-topbar").getBoundingClientRect();
+      return {
+        hash: location.hash,
+        sheetClosed: !document.querySelector('[data-mobile="true"]'),
+        scrollY,
+        targetClearance: card.top - Math.max(0, topbar.bottom),
+      };
+    })()`);
+
+    const pages = [];
+    for (const id of shell.pageIds) {
+      await evaluate(`location.hash = ${JSON.stringify(`#${id}`)}`);
+      await waitForRender(`#${id}.specimen-card`);
+      pages.push(
+        await evaluate(`(async () => {
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+        const root = document.documentElement;
+        const cards = [...document.querySelectorAll(".specimen-card")];
+        const card = cards[0];
+        const stages = [...card.querySelectorAll(".specimen-stage")];
+        const tabRoots = [...card.querySelectorAll(':scope > [data-slot="tabs"]')];
+        const lists = tabRoots
+          .map((tabs) => tabs.querySelector(':scope > [data-slot="tabs-list"]'))
+          .filter(Boolean);
+        const panels = tabRoots
+          .map((tabs) => tabs.querySelector(':scope > [data-slot="tabs-content"]'))
+          .filter(Boolean);
+        const tabs = lists.flatMap((list) => [...list.querySelectorAll('[role="tab"]')]);
+        const transcript = card.querySelector('[data-slot="transcript-turn"]');
+        const session = card.querySelector('[data-slot="session-header"]');
+        const sessionTitle = session?.querySelector("strong");
+        const clipped = (element) =>
+          element ? Math.max(0, element.scrollWidth - element.clientWidth) : 0;
+        const rect = (element) => element?.getBoundingClientRect();
+        const heading = card.querySelector("h1");
+        let start = 0;
+        return {
+          id: card.id,
+          cardCount: cards.length,
+          documentOverflow: Math.max(0, root.scrollWidth - root.clientWidth),
+          cardTop: rect(card).top,
+          scrollY,
+          headingWordLines: heading.textContent.split(" ").map((word) => {
+            const range = document.createRange();
+            range.setStart(heading.firstChild, start);
+            range.setEnd(heading.firstChild, start + word.length);
+            start += word.length + 1;
+            return range.getClientRects().length;
+          }),
+          tabRootCount: tabRoots.length,
+          tabListCount: lists.length,
+          activePanelCount: panels.length,
+          tabHeights: tabs.map((tab) => rect(tab).height),
+          viewTabCount: card.querySelectorAll(".specimen-view-tabs [role=tab]").length,
+          stateFooterCount: card.querySelectorAll(".specimen-states").length,
+          pagerLinkHeights: [...card.querySelectorAll(".specimen-pager a")].map((link) => rect(link).height),
+          cardOverflow: clipped(card),
+          clippedStages: stages.filter((stage) => clipped(stage) > 1).map((stage) => ({
+            id: card.id,
+            overflow: clipped(stage),
+            children: [...stage.querySelectorAll("*")].filter((child) => clipped(child) > 1).map((child) => ({
+              slot: child.dataset.slot,
+              tag: child.tagName,
+              text: child.textContent.slice(0, 80),
+              overflow: clipped(child),
+            })),
+          })),
+          stageOverflow: Math.max(0, ...stages.map(clipped)),
+          tabRootOverflow: Math.max(0, ...tabRoots.map(clipped)),
+          tabListOverflow: Math.max(0, ...lists.map(clipped)),
+          tabTargetContentOverflow: Math.max(0, ...tabs.map(clipped)),
+          stackedTabs: lists.every((list, index) => {
+            const listRect = rect(list);
+            const panelRect = rect(panels[index]);
+            return listRect && panelRect && panelRect.top >= listRect.bottom - 1;
+          }),
+          fullWidthTabs: lists.every((list, index) => {
+            const listRect = rect(list);
+            const rootRect = rect(tabRoots[index]);
+            return listRect && rootRect && Math.abs(listRect.width - rootRect.width) <= 1;
+          }),
+          transcriptOverflow: clipped(transcript),
+          sessionOverflow: clipped(session),
+          sessionTitleEllipsized: sessionTitle
+            ? getComputedStyle(sessionTitle).textOverflow === "ellipsis"
+            : null,
+        };
+      })()`),
+      );
+    }
+    await evaluate(`location.hash = "#library-overview"`);
+    await waitForRender("#library-overview");
+
+    const where = (test) => pages.filter(test).map(({ id }) => id);
+    const tabHeights = pages.flatMap((page) => page.tabHeights);
+    const pagerLinkHeights = pages.flatMap((page) => page.pagerLinkHeights);
+    const measurement = {
+      ...shell,
+      railSheet,
+      railNavigation,
+      pageCount: pages.length,
+      documentOverflow: Math.max(
+        shell.documentOverflow,
+        railSheet.documentOverflow,
+        ...pages.map((page) => page.documentOverflow),
+      ),
+      overflowingPages: where((page) => page.documentOverflow > 1),
+      maxCardTop: Math.max(...pages.map((page) => page.cardTop)),
+      pagesOpenedBelowTop: where((page) => page.scrollY !== 0),
+      brokenHeadings: where((page) =>
+        page.headingWordLines.some((lines) => lines !== 1),
+      ),
+      incompletePages: where(
+        (page) =>
+          page.cardCount !== 1 ||
+          page.tabRootCount !== 1 ||
+          page.tabListCount !== 1 ||
+          page.activePanelCount !== 1 ||
+          page.tabHeights.length !== 2 ||
+          page.viewTabCount !== 2 ||
+          page.stateFooterCount !== 1,
+      ),
+      clippedCards: pages
+        .filter((page) => page.cardOverflow > 1)
+        .map((page) => ({ id: page.id, overflow: page.cardOverflow })),
+      clippedStages: pages.flatMap((page) => page.clippedStages),
+      maxCardOverflow: Math.max(0, ...pages.map((page) => page.cardOverflow)),
+      maxStageOverflow: Math.max(0, ...pages.map((page) => page.stageOverflow)),
+      maxTabRootOverflow: Math.max(
+        0,
+        ...pages.map((page) => page.tabRootOverflow),
+      ),
+      maxTabListOverflow: Math.max(
+        0,
+        ...pages.map((page) => page.tabListOverflow),
+      ),
+      maxTabTargetContentOverflow: Math.max(
+        0,
+        ...pages.map((page) => page.tabTargetContentOverflow),
+      ),
+      minTabHeight: tabHeights.length > 0 ? Math.min(...tabHeights) : null,
+      minPagerLinkHeight:
+        pagerLinkHeights.length > 0 ? Math.min(...pagerLinkHeights) : null,
+      unstackedTabs: where((page) => !page.stackedTabs),
+      narrowTabs: where((page) => !page.fullWidthTabs),
+      transcriptOverflow: Math.max(
+        0,
+        ...pages.map((page) => page.transcriptOverflow),
+      ),
+      sessionOverflow: Math.max(
+        0,
+        ...pages.map((page) => page.sessionOverflow),
+      ),
+      sessionTitleEllipsized: pages.some((page) => page.sessionTitleEllipsized),
+    };
 
     const failures = [];
     if (!measurement.fixedSizing) {
       failures.push("expected fixed compact sizing without controls or labels");
     }
     if (
-      !measurement.componentNavigation.visible ||
-      measurement.componentNavigation.targets.length !==
-        measurement.cardCount + 1 ||
-      measurement.componentNavigation.selected !==
-        measurement.componentNavigation.targetId ||
-      measurement.componentNavigation.hash !==
-        "#" + measurement.componentNavigation.targetId ||
-      measurement.componentNavigation.minHeight < 44
+      measurement.railInPage ||
+      measurement.pageIds.length === 0 ||
+      JSON.stringify(railSheet.targets) !==
+        JSON.stringify(["library-overview", ...measurement.pageIds]) ||
+      railSheet.minLinkHeight < 44 ||
+      measurement.railControlHeight < 44 ||
+      railNavigation.hash !== `#${railTargetId}` ||
+      !railNavigation.sheetClosed
     ) {
       failures.push(
-        `mobile component picker failed: ${JSON.stringify(measurement.componentNavigation)}`,
+        `mobile rail sheet failed: ${JSON.stringify({ railInPage: measurement.railInPage, railControlHeight: measurement.railControlHeight, railSheet, railNavigation })}`,
+      );
+    }
+    if (measurement.minTileHeight === null || measurement.minTileHeight < 44) {
+      failures.push(
+        `overview tile ${measurement.minTileHeight ?? "missing"}px < 44px`,
+      );
+    }
+    if (measurement.incompletePages.length > 0) {
+      failures.push(
+        `pages without one card, its Preview/Source and code tabs, and a state footer: ${measurement.incompletePages.join(", ")}`,
       );
     }
     if (
-      measurement.documentOverflow > 1 ||
-      measurement.maxRailLinkContentOverflow > 1
-    ) {
-      measurement.overflowDiagnostic = await evaluate(`(() => {
-        const root = document.documentElement;
-        const owners = [];
-        for (const selector of [
-          ".specimen-topbar", ".specimen-rail", ".specimen-hero", ".catalog",
-          ".specimen-preview", ".specimen-view-tabs", ".specimen-code-tabs",
-          ".specimen-states", ".skip-link", ".sr-only",
-        ]) {
-          const elements = [...document.querySelectorAll(selector)];
-          const styles = elements.map(element => element.getAttribute("style"));
-          elements.forEach(element => element.style.setProperty("display", "none", "important"));
-          owners.push({ selector, documentOverflow: root.scrollWidth - root.clientWidth });
-          elements.forEach((element, index) => {
-            if (styles[index] === null) element.removeAttribute("style");
-            else element.setAttribute("style", styles[index]);
-          });
-        }
-        const links = [...document.querySelectorAll(".specimen-rail__nav a")].map(link => ({
-          text: link.textContent,
-          width: link.clientWidth,
-          scrollWidth: link.scrollWidth,
-          gap: getComputedStyle(link).gap,
-          children: [...link.children].map(child => ({
-            text: child.textContent, width: child.getBoundingClientRect().width,
-            scrollWidth: child.scrollWidth, minWidth: getComputedStyle(child).minWidth,
-          })),
-        }));
-        return { owners, links };
-      })()`);
-      console.error(
-        `${scenario.name} overflow diagnostic: ${JSON.stringify(measurement.overflowDiagnostic)}`,
-      );
-    }
-    if (measurement.cardCount !== 29) {
-      failures.push(`expected 29 cards, got ${measurement.cardCount}`);
-    }
-    if (measurement.headingWordLines.some((lines) => lines !== 1)) {
-      failures.push("page heading breaks inside a word");
-    }
-    if (measurement.tabRootCount !== measurement.cardCount) {
-      failures.push(
-        `expected ${measurement.cardCount} card tab roots, got ${measurement.tabRootCount}`,
-      );
-    }
-    if (measurement.tabListCount !== measurement.cardCount) {
-      failures.push(
-        `expected ${measurement.cardCount} card tab lists, got ${measurement.tabListCount}`,
-      );
-    }
-    if (measurement.activePanelCount !== measurement.cardCount) {
-      failures.push(
-        `expected ${measurement.cardCount} active card panels, got ${measurement.activePanelCount}`,
-      );
-    }
-    if (measurement.tabTargetCount !== measurement.cardCount * 2) {
-      failures.push(
-        `expected ${measurement.cardCount * 2} code tab targets, got ${measurement.tabTargetCount}`,
-      );
-    }
-    if (
-      measurement.viewTabCount !== measurement.cardCount * 2 ||
-      measurement.stateFooterCount !== measurement.cardCount
+      shell.headingWordLines.some((lines) => lines !== 1) ||
+      measurement.brokenHeadings.length > 0
     ) {
       failures.push(
-        "Preview/Source tabs or supported-state footers are missing",
+        `page heading breaks inside a word: ${["overview", ...measurement.brokenHeadings].join(", ")}`,
       );
     }
     if (measurement.documentOverflow > 1) {
       failures.push(
-        `document overflow ${measurement.documentOverflow}px: ${measurement.overflowingElements
+        `document overflow ${measurement.documentOverflow}px on ${measurement.overflowingPages.join(", ") || "the overview"}: ${measurement.overflowingElements
           .map(({ label, overflow }) => `${label} (${overflow}px)`)
           .join(", ")}`,
       );
     }
-    if (measurement.maxRailLinkViewportOverflow > 1) {
+    if (
+      railSheet.maxLinkViewportOverflow > 1 ||
+      railSheet.sheetViewportOverflow > 1
+    ) {
       failures.push(
-        `rail link viewport overflow ${measurement.maxRailLinkViewportOverflow}px`,
+        `rail sheet viewport overflow ${Math.max(railSheet.maxLinkViewportOverflow, railSheet.sheetViewportOverflow)}px`,
       );
     }
-    if (measurement.railNavOverflow > 1) {
-      failures.push(
-        `rail navigation overflow ${measurement.railNavOverflow}px`,
-      );
+    if (railSheet.navOverflow > 1) {
+      failures.push(`rail navigation overflow ${railSheet.navOverflow}px`);
     }
-    if (measurement.maxRailLinkContentOverflow > 1) {
+    if (railSheet.maxLinkContentOverflow > 1) {
       failures.push(
-        `rail link content overflow ${measurement.maxRailLinkContentOverflow}px`,
+        `rail link content overflow ${railSheet.maxLinkContentOverflow}px`,
       );
     }
     if (measurement.maxTopbarControlViewportOverflow > 1) {
@@ -646,20 +679,20 @@ try {
       );
     }
     if (
-      measurement.skipNavigation.clearance === null ||
-      measurement.skipNavigation.clearance < 0
+      !measurement.skipNavigation.focused ||
+      measurement.skipNavigation.hash !== ""
     ) {
       failures.push(
-        `skip target clearance ${measurement.skipNavigation.clearance ?? "missing"}px`,
+        `skip link failed: ${JSON.stringify(measurement.skipNavigation)}`,
       );
     }
     if (
-      measurement.railTargetClearance === null ||
-      measurement.railTargetClearance < 0 ||
-      measurement.railTargetClearance > 64
+      railNavigation.targetClearance < 0 ||
+      railNavigation.targetClearance > 64 ||
+      measurement.pagesOpenedBelowTop.length > 0
     ) {
       failures.push(
-        `rail target clearance ${measurement.railTargetClearance ?? "missing"}px`,
+        `page does not open at its top: clearance ${railNavigation.targetClearance}px, scrolled ${measurement.pagesOpenedBelowTop.join(", ") || "none"}`,
       );
     }
     if (!scenario.textScale && measurement.chromeBottom > 200) {
@@ -669,10 +702,12 @@ try {
     }
     if (
       !scenario.textScale &&
-      (measurement.firstCardTop === null || measurement.firstCardTop > 640)
+      (measurement.firstContentTop === null ||
+        measurement.firstContentTop > 640 ||
+        measurement.maxCardTop > 640)
     ) {
       failures.push(
-        `first card starts at ${measurement.firstCardTop ?? "missing"}px`,
+        `content starts at ${measurement.firstContentTop ?? "missing"}px on the overview and up to ${measurement.maxCardTop}px on a page`,
       );
     }
     if (measurement.maxCardOverflow > 1) {
@@ -701,11 +736,23 @@ try {
         `tab target ${measurement.minTabHeight ?? "missing"}px < 44px`,
       );
     }
-    if (!measurement.stackedTabs) {
-      failures.push("card tabs are not stacked above their active panels");
+    if (
+      measurement.minPagerLinkHeight === null ||
+      measurement.minPagerLinkHeight < 44
+    ) {
+      failures.push(
+        `pager link ${measurement.minPagerLinkHeight ?? "missing"}px < 44px`,
+      );
     }
-    if (!measurement.fullWidthTabs) {
-      failures.push("card tab lists do not consume the mobile content width");
+    if (measurement.unstackedTabs.length > 0) {
+      failures.push(
+        `card tabs are not stacked above their active panels: ${measurement.unstackedTabs.join(", ")}`,
+      );
+    }
+    if (measurement.narrowTabs.length > 0) {
+      failures.push(
+        `card tab lists do not consume the mobile content width: ${measurement.narrowTabs.join(", ")}`,
+      );
     }
     if (measurement.transcriptOverflow > 1) {
       failures.push(`transcript overflow ${measurement.transcriptOverflow}px`);
