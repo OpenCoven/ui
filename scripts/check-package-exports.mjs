@@ -35,6 +35,7 @@ const requiredExports = [
   "FilePickerButton",
   "FamiliarProfileCard",
   "BrowserWindow",
+  "RecoveryCard",
   "FanHover",
   "SimpleGraph",
   "Switch",
