@@ -158,6 +158,8 @@ function RecoveryCardActions({ className, ...props }: ComponentProps<"div">) {
       className={cn(
         "col-span-2 flex flex-wrap items-center gap-1.5 ps-3.5",
         "@max-md:ps-0 @max-md:*:data-[variant=primary]:w-full",
+        // Large text on a small screen wraps inside its button.
+        "@max-md:*:h-auto @max-md:*:min-h-7 @max-md:*:max-w-full @max-md:*:py-1 @max-md:*:whitespace-normal",
         "pointer-coarse:*:min-h-11",
         className,
       )}
