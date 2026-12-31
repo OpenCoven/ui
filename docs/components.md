@@ -50,6 +50,7 @@ available on visual roots unless noted.
 | `boundary-map`       | Show what sits inside a boundary and what crosses it | zones, nodes, links, overview, legend, controlled `selected`                 | overview, selected, links drawn, links listed, empty                      |
 | `connection-status`  | Show one integration and its authority               | name, kind, state, authority, version, detail, action                        | connected, pending, degraded, disconnected, unavailable                   |
 | `command-receipt`    | Record one invocation as evidence                    | channel, pre-redacted `displayCommand`, status, receipt, duration, exit code | accepted, running, succeeded, failed, blocked, unknown, recovery-required |
+| `summoning-altar`    | Draw a request before it is sent                     | `words` 0 to 1, `sources`, `tier` 1 to 3, `working`, optional `label`        | empty, drafted, sourced, working                                          |
 
 ## Blocks
 

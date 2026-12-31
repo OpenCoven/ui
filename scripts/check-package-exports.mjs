@@ -38,6 +38,7 @@ const requiredExports = [
   "BrowserWindow",
   "FanHover",
   "SimpleGraph",
+  "SummoningAltar",
   "Switch",
   "SegmentedControl",
   "Tabs",
