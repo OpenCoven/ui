@@ -69,7 +69,7 @@ function DecisionPage({
       data-state={approved ? "approved" : "open"}
       aria-labelledby={`${id}-title`}
       className={cn(
-        "mx-auto grid w-full max-w-3xl min-w-0 gap-6 px-4 py-8 text-foreground",
+        "mx-auto grid w-full max-w-3xl min-w-0 gap-6 px-[min(1rem,5vw)] py-8 text-foreground",
         className,
       )}
       {...props}
@@ -77,7 +77,7 @@ function DecisionPage({
       <header>
         <Heading
           id={`${id}-title`}
-          className="editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance"
+          className="editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance [overflow-wrap:anywhere]"
         >
           {title}
         </Heading>
@@ -88,9 +88,9 @@ function DecisionPage({
         ) : null}
       </header>
 
-      <div className="surface min-w-0">
+      <div className="surface @container min-w-0">
         <AnswerLedger
-          className="p-5 sm:p-6"
+          className="p-[min(1.25rem,5vw)] sm:p-6"
           claim={claim}
           evidence={evidence}
           scope={scope}
@@ -100,7 +100,7 @@ function DecisionPage({
           }}
         />
         {thread ? (
-          <div className="border-t border-border p-5 sm:p-6">
+          <div className="border-t border-border p-[min(1.25rem,5vw)] sm:p-6">
             <Subheading className="mt-0 mb-4 text-sm font-semibold">
               {threadTitle}
             </Subheading>
@@ -108,7 +108,7 @@ function DecisionPage({
           </div>
         ) : null}
         {/* The decision comes last, below everything it rests on. */}
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border p-4 sm:px-5">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border p-[min(1rem,5vw)] sm:px-5">
           <HoldSeal
             sealed={approved}
             onSeal={onApprove}

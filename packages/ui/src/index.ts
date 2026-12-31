@@ -34,6 +34,8 @@ export * from "./components/swipe-toast";
 export * from "./components/activity-ribbon";
 export * from "./components/rewrite-diff";
 export * from "./components/source-stack";
+export * from "./components/familiar-relay";
+export * from "./components/context-dial";
 export * from "./components/trim-range";
 export * from "./components/voice-pill";
 export * from "./components/metric-display";

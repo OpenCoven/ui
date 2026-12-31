@@ -187,7 +187,7 @@ function HoldSeal({
           if (event.detail === 0) tap();
         }}
         className={cn(
-          "inline-flex max-w-full cursor-pointer touch-manipulation items-center gap-3 rounded-lg border-0 bg-transparent p-1 pe-3 text-start text-foreground outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default",
+          "inline-flex max-w-full cursor-pointer touch-manipulation items-center gap-3 @max-[11rem]:flex-col @max-[11rem]:items-start rounded-lg border-0 bg-transparent p-1 pe-3 text-start text-foreground outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default",
           className,
         )}
       >

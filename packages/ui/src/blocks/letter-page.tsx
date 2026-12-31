@@ -71,7 +71,7 @@ function LetterPage({
       data-slot="letter-page"
       aria-labelledby={`${id}-title`}
       className={cn(
-        "@container mx-auto w-full max-w-4xl min-w-0 px-4 py-8 text-foreground",
+        "@container mx-auto w-full max-w-4xl min-w-0 px-[min(1rem,5vw)] py-8 text-foreground",
         className,
       )}
       {...props}
@@ -79,7 +79,7 @@ function LetterPage({
       <header className="mb-8 max-w-2xl">
         <Heading
           id={`${id}-title`}
-          className="editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance"
+          className="editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance [overflow-wrap:anywhere]"
         >
           {title}
         </Heading>
@@ -93,9 +93,9 @@ function LetterPage({
       <div className="grid gap-8 @3xl:grid-cols-[minmax(0,1fr)_15rem]">
         <form
           onSubmit={(event) => event.preventDefault()}
-          className="surface min-w-0 p-5 @lg:p-8"
+          className="surface min-w-0 p-[min(1.25rem,5vw)] @lg:p-8"
         >
-          <div className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center @[12rem]:grid-cols-[4rem_minmax(0,1fr)] gap-x-3 gap-y-3">
             <span className={label}>{recipientLabel}</span>
             <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
               <strong className="font-semibold">{recipient}</strong>
@@ -137,6 +137,7 @@ function LetterPage({
             <FoldSend
               type="submit"
               size="large"
+              className="h-auto min-h-12 px-[min(1.25rem,4vw)] py-2 whitespace-normal"
               label={sendLabel}
               disabled={body.trim().length === 0 && !sending}
               onSend={send}

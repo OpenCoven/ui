@@ -65,6 +65,8 @@ const requiredExports = [
   "ActivityRibbon",
   "RewriteDiff",
   "SourceStack",
+  "FamiliarRelay",
+  "ContextDial",
   "HoldSeal",
   "MoonProgress",
   "SessionThread",

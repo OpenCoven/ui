@@ -665,18 +665,18 @@ async function auditInteractions(client, scenario) {
   await sceneLoaded;
   await waitForValue(
     client,
-    `location.pathname === "/lab" && location.hash === "#run-rail" && document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.dataset.sceneId === "run-rail"`,
+    `location.pathname === "/lab" && location.hash === "#run-rail" && document.querySelector(".lab-scene-panel:not([hidden])")?.dataset.scene === "run-rail"`,
     "direct Library-to-Lab scene link",
   );
   await evaluateValue(client, 'document.querySelector(".skip-link").focus()');
   await pressKey(client, "Enter", "Enter", 13);
   await waitForValue(
     client,
-    `document.activeElement?.id === "specimen-main" && location.hash === "#run-rail" && document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.dataset.sceneId === "run-rail"`,
+    `document.activeElement?.id === "specimen-main" && location.hash === "#run-rail" && document.querySelector(".lab-scene-panel:not([hidden])")?.dataset.scene === "run-rail"`,
     "Lab skip link preserves the active scene",
   );
   const libraryLoaded = client.waitForEvent("Page.loadEventFired");
-  await clickElement(client, ".lab-footer a");
+  await clickElement(client, ".lab-scene-controls .specimen-lab-link");
   await libraryLoaded;
   await waitForValue(
     client,
@@ -688,17 +688,19 @@ async function auditInteractions(client, scenario) {
   const loaded = client.waitForEvent("Page.loadEventFired");
   await clickElement(client, '.surface-switcher a[href="/lab"]');
   await loaded;
+  await waitForRender(client, "#lab-overview");
+  await clickElement(client, '.specimen-tile[href="#composer"]');
   await waitForRender(client, ".assembled-lab");
   await clickElement(client, ".assembled-lab textarea");
   await pressKey(client, "a", "KeyA", 65, selectAllModifier);
   await client.send("Input.insertText", { text: "Keep this carousel draft" });
-  await clickElement(client, 'button[aria-label="Next scene"]');
+  await clickElement(client, '.lab-scene-controls a[rel="next"]');
   await waitForValue(
     client,
-    `location.hash === "#messages" && document.querySelector(".assembled-lab__tabs [aria-selected=true]").dataset.sceneId === "messages"`,
+    `location.hash === "#messages" && document.querySelector(".lab-scene-panel:not([hidden])").dataset.scene === "messages"`,
     "next block",
   );
-  await clickElement(client, 'button[aria-label="Previous scene"]');
+  await clickElement(client, '.lab-scene-controls a[rel="prev"]');
   await waitForValue(
     client,
     `location.hash === "#composer" && document.querySelector(".lab-scene-panel:not([hidden]) textarea")?.value === "Keep this carousel draft"`,
@@ -707,7 +709,7 @@ async function auditInteractions(client, scenario) {
   await evaluateValue(client, 'location.hash = "#dashboard"');
   await waitForValue(
     client,
-    `document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.dataset.sceneId === "dashboard"`,
+    `document.querySelector(".lab-scene-panel:not([hidden])")?.dataset.scene === "dashboard"`,
     "external scene hash",
   );
   await evaluateValue(client, "history.back()");
@@ -716,14 +718,16 @@ async function auditInteractions(client, scenario) {
     `location.hash === "#composer" && document.querySelector(".lab-scene-panel:not([hidden]) textarea")?.value === "Keep this carousel draft"`,
     "browser Back restores the scene without losing its draft",
   );
-  await clickElement(client, ".assembled-lab__tabs [data-scene-id=composer]");
-  await pressKey(client, "ArrowRight", "ArrowRight", 39);
-  await waitForValue(
-    client,
-    `document.querySelector(".assembled-lab__tabs [aria-selected=true]").dataset.sceneId === "messages"`,
-    "keyboard block navigation",
-  );
-  await clickElement(client, ".assembled-lab__tabs [data-scene-id=actions]");
+  const openBlock = async (id) => {
+    await openRail(client, scenario);
+    await clickElement(client, `.specimen-rail__nav a[href="#${id}"]`);
+    await waitForValue(
+      client,
+      `document.querySelector(".lab-scene-panel:not([hidden])")?.dataset.scene === "${id}" && !document.querySelector('[data-mobile="true"]')`,
+      `rail opens the ${id} block`,
+    );
+  };
+  await openBlock("actions");
   await clickElement(
     client,
     ".lab-action-grid button",
@@ -734,14 +738,14 @@ async function auditInteractions(client, scenario) {
     `document.querySelector(".lab-action-result").textContent.includes("changes.diff")`,
     "action result",
   );
-  await clickElement(client, ".assembled-lab__tabs [data-scene-id=cards]");
+  await openBlock("cards");
   await clickElement(client, ".lab-artifact summary");
   await waitForValue(
     client,
     `Boolean(document.querySelector(".lab-artifact details[open]"))`,
     "artifact disclosure",
   );
-  await clickElement(client, ".assembled-lab__tabs [data-scene-id=actions]");
+  await openBlock("actions");
   await waitForValue(
     client,
     `document.querySelector(".lab-action-result").textContent.includes("changes.diff")`,
@@ -1222,6 +1226,10 @@ try {
     console.log(`Reviewing ${scenario.name}`);
     const pageId =
       scenario.page ?? scenario.codeTargetId ?? scenario.previewTargetId;
+    const fragment =
+      scenario.expected === "lab"
+        ? (scenario.selectedScene ?? "composer")
+        : pageId;
     await client.send("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-reduced-motion", value: "reduce" },
@@ -1286,7 +1294,7 @@ try {
     );
     await navigate(
       client,
-      new URL(`${scenario.pathname}${pageId ? `#${pageId}` : ""}`, baseUrl)
+      new URL(`${scenario.pathname}${fragment ? `#${fragment}` : ""}`, baseUrl)
         .href,
     );
     await waitForRender(client, "#specimen-main");
@@ -1376,10 +1384,10 @@ try {
         const rail = document.querySelector(".specimen-rail");
         const main = document.querySelector("#specimen-main");
         const hero = document.querySelector(
-          ".specimen-hero, .specimen-card__header",
+          ".specimen-hero, .specimen-card__header, .lab-scene-header",
         );
         const firstContent = document.querySelector(
-          ".specimen-card, .catalog, .assembled-lab",
+          ".specimen-card, .catalog, .lab-viewport",
         );
         const topbarControls = [
           ...document.querySelectorAll(
@@ -1406,12 +1414,11 @@ try {
         const cards = [...document.querySelectorAll(".specimen-card")];
         const groups = [...document.querySelectorAll(".catalog-group")];
         const lab = document.querySelector(".assembled-lab");
-        const tabs = lab
-          ? [...lab.querySelectorAll('[role="tab"]')]
+        const blocks = lab
+          ? [...lab.querySelectorAll(".lab-scene-panel")]
           : [];
         const clippedSurfaceSelectors = [
           '[data-slot="session-header"]',
-          '.assembled-lab [data-slot="tabs"]',
           '.assembled-lab [data-slot="transcript-turn"]',
           '.assembled-lab [data-slot="composer"]',
         ];
@@ -1684,7 +1691,7 @@ try {
           })(),
           groupCount: groups.length,
           labVisible: isVisible(lab),
-          tabCount: tabs.length,
+          blockCount: blocks.length,
           scheme: root.classList.contains("dark") ? "dark" : "light",
           density: root.dataset.density,
           densityControls: document.querySelectorAll('.density-control, [aria-label="Display density"]').length,
@@ -1863,9 +1870,7 @@ try {
     }
     if (
       !layout.topbarVisible ||
-      (scenario.expected !== "lab" &&
-        !usesRailSheet(scenario) &&
-        !layout.railVisible) ||
+      (!usesRailSheet(scenario) && !layout.railVisible) ||
       !layout.mainVisible
     ) {
       failures.push("required shell landmarks are not visible");
@@ -1983,7 +1988,7 @@ try {
             layout.pagerLinks < 1
           : layout.cardCount !== 0 ||
             layout.tileCount !== pageIds.length ||
-            layout.groupCount !== 5))
+            layout.groupCount !== 6))
     ) {
       failures.push(
         `library rendered ${layout.cardCount} cards and ${layout.tileCount} tiles across ${layout.groupCount} groups`,
@@ -1992,16 +1997,16 @@ try {
     if (
       scenario.expected === "lab" &&
       (!layout.labVisible ||
-        layout.tabCount !== 8 ||
+        layout.blockCount !== 8 ||
         layout.verticalOverflow > 1)
     ) {
       failures.push(
-        `assembled lab rendered visible=${layout.labVisible} tabs=${layout.tabCount} page overflow=${layout.verticalOverflow}px`,
+        `assembled lab rendered visible=${layout.labVisible} blocks=${layout.blockCount} page overflow=${layout.verticalOverflow}px`,
       );
     }
     if (
       layout.logoMask === null
-        ? !usesRailSheet(scenario) && scenario.expected !== "lab"
+        ? !usesRailSheet(scenario)
         : !layout.logoMask.includes("opencoven-mark.svg")
     ) {
       failures.push("canonical OpenCoven mark is missing");
@@ -2011,26 +2016,31 @@ try {
         client,
         `(async () => {
         const results = [];
-        const tabs = [...document.querySelectorAll(".assembled-lab__tabs [role=tab]")];
-        for (const tab of tabs) {
-          tab.click();
+        const open = async (id) => {
+          location.hash = id;
+          while (document.querySelector(".lab-scene-panel:not([hidden])")?.dataset.scene !== id)
+            await new Promise(resolve => setTimeout(resolve, 16));
+        };
+        const ids = [...document.querySelectorAll(".lab-scene-panel")].map(panel => panel.dataset.scene);
+        for (const id of ids) {
+          await open(id);
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const panels = [...document.querySelectorAll(".lab-scene-panel:not([hidden])")];
           const panel = panels[0];
-          const nav = document.querySelector(".assembled-lab__nav").getBoundingClientRect();
+          const controls = document.querySelector(".lab-scene-controls").getBoundingClientRect();
           const bounds = panel?.getBoundingClientRect();
           results.push({
-            scene: tab.textContent.trim(),
+            scene: id,
             panels: panels.length,
-            selected: tab.getAttribute("aria-selected"),
+            titled: Boolean(document.querySelector("#lab-scene-title").textContent.trim()),
             pageOverflow: document.documentElement.scrollHeight - innerHeight,
             horizontalOverflow: panel ? panel.scrollWidth - panel.clientWidth : -1,
             panelHeight: bounds?.height ?? 0,
             panelOverflow: panel ? panel.scrollHeight - panel.clientHeight : -1,
-            navVisible: nav.top >= 0 && nav.bottom <= innerHeight,
+            controlsVisible: controls.top >= 0 && controls.bottom <= innerHeight,
           });
         }
-        tabs.find(tab => tab.getAttribute("data-scene-id") === ${JSON.stringify(scenario.selectedScene ?? "composer")})?.click();
+        await open(${JSON.stringify(scenario.selectedScene ?? "composer")});
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         return results;
       })()`,
@@ -2043,13 +2053,12 @@ try {
           await evaluateValue(
             client,
             `(async () => {
-            [...document.querySelectorAll(".assembled-lab__tabs [role=tab]")]
-              .find(tab => tab.textContent.trim() === ${JSON.stringify(scene.scene)}).click();
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            location.hash = ${JSON.stringify(scene.scene)};
+            await new Promise(resolve => setTimeout(resolve, 100));
           })()`,
             true,
           );
-          const screenshot = `${scenario.name}-${scene.scene.toLowerCase().replaceAll(" ", "-")}.png`;
+          const screenshot = `${scenario.name}-${scene.scene}.png`;
           const image = await client.send("Page.captureScreenshot", {
             format: "png",
             fromSurface: true,
@@ -2068,17 +2077,17 @@ try {
         );
         await evaluateValue(
           client,
-          `document.querySelector('.assembled-lab__tabs [data-scene-id="${scenario.selectedScene ?? "composer"}"]').click()`,
+          `location.hash = "${scenario.selectedScene ?? "composer"}"`,
         );
       }
       for (const scene of sceneResults) {
         if (
           scene.panels !== 1 ||
-          scene.selected !== "true" ||
+          !scene.titled ||
           scene.pageOverflow > 1 ||
           scene.horizontalOverflow > 1 ||
           scene.panelHeight < 80 ||
-          !scene.navVisible ||
+          !scene.controlsVisible ||
           (!scenario.mobile && !scenario.textScale && scene.panelOverflow > 1)
         ) {
           failures.push(`scene layout: ${JSON.stringify(scene)}`);
@@ -2088,7 +2097,7 @@ try {
         const swipeTarget = await evaluateValue(
           client,
           `(() => {
-            const viewport = document.querySelector(".lab-carousel__viewport").getBoundingClientRect();
+            const viewport = document.querySelector(".lab-viewport").getBoundingClientRect();
             return { x: viewport.right - 30, y: viewport.top + 15 };
           })()`,
         );
@@ -2111,14 +2120,12 @@ try {
         );
         const swipedScene = await evaluateValue(
           client,
-          `document.querySelector(".assembled-lab__tabs [aria-selected=true]")?.textContent.trim()`,
+          `new Promise(resolve => setTimeout(() => resolve(document.querySelector(".lab-scene-panel:not([hidden])")?.dataset.scene), 100))`,
+          true,
         );
-        if (swipedScene !== "Messages")
+        if (swipedScene !== "messages")
           failures.push(`touch swipe selected ${swipedScene}`);
-        await evaluateValue(
-          client,
-          `document.querySelector(".assembled-lab__tabs [data-scene-id=composer]").click()`,
-        );
+        await evaluateValue(client, `location.hash = "composer"`);
       }
     }
     if (runtimeErrors.length > 0) {

@@ -9,20 +9,6 @@ import "./specimens-fixes.css";
 import "./lab.css";
 import { App } from "./app";
 
-const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
-
-if (normalizedPath !== "/") {
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.stopImmediatePropagation();
-      }
-    },
-    { capture: true },
-  );
-}
-
 const root = document.getElementById("root");
 
 if (!root) {

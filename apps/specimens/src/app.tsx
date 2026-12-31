@@ -76,6 +76,8 @@ import {
   ActivityRibbonExample,
   RewriteDiffExample,
   SourceStackExample,
+  FamiliarRelayExample,
+  ContextDialExample,
   HoldSealExample,
   MoonProgressExample,
   SessionThreadExample,
@@ -178,6 +180,37 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
     },
   };
 
+/** Where a page sits: its surface, its group, then itself. */
+function Trail({
+  home,
+  group,
+  title,
+}: {
+  home: { href: string; title: string };
+  group: SpecimenGroup;
+  title: string;
+}) {
+  return (
+    <Breadcrumb className="specimen-breadcrumb">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href={home.href}>{home.title}</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href={`#${groupDetails[group].id}`}>
+            {group}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>{title}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+
 function SpecimenPage({
   specimen,
   previous,
@@ -188,21 +221,22 @@ function SpecimenPage({
   next: Specimen | undefined;
 }) {
   const sourceKind = blockGroups.has(specimen.group) ? "blocks" : "components";
-  const sourceDirectory =
-    specimen.group === "Foundations" ? "components/ui" : sourceKind;
+  // The file says where it lives; its group in the rail does not.
+  const [sourcePath, source] =
+    Object.entries(componentSources).find(([path]) =>
+      path.endsWith(`/${specimen.id}.tsx`),
+    ) ?? [];
   const headingId = `${specimen.id}-title`;
   const exportName = specimen.id
     .split("-")
     .map((part) => part[0]?.toUpperCase() + part.slice(1))
     .join("");
   const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;
-  const packagePath = `@opencoven/ui/${sourceDirectory}/${specimen.id}`;
+  const packagePath = sourcePath
+    ?.replace(/^.*\/packages\/ui\/src/, "@opencoven/ui")
+    .replace(/\.tsx$/, "");
   const importCode = `import { ${exportName} } from "${packagePath}";`;
   const labScene = labScenes.find((scene) => scene.source === specimen.id);
-  const source =
-    componentSources[
-      `../../../packages/ui/src/${sourceDirectory}/${specimen.id}.tsx`
-    ];
 
   return (
     <article
@@ -213,23 +247,11 @@ function SpecimenPage({
       tabIndex={-1}
     >
       <header className="specimen-card__header">
-        <Breadcrumb className="specimen-breadcrumb">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="#library-overview">Library</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href={`#${groupDetails[specimen.group].id}`}>
-                {specimen.group}
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{specimen.title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Trail
+          home={{ href: "#library-overview", title: "Library" }}
+          group={specimen.group}
+          title={specimen.title}
+        />
         <div className="specimen-card__meta">
           <h1 className="specimen-card__title" id={headingId}>
             {specimen.title}
@@ -892,6 +914,24 @@ function useSpecimens() {
         preview: <SourceStackExample />,
       },
       {
+        id: "familiar-relay",
+        title: "Familiar relay",
+        group: "Composer",
+        description:
+          "Hands work to one familiar along a thread that is whole only once they have it.",
+        states: "open, chosen, sending, received, failed, unavailable",
+        preview: <FamiliarRelayExample />,
+      },
+      {
+        id: "context-dial",
+        title: "Context dial",
+        group: "Run rail",
+        description:
+          "What is filling the context window, engraved around a dial and read one part at a time.",
+        states: "closed, open, reading, tight, over",
+        preview: <ContextDialExample />,
+      },
+      {
         id: "letter-page",
         title: "Letter page",
         group: "Pages",
@@ -932,25 +972,40 @@ function useSpecimens() {
   );
 }
 
-function Overview({ specimens }: { specimens: Specimen[] }) {
+type Entry = {
+  id: string;
+  title: string;
+  group: SpecimenGroup;
+  description: string;
+};
+
+/** Every page of a surface, by group. The Library and the Lab share it. */
+function Overview({
+  id,
+  title,
+  summary,
+  noun,
+  entries,
+}: {
+  id: string;
+  title: string;
+  summary: string;
+  noun: string;
+  entries: ReadonlyArray<Entry>;
+}) {
   return (
     <>
-      <header className="specimen-hero" id="library-overview" tabIndex={-1}>
+      <header className="specimen-hero" id={id} tabIndex={-1}>
         <div className="specimen-hero__copy">
-          <h1>Component library</h1>
-          <p>
-            {`${specimens.length} components, blocks and pages, one page each. Preview, inspect, and reuse.`}
-          </p>
+          <h1>{title}</h1>
+          <p>{summary}</p>
         </div>
       </header>
-      <div
-        className="catalog"
-        id="component-catalog"
-        aria-label="Component catalog"
-      >
+      <div className="catalog" id={`${noun}-catalog`}>
         {groupOrder.map((group) => {
           const detail = groupDetails[group];
-          return (
+          const members = entries.filter((entry) => entry.group === group);
+          return members.length ? (
             <section className="catalog-group" id={detail.id} key={group}>
               <header className="catalog-group__header">
                 <div>
@@ -958,55 +1013,44 @@ function Overview({ specimens }: { specimens: Specimen[] }) {
                   <p className="catalog-group__summary">{detail.description}</p>
                 </div>
               </header>
-              <ul className="specimen-grid" aria-label={`${group} components`}>
-                {specimens
-                  .filter((specimen) => specimen.group === group)
-                  .map((specimen) => (
-                    <li key={specimen.id}>
-                      <a className="specimen-tile" href={`#${specimen.id}`}>
-                        <strong>{specimen.title}</strong>
-                        <span>{specimen.description}</span>
-                      </a>
-                    </li>
-                  ))}
+              <ul className="specimen-grid" aria-label={`${group} ${noun}s`}>
+                {members.map((entry) => (
+                  <li key={entry.id}>
+                    <a className="specimen-tile" href={`#${entry.id}`}>
+                      <strong>{entry.title}</strong>
+                      <span>{entry.description}</span>
+                    </a>
+                  </li>
+                ))}
               </ul>
             </section>
-          );
+          ) : null;
         })}
       </div>
     </>
   );
 }
 
+const labEntries = labScenes.map((scene) => ({
+  id: scene.id,
+  title: scene.title,
+  group: scene.set,
+  description: scene.subtitle,
+  states: "",
+}));
+
 /** The fragment names the page: one component, or the overview. */
-function useLocationHash(enabled: boolean) {
+function useLocationHash() {
   const [hash, setHash] = useState(() => window.location.hash.slice(1));
   // Back and Forward return to where the reader was; links open at the top.
   const traversing = useRef(false);
   const positions = useRef(new Map<string, number>());
 
   useEffect(() => {
-    if (!enabled) return;
-    let current = window.location.hash.slice(1);
-    const onScroll = () => {
-      positions.current.set(current, document.documentElement.scrollTop);
-    };
-    const onPopState = () => {
-      traversing.current = true;
-    };
-    const onHashChange = () => {
-      current = window.location.hash.slice(1);
-      setHash(current);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("popstate", onPopState);
+    const onHashChange = () => setHash(window.location.hash.slice(1));
     window.addEventListener("hashchange", onHashChange);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("hashchange", onHashChange);
-    };
-  }, [enabled]);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   /** Where to scroll for the page just opened: a saved place, or the top. */
   const takeScroll = useCallback((id: string) => {
@@ -1037,32 +1081,38 @@ function App() {
       ),
     [specimens],
   );
+  const entries: ReadonlyArray<Entry & { states: string }> = isLab
+    ? labEntries
+    : ordered;
   const normalizedQuery = query.trim().toLowerCase();
   const matches = useMemo(
     () =>
-      ordered.filter((specimen) =>
+      entries.filter((specimen) =>
         `${specimen.title} ${specimen.group} ${specimen.description} ${specimen.states}`
           .toLowerCase()
           .includes(normalizedQuery),
       ),
-    [normalizedQuery, ordered],
+    [normalizedQuery, entries],
   );
   const sidebarGroups = groupOrder.map((group) => ({
     title: group,
     items: matches.filter((specimen) => specimen.group === group),
   }));
-  const { hash, takeScroll } = useLocationHash(!isLab);
-  const firstPage = useRef(true);
+  const hash = useLocationHash();
+  const overviewId = isLab ? "lab-overview" : "library-overview";
+  const scene = isLab ? labScenes.find(({ id }) => id === hash) : undefined;
   const pageIndex = isLab
     ? -1
     : ordered.findIndex((specimen) => specimen.id === hash);
   const page = ordered[pageIndex];
   const isGroupLink = groupOrder.some(
-    (group) => groupDetails[group].id === hash,
+    (group) =>
+      groupDetails[group].id === hash &&
+      entries.some((entry) => entry.group === group),
   );
   const isKnownHash =
-    !hash || Boolean(page) || isGroupLink || hash === "library-overview";
-  const pageTitle = page?.title;
+    !hash || Boolean(page ?? scene) || isGroupLink || hash === overviewId;
+  const pageTitle = (page ?? scene)?.title;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", scheme === "dark");
@@ -1117,7 +1167,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (isLab) return;
     if (!isKnownHash) {
       // A link to something that no longer exists lands on the overview.
       window.history.replaceState(
@@ -1132,21 +1181,7 @@ function App() {
       document.getElementById(hash)?.scrollIntoView?.({ block: "start" });
       return;
     }
-    // Each page opens at its top, as a new document would, unless the
-    // reader came back with Back or Forward.
-    const top = takeScroll(hash);
-    document.documentElement.scrollTop = top;
-    // The followed link has gone with the old page, so focus moves to the
-    // new page's heading. A first visit only does this when the address
-    // names a page.
-    if (first && !hash) return;
-    const heading = mainRef.current?.querySelector<HTMLElement>(
-      ".specimen-main__inner h1",
-    );
-    if (!heading) return;
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-  }, [hash, isGroupLink, isKnownHash, isLab, takeScroll]);
+  }, [hash, isGroupLink, isKnownHash]);
 
   useEffect(() => {
     if (!pageTitle) return;
@@ -1160,9 +1195,8 @@ function App() {
   return (
     <TooltipProvider>
       <SidebarProvider
-        // The Lab uses the full width, so its rail starts tucked away.
-        defaultOpen={!isLab}
-        className={`specimen-app${isLab ? " specimen-app--lab" : ""}`}
+        // A block fills the window; the Lab's overview scrolls like any page.
+        className={`specimen-app${scene ? " specimen-app--lab" : ""}`}
       >
         <a
           className="skip-link"
@@ -1177,9 +1211,9 @@ function App() {
         </a>
         <AppSidebar
           groups={sidebarGroups}
-          total={specimens.length}
+          total={entries.length}
           resultCount={matches.length}
-          activeId={isLab ? "" : (page?.id ?? "library-overview")}
+          activeId={(page ?? scene)?.id ?? overviewId}
           surface={isLab ? "lab" : "library"}
           query={query}
           onQueryChange={setQuery}
@@ -1231,18 +1265,26 @@ function App() {
             </div>
           </header>
           <div className="specimen-main__inner">
-            {isLab ? (
-              <>
-                <header className="specimen-hero" tabIndex={-1}>
-                  <div className="specimen-hero__copy">
-                    <h1>Component lab</h1>
-                    <p>
-                      {`${labScenes.length} interactive blocks in ${labSets.length} sets, built from the library.`}
-                    </p>
-                  </div>
-                </header>
-                <Lab density={density} />
-              </>
+            {scene ? (
+              <Lab
+                sceneId={scene.id}
+                density={density}
+                breadcrumb={
+                  <Trail
+                    home={{ href: "#lab-overview", title: "Lab" }}
+                    group={scene.set}
+                    title={scene.title}
+                  />
+                }
+              />
+            ) : isLab ? (
+              <Overview
+                id="lab-overview"
+                title="Component lab"
+                summary={`${labScenes.length} working blocks in ${labSets.length} sets, assembled from the library. Open one and use it.`}
+                noun="block"
+                entries={labEntries}
+              />
             ) : page ? (
               // One page at a time: the key gives each component a fresh start.
               <SpecimenPage
@@ -1252,7 +1294,13 @@ function App() {
                 next={ordered[pageIndex + 1]}
               />
             ) : (
-              <Overview specimens={ordered} />
+              <Overview
+                id="library-overview"
+                title="Component library"
+                summary={`${ordered.length} components, blocks and pages, one page each. Preview, inspect, and reuse.`}
+                noun="component"
+                entries={ordered}
+              />
             )}
           </div>
         </SidebarInset>

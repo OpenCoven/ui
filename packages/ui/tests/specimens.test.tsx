@@ -7,76 +7,118 @@ import {
   CodeSnippet,
   HighlightedCode,
 } from "../../../apps/specimens/src/code-snippet";
-import { Lab } from "../../../apps/specimens/src/lab";
+import { App } from "../../../apps/specimens/src/app";
 import { ComponentPreview } from "../../../apps/specimens/src/component-preview";
 
-describe("specimen source and scenes", () => {
-  beforeEach(() => window.history.replaceState(null, "", "/lab"));
-  afterEach(() => window.history.replaceState(null, "", "/"));
+/** Opens the Lab at a block, or at its overview. */
+function openLab(hash = "", search = "", state: unknown = null) {
+  window.history.replaceState(state, "", `/lab${search}${hash}`);
+  return render(<App />);
+}
 
-  it("opens a linked Lab scene and exposes its library return path", () => {
-    window.history.replaceState(
-      { from: "library" },
-      "",
-      "/lab?view=demo#run-rail",
+const blocks = () =>
+  within(screen.getByRole("navigation", { name: "Block navigation" }));
+const block = (name: string) => screen.findByRole("region", { name });
+
+describe("specimen source and scenes", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/lab");
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
     );
-    render(<Lab density="compact" />);
-    expect(screen.getByRole("tab", { name: "Run rail" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("lists the Lab's blocks as the Library lists its components", () => {
+    const { container } = openLab();
     expect(
-      screen.getByRole("link", { name: "View in library" }),
+      screen.getByRole("heading", { level: 1, name: "Component lab" }),
+    ).toBeVisible();
+    const tiles = [
+      ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
+    ];
+    expect(tiles).toHaveLength(8);
+    for (const tile of tiles)
+      expect(
+        blocks().getByRole("link", {
+          name: tile.querySelector("strong")!.textContent!,
+        }),
+      ).toHaveAttribute("href", tile.getAttribute("href"));
+    for (const [name, count] of [
+      ["Composer", 3],
+      ["Run rail", 3],
+      ["Foundations", 1],
+      ["Showcase", 1],
+    ] as const)
+      expect(
+        within(blocks().getByRole("list", { name })).getAllByRole("link"),
+      ).toHaveLength(count);
+    // The rail is the only listing: nothing sits under the stage.
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+  });
+
+  it("searches the blocks and opens the first match", async () => {
+    openLab();
+    const search = screen.getByRole("searchbox", { name: "Search blocks" });
+    fireEvent.change(search, { target: { value: "run rail" } });
+    expect(blocks().getAllByRole("link")).toHaveLength(4);
+    fireEvent.change(search, { target: { value: "dash" } });
+    expect(screen.getByText("1 result")).toBeInTheDocument();
+    expect(blocks().queryByRole("link", { name: "Gallery" })).toBeNull();
+  });
+
+  it("opens a linked block and exposes its library return path", () => {
+    openLab("#run-rail", "?view=demo", { from: "library" });
+    expect(blocks().getByRole("link", { current: "page" })).toHaveTextContent(
+      "Run rail",
+    );
+    const region = screen.getByRole("region", { name: "Run rail" });
+    expect(
+      within(region).getByRole("link", { name: "View in library" }),
     ).toHaveAttribute("href", "/#run-rail");
+    expect(within(region).getByRole("link", { name: "Lab" })).toHaveAttribute(
+      "href",
+      "#lab-overview",
+    );
     expect(window.location.search).toBe("?view=demo");
     expect(window.history.state).toEqual({ from: "library" });
   });
 
-  it("keeps scene URLs current without adding history entries", async () => {
+  it("follows the address without replacing a Composer draft", async () => {
     const user = userEvent.setup();
-    render(<Lab density="compact" />);
-    const length = window.history.length;
-    expect(window.location.hash).toBe("#composer");
-    await user.click(screen.getByRole("button", { name: "Next scene" }));
-    expect(window.location.hash).toBe("#messages");
-    await user.click(screen.getByRole("tab", { name: "Context" }));
-    expect(window.location.hash).toBe("#context");
-    expect(window.history.length).toBe(length);
-  });
-
-  it("follows scene hash history without replacing a Composer draft", () => {
-    render(<Lab density="compact" />);
+    openLab("#composer");
     const draft = screen.getByRole("textbox", { name: "Message" });
     fireEvent.change(draft, { target: { value: "Keep this local draft" } });
-    act(() => {
-      window.history.replaceState(null, "", "/lab#run-rail");
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
-    expect(screen.getByRole("tab", { name: "Run rail" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    act(() => {
-      window.history.replaceState(null, "", "/lab#composer");
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
+    await user.click(blocks().getByRole("link", { name: "Run rail" }));
+    await block("Run rail");
+    expect(window.location.hash).toBe("#run-rail");
+    expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
+    await user.click(blocks().getByRole("link", { name: "Composer" }));
+    await block("Composer");
     expect(screen.getByRole("textbox", { name: "Message" })).toBe(draft);
     expect(draft).toHaveValue("Keep this local draft");
   });
 
-  it("canonicalizes unknown scene links to Composer", () => {
-    window.history.replaceState(null, "", "/lab#unknown");
-    render(<Lab density="compact" />);
-    expect(window.location.hash).toBe("#composer");
+  it("lands on the overview for a block that is not there", () => {
+    openLab("#unknown");
+    expect(window.location.hash).toBe("");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Component lab" }),
+    ).toBeVisible();
+    // Pages only exists in the Library, so its address means nothing here.
     act(() => {
-      window.history.replaceState(null, "", "/lab#still-unknown");
+      window.history.replaceState(null, "", "/lab#group-pages");
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
-    expect(window.location.hash).toBe("#composer");
-    expect(screen.getByRole("tab", { name: "Composer" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(window.location.hash).toBe("");
   });
 
   it("covers rather than unmounts the preview and returns focus on Escape", async () => {
@@ -195,26 +237,24 @@ describe("specimen source and scenes", () => {
     copy.mockRestore();
   });
 
-  it("supports carousel wraparound, keyboard tabs, and persistent drafts", async () => {
+  it("steps through the blocks in the order of the rail, and around", async () => {
     const user = userEvent.setup();
-    render(<Lab density="compact" />);
-    const carousel = screen.getByRole("region", { name: "Component scenes" });
-    const input = within(carousel).getByRole("textbox", { name: "Message" });
-    fireEvent.change(input, { target: { value: "Keep this draft" } });
-    await user.click(screen.getByRole("button", { name: "Previous scene" }));
-    expect(screen.getByRole("tab", { name: "Gallery" })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    const { container } = openLab("#composer");
+    await user.click(
+      screen.getByRole("link", { name: "Previous block: Gallery" }),
     );
-    await user.click(screen.getByRole("button", { name: "Next scene" }));
-    expect(screen.getByRole("textbox")).toHaveValue("Keep this draft");
-    act(() => screen.getByRole("tab", { name: "Composer" }).focus());
-    await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: "Messages" })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    await block("Gallery");
+    await user.click(
+      screen.getByRole("link", { name: "Next block: Composer" }),
     );
-    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    await block("Composer");
+    await user.click(
+      screen.getByRole("link", { name: "Next block: Messages" }),
+    );
+    await block("Messages");
+    expect(
+      container.querySelectorAll(".lab-scene-panel:not([hidden])"),
+    ).toHaveLength(1);
   });
 
   it("keeps the Gallery's decks pointing at the Gallery scene", async () => {
@@ -231,25 +271,24 @@ describe("specimen source and scenes", () => {
   // The audit walks about a thousand nodes and took most of the carousel
   // test's time, which timed out on CI at the 5s default. It runs alone
   // with its own limit so a slow runner cannot fail the scene checks.
-  it("passes the accessibility audit on a scene reached from Composer", async () => {
-    const { container } = render(<Lab density="compact" />);
-    fireEvent.click(screen.getByRole("tab", { name: "Messages" }));
-    expect(screen.getByRole("tab", { name: "Messages" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await act(async () => {
-      expect((await axe(container)).violations).toEqual([]);
-    });
-  }, 20_000);
+  it.each(["", "#messages"])(
+    "passes the accessibility audit on /lab%s",
+    async (hash) => {
+      const { container } = openLab(hash);
+      await act(async () => {
+        expect((await axe(container)).violations).toEqual([]);
+      });
+    },
+    20_000,
+  );
 
   it("fills the screen with the Lab and keeps the draft and block", async () => {
     const user = userEvent.setup();
     const requestFullscreen = vi.fn(() => Promise.reject(new Error("no")));
     document.documentElement.requestFullscreen = requestFullscreen;
     try {
-      render(<Lab density="compact" />);
-      const lab = screen.getByRole("region", { name: "Component scenes" });
+      openLab("#composer");
+      const lab = screen.getByRole("region", { name: "Composer" });
       fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
         target: { value: "Keep this draft" },
       });
@@ -262,16 +301,15 @@ describe("specimen source and scenes", () => {
       expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue(
         "Keep this draft",
       );
-      await user.click(screen.getByRole("button", { name: "Next scene" }));
+      await user.click(
+        screen.getByRole("link", { name: "Next block: Messages" }),
+      );
+      expect(await block("Messages")).toBe(lab);
       expect(lab).toHaveAttribute("data-full-screen");
       await user.click(
         screen.getByRole("button", { name: "Exit full screen" }),
       );
       expect(lab).not.toHaveAttribute("data-full-screen");
-      expect(screen.getByRole("tab", { name: "Messages" })).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
     } finally {
       Reflect.deleteProperty(document.documentElement, "requestFullscreen");
     }
@@ -299,28 +337,31 @@ describe("specimen source and scenes", () => {
 
   it("applies slash commands and keeps local action results when revisiting scenes", async () => {
     const user = userEvent.setup();
-    render(<Lab density="default" />);
+    openLab("#composer");
     await user.click(screen.getByRole("button", { name: "Commands" }));
     await user.keyboard("{ArrowDown}");
     await user.click(await screen.findByRole("menuitem", { name: /\/plan/ }));
-    expect(screen.getByRole("textbox")).toHaveValue(
+    expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue(
       "Plan a focused implementation",
     );
     expect(screen.getByRole("button", { name: "plan" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await user.click(screen.getByRole("tab", { name: "Actions" }));
+    await user.click(blocks().getByRole("link", { name: "Actions" }));
+    await block("Actions");
     await user.click(screen.getByRole("button", { name: /Attach context/ }));
     await user.click(
       screen.getByRole("button", { name: /Clarify the prompt/ }),
     );
     expect(screen.getByText("changes.diff · 8.1 KB")).toBeVisible();
-    await user.click(screen.getByRole("tab", { name: "Cards" }));
+    await user.click(blocks().getByRole("link", { name: "Cards" }));
+    await block("Cards");
     const summary = screen.getByText("A smaller composer").closest("summary")!;
     await user.click(summary);
     expect(summary.parentElement).toHaveAttribute("open");
-    await user.click(screen.getByRole("tab", { name: "Actions" }));
+    await user.click(blocks().getByRole("link", { name: "Actions" }));
+    await block("Actions");
     expect(screen.getByText("changes.diff · 8.1 KB")).toBeVisible();
     expect(
       screen.getByText(/Review the changed files for behavior regressions/),

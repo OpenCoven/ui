@@ -1093,6 +1093,59 @@
       "meta": {
         "states": ["closed", "open", "highlighted", "empty"]
       }
+    },
+    {
+      "name": "familiar-relay",
+      "type": "registry:component",
+      "title": "Familiar relay",
+      "description": "Hands work to one familiar along a thread that is whole only once they have it.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/familiar-relay.tsx",
+          "type": "registry:component",
+          "target": "@components/familiar-relay.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "chosen",
+          "sending",
+          "received",
+          "failed",
+          "unavailable"
+        ]
+      }
+    },
+    {
+      "name": "context-dial",
+      "type": "registry:component",
+      "title": "Context dial",
+      "description": "What is filling the context window, engraved around a dial and read one part at a time.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/context-dial.tsx",
+          "type": "registry:component",
+          "target": "@components/context-dial.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["closed", "open", "reading", "tight", "over"]
+      }
     }
   ]
 }

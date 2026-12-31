@@ -35,7 +35,9 @@ type SessionThreadProps = Omit<
   formatTime?: (time: number) => string;
 };
 
-const row = "grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3";
+// Names sit beside their lines, or above them when the text is large.
+const row =
+  "grid grid-cols-[minmax(0,1fr)] items-center gap-x-3 gap-y-1 @[11rem]:grid-cols-[5.5rem_minmax(0,1fr)]";
 const name = "truncate text-xs text-muted-foreground";
 const end = "absolute top-1/2 size-2 -translate-y-1/2 rounded-full";
 
@@ -75,7 +77,7 @@ function SessionThread({
       data-slot="session-thread"
       data-state={running ? "running" : "ended"}
       aria-label={label}
-      className={cn("m-0 min-w-0 text-foreground", className)}
+      className={cn("@container m-0 min-w-0 text-foreground", className)}
       {...props}
     >
       <div ref={drawing} aria-hidden="true" className="grid gap-3">

@@ -164,6 +164,8 @@ try {
     { name: "activity-ribbon", directory: "" },
     { name: "rewrite-diff", directory: "" },
     { name: "source-stack", directory: "" },
+    { name: "familiar-relay", directory: "" },
+    { name: "context-dial", directory: "" },
     { name: "switch", directory: "ui" },
     { name: "checkbox", directory: "ui" },
     { name: "textarea", directory: "ui" },

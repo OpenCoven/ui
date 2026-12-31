@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 57;
+const total = 59;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -250,6 +250,17 @@ describe("catalog navigation", () => {
     );
   });
 
+  it("finds a component's source wherever its file lives", () => {
+    window.history.replaceState(null, "", "#particle-select");
+    render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: "Import" }));
+    expect(
+      screen.getByText(/@opencoven\/ui\/components\/particle-select/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Source" }));
+    expect(screen.queryByText(/Source unavailable/)).toBeNull();
+  });
+
   it("imports a page from the blocks it ships with", () => {
     window.history.replaceState(null, "", "#letter-page");
     render(<App />);
@@ -286,17 +297,20 @@ describe("catalog navigation", () => {
     expect(rail).toHaveAttribute("data-state", "expanded");
   });
 
-  it("keeps the rail tucked away in the Lab, with links back to library pages", () => {
+  it("opens the Lab with the same rail, listing its own blocks", () => {
     window.history.replaceState(null, "", "/lab");
     const { container } = render(<App />);
     expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
       "data-state",
-      "collapsed",
+      "expanded",
     );
-    expect(
-      navigation().getByRole("link", { name: "Mode switch" }),
-    ).toHaveAttribute("href", "/#mode-switch");
-    expect(navigation().queryByRole("link", { current: "page" })).toBeNull();
+    const rail = within(
+      screen.getByRole("navigation", { name: "Block navigation" }),
+    );
+    expect(rail.getAllByRole("link")).toHaveLength(9);
+    expect(rail.getByRole("link", { current: "page" })).toHaveTextContent(
+      "Overview",
+    );
     expect(screen.getByRole("link", { name: "Lab" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -364,10 +378,7 @@ describe("catalog navigation", () => {
     fireEvent.click(screen.getByRole("link", { name: "Skip to specimens" }));
     expect(screen.getByRole("main")).toHaveFocus();
     expect(window.location.hash).toBe("#run-rail");
-    expect(screen.getByRole("tab", { name: "Run rail" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(screen.getByRole("region", { name: "Run rail" })).toBeVisible();
   });
 
   it("keeps the open page when skipping to its main content", () => {
@@ -414,8 +425,8 @@ describe("catalog navigation", () => {
     );
     for (const [name, count] of [
       ["Get started", 1],
-      ["Composer", 12],
-      ["Run rail", 24],
+      ["Composer", 13],
+      ["Run rail", 25],
       ["Foundations", 9],
       ["Blocks", 8],
       ["Pages", 3],

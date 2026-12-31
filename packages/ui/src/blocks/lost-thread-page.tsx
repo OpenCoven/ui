@@ -60,7 +60,7 @@ function LostThreadPage({
       <div className="mx-auto w-full max-w-xl px-4">
         <Heading
           id={id}
-          className="editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance"
+          className="editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance [overflow-wrap:anywhere]"
         >
           {title}
         </Heading>

@@ -84,13 +84,11 @@ try {
   await page.screenshot({ path: "/tmp/agent-browser/coven-docs-light.png" });
   await page.goto(`${origin}/lab`);
   for (const name of ["Messages", "Context", "Actions", "Cards", "Composer"]) {
-    await page.getByRole("tab", { name, exact: true }).click();
-    assert.equal(
-      await page
-        .getByRole("tab", { name, exact: true })
-        .getAttribute("aria-selected"),
-      "true",
-    );
+    await page
+      .getByRole("navigation", { name: "Block navigation" })
+      .getByRole("link", { name, exact: true })
+      .click();
+    await page.getByRole("region", { name, exact: true }).waitFor();
   }
   await page.goto(`${origin}/docs/components`);
   const links = await page

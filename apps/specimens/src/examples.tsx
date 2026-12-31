@@ -36,6 +36,9 @@ import {
   ActivityRibbon,
   RewriteDiff,
   SourceStack,
+  ContextDial,
+  FamiliarRelay,
+  type FamiliarRelayDelivery,
   type SourceStackSource,
   TrimRange,
   type TrimRangeValue,
@@ -2087,8 +2090,8 @@ export function VoicePillExample() {
   const [microphone, setMicrophone] = useState(false);
   const [last, setLast] = useState<VoicePillStop>();
   return (
-    <div className="grid justify-items-center gap-6">
-      <div className="flex items-center gap-6 ps-36">
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center gap-6">
+      <div className="flex items-center gap-6 ps-[min(9rem,44vw)]">
         <VoicePill
           size="large"
           openStream={microphone ? undefined : openExampleVoice}
@@ -2105,7 +2108,7 @@ export function VoicePillExample() {
         <Switch checked={microphone} onCheckedChange={setMicrophone} />
         Use my microphone
       </label>
-      <div className="flex items-center gap-10 ps-36">
+      <div className="flex flex-wrap items-center justify-end gap-x-10 gap-y-4 ps-[min(9rem,44vw)]">
         <VoicePill
           label="Dictate without a microphone"
           openStream={() => Promise.reject(new Error("Blocked"))}
@@ -2411,6 +2414,98 @@ export function SourceStackExample() {
         highlighted={followed}
       />
       <SourceStack sources={[]} />
+    </div>
+  );
+}
+
+const coven = [
+  { id: "cody", name: "Cody", role: "Code" },
+  { id: "charm", name: "Charm", role: "Words" },
+  { id: "sage", name: "Sage", role: "Research" },
+  { id: "echo", name: "Echo", unavailable: "Away until morning" },
+];
+
+export function FamiliarRelayExample() {
+  const [familiar, setFamiliar] = useState<string>();
+  const [delivery, setDelivery] = useState<FamiliarRelayDelivery>("chosen");
+  const [refuse, setRefuse] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function hand() {
+    setDelivery("sending");
+    timer.current = setTimeout(
+      () => setDelivery(refuse ? "failed" : "received"),
+      1900,
+    );
+  }
+
+  return (
+    <div className="grid w-full max-w-lg gap-5">
+      <FamiliarRelay
+        familiars={coven}
+        value={familiar}
+        onValueChange={(id) => {
+          setFamiliar(id);
+          setDelivery("chosen");
+        }}
+        delivery={delivery}
+      />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        {delivery === "received" ? (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setFamiliar(undefined);
+              setDelivery("chosen");
+            }}
+          >
+            Hand over something else
+          </Button>
+        ) : (
+          <Button disabled={!familiar || delivery === "sending"} onClick={hand}>
+            {delivery === "failed" ? "Try again" : "Hand it over"}
+          </Button>
+        )}
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Checkbox checked={refuse} onCheckedChange={setRefuse} />
+          Lose it on the way
+        </label>
+      </div>
+    </div>
+  );
+}
+
+export function ContextDialExample() {
+  return (
+    <div className="grid min-h-[30rem] w-full content-start justify-items-center gap-4">
+      <ContextDial
+        defaultOpen
+        total={128_000}
+        parts={[
+          { id: "conversation", label: "Conversation", tokens: 43_200 },
+          { id: "files", label: "Files", tokens: 24_800 },
+          { id: "tools", label: "Tool results", tokens: 10_800 },
+          { id: "instructions", label: "Instructions", tokens: 3_120 },
+        ]}
+      />
+      <ContextDial
+        label="Sage's window"
+        total={200_000}
+        used={171_400}
+        parts={[
+          { id: "sources", label: "Sources", tokens: 118_000 },
+          { id: "notes", label: "Notes", tokens: 31_900 },
+        ]}
+      />
+      <ContextDial
+        label="Draft request"
+        total={32_000}
+        parts={[
+          { id: "files", label: "Files", tokens: 29_400 },
+          { id: "message", label: "Message", tokens: 5_150 },
+        ]}
+      />
     </div>
   );
 }

@@ -35,6 +35,7 @@ const inputs = [
   "voice-pill",
   "rubber-segment",
   "trim-range",
+  "familiar-relay",
   "completion-palette",
   "attachment-chip",
   "file-picker-button",

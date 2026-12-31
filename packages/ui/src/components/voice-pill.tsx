@@ -337,13 +337,13 @@ function VoicePill({
           data-slot="voice-pill-capsule"
           className={cn(
             "absolute inset-y-0 end-0 -z-10 max-w-none! rounded-full border border-input bg-accent transition-[width,border-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/voice-pill:border-[var(--oc-border-strong)] group-focus-visible/voice-pill:outline-2 group-focus-visible/voice-pill:outline-offset-2 group-focus-visible/voice-pill:outline-ring motion-reduce:transition-none",
-            open ? "w-[calc(100%+8.5rem)]" : "w-full",
+            open ? "w-[calc(100%+min(8.5rem,42vw))]" : "w-full",
           )}
         />
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 end-full flex w-34 max-w-none! items-center whitespace-nowrap justify-end gap-2.5 ps-3 pe-2 transition-opacity duration-200 motion-reduce:transition-none",
+            "pointer-events-none absolute inset-y-0 end-full flex w-[min(8.5rem,42vw)] max-w-none! items-center whitespace-nowrap justify-end gap-2.5 ps-3 pe-2 transition-opacity duration-200 motion-reduce:transition-none",
             open ? "opacity-100 delay-75" : "opacity-0",
           )}
         >
@@ -354,7 +354,7 @@ function VoicePill({
           ) : (
             <>
               <span
-                className="flex items-center justify-end gap-2.5"
+                className="flex min-w-0 items-center justify-end gap-2.5"
                 style={{
                   opacity: Math.max(0, 1 - pull * 2.2),
                   translate: `${round(pull * -10)}px`,
@@ -365,8 +365,9 @@ function VoicePill({
                 </span>
                 <svg
                   viewBox={`0 0 ${threadWidth} ${threadHeight}`}
+                  preserveAspectRatio="xMaxYMid slice"
                   style={{ width: threadWidth, height: threadHeight }}
-                  className="shrink-0 fill-none stroke-presence stroke-[1.5] [mask-image:linear-gradient(to_right,transparent,black_35%)] rtl:-scale-x-100"
+                  className="min-w-0 fill-none stroke-presence stroke-[1.5] [mask-image:linear-gradient(to_right,transparent,black_35%)] rtl:-scale-x-100"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >

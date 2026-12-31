@@ -39,7 +39,7 @@ type AnswerLedgerProps = Omit<
 };
 
 const term =
-  "border-b border-border py-2 pe-3 text-xs leading-5 text-muted-foreground";
+  "pt-2 pe-3 text-xs @[11rem]:border-b @[11rem]:border-border @[11rem]:pb-2 leading-5 text-muted-foreground";
 const detail =
   "numeric m-0 min-w-0 border-b border-border py-2 text-[0.6875rem] leading-5 text-muted-foreground [overflow-wrap:anywhere]";
 
@@ -93,37 +93,41 @@ function AnswerLedger({
       </p>
 
       {hasRows ? (
-        <dl className="mt-3 mb-0 grid grid-cols-[4.5rem_minmax(0,1fr)] border-t border-border">
-          {evidence !== undefined ? (
-            <>
-              <dt className={term}>{evidenceLabel}</dt>
-              <dd className={detail} data-slot="answer-ledger-evidence">
-                {evidence.length > 0 ? (
-                  <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0">
-                    {evidence.map((entry, index) => (
-                      <li key={`${entry.source}-${index}`}>
-                        <span className="text-foreground">{entry.source}</span>{" "}
-                        {entry.detail}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="font-medium text-warning">
-                    {unsupportedLabel}
-                  </span>
-                )}
-              </dd>
-            </>
-          ) : null}
-          {scope !== undefined ? (
-            <>
-              <dt className={term}>{scopeLabel}</dt>
-              <dd className={detail} data-slot="answer-ledger-scope">
-                {scope}
-              </dd>
-            </>
-          ) : null}
-        </dl>
+        <div className="@container mt-3 border-t border-border">
+          <dl className="m-0 grid grid-cols-[minmax(0,1fr)] @[11rem]:grid-cols-[4.5rem_minmax(0,1fr)]">
+            {evidence !== undefined ? (
+              <>
+                <dt className={term}>{evidenceLabel}</dt>
+                <dd className={detail} data-slot="answer-ledger-evidence">
+                  {evidence.length > 0 ? (
+                    <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0">
+                      {evidence.map((entry, index) => (
+                        <li key={`${entry.source}-${index}`}>
+                          <span className="text-foreground">
+                            {entry.source}
+                          </span>{" "}
+                          {entry.detail}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className="font-medium text-warning">
+                      {unsupportedLabel}
+                    </span>
+                  )}
+                </dd>
+              </>
+            ) : null}
+            {scope !== undefined ? (
+              <>
+                <dt className={term}>{scopeLabel}</dt>
+                <dd className={detail} data-slot="answer-ledger-scope">
+                  {scope}
+                </dd>
+              </>
+            ) : null}
+          </dl>
+        </div>
       ) : null}
 
       {actions || status ? (

@@ -1,12 +1,6 @@
-import {
-  Button,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@opencoven/ui";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { buttonVariants } from "@opencoven/ui";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { type ReactNode, useRef } from "react";
 
 import { ComposerDemo, RunRailDemo } from "./block-demos";
 import {
@@ -19,50 +13,31 @@ import {
 } from "./lab-blocks";
 import { FullScreenButton } from "./full-screen-button";
 import { useFullScreen } from "./use-full-screen";
-import { labScenes as scenes, labSets } from "./lab-scenes";
+import { type LabSceneId, labScenes as scenes } from "./lab-scenes";
 
-function sceneIndexFromLocation() {
-  return Math.max(
-    0,
-    scenes.findIndex((scene) => `#${scene.id}` === window.location.hash),
-  );
-}
-
-function replaceSceneHash(index: number) {
-  const hash = `#${scenes[index]!.id}`;
-  if (window.location.hash !== hash) {
-    window.history.replaceState(
-      window.history.state,
-      "",
-      `${window.location.pathname}${window.location.search}${hash}`,
-    );
-  }
-}
-
-function Lab({ density }: { density: "default" | "compact" }) {
-  const [activeIndex, setActiveIndex] = useState(sceneIndexFromLocation);
+/**
+ * One block at a time, chosen from the side rail and named by the address.
+ * Every block stays mounted, so stepping away never loses a draft.
+ */
+function Lab({
+  sceneId,
+  breadcrumb,
+  density,
+}: {
+  sceneId: LabSceneId;
+  breadcrumb?: ReactNode;
+  density: "default" | "compact";
+}) {
   const {
     attach: attachFullScreen,
     active: isFullScreen,
     toggle: toggleFullScreen,
   } = useFullScreen<HTMLElement>();
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const activeIndex = scenes.findIndex((item) => item.id === sceneId);
   const scene = scenes[activeIndex]!;
-  const SceneIcon = scene.icon;
-  const navigate = (offset: number) =>
-    setActiveIndex((index) => (index + offset + scenes.length) % scenes.length);
-
-  useEffect(() => {
-    const onHashChange = () => {
-      const index = sceneIndexFromLocation();
-      setActiveIndex(index);
-      replaceSceneHash(index);
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
-
-  useEffect(() => replaceSceneHash(activeIndex), [activeIndex]);
+  const neighbour = (offset: number) =>
+    scenes[(activeIndex + offset + scenes.length) % scenes.length]!;
 
   const views = {
     composer: <ComposerDemo density={density} />,
@@ -81,45 +56,40 @@ function Lab({ density }: { density: "default" | "compact" }) {
       data-full-screen={isFullScreen || undefined}
       className="assembled-lab"
       id="assembled-lab"
-      aria-label="Component scenes"
-      aria-roledescription="carousel"
+      aria-labelledby="lab-scene-title"
     >
       <header className="lab-scene-header">
         <div className="lab-scene-heading">
-          <span className="lab-scene-icon">
-            <SceneIcon aria-hidden="true" />
-          </span>
-          <div>
-            <h2>{scene.title}</h2>
-            <p>
-              <span className="lab-scene-set">{scene.set}</span>
-              {" · "}
-              {scene.subtitle}
-            </p>
-          </div>
+          {breadcrumb}
+          <h1 className="specimen-card__title" id="lab-scene-title">
+            {scene.title}
+          </h1>
+          <p className="specimen-card__description">{scene.subtitle}</p>
         </div>
-        <div className="lab-carousel-controls">
-          <span className="numeric" role="status" aria-atomic="true">
-            <span className="sr-only">
-              {scene.title}, {scene.set} set, block{" "}
-            </span>
-            {String(activeIndex + 1).padStart(2, "0")} /{" "}
-            {String(scenes.length).padStart(2, "0")}
-          </span>
-          <Button
-            variant="outline"
-            aria-label="Previous scene"
-            onClick={() => navigate(-1)}
-          >
-            <ArrowLeft />
-          </Button>
-          <Button
-            variant="outline"
-            aria-label="Next scene"
-            onClick={() => navigate(1)}
-          >
-            <ArrowRight />
-          </Button>
+        <div className="lab-scene-controls">
+          <a className="specimen-lab-link" href={`/#${scene.source}`}>
+            View in library <ArrowUpRight aria-hidden="true" />
+          </a>
+          <nav aria-label="More blocks">
+            <a
+              className={buttonVariants({ variant: "outline" })}
+              href={`#${neighbour(-1).id}`}
+              rel="prev"
+              aria-label={`Previous block: ${neighbour(-1).title}`}
+              title={neighbour(-1).title}
+            >
+              <ArrowLeft aria-hidden="true" />
+            </a>
+            <a
+              className={buttonVariants({ variant: "outline" })}
+              href={`#${neighbour(1).id}`}
+              rel="next"
+              aria-label={`Next block: ${neighbour(1).title}`}
+              title={neighbour(1).title}
+            >
+              <ArrowRight aria-hidden="true" />
+            </a>
+          </nav>
           <FullScreenButton
             title="the Lab"
             active={isFullScreen}
@@ -127,98 +97,46 @@ function Lab({ density }: { density: "default" | "compact" }) {
           />
         </div>
       </header>
-      <Tabs
-        value={scene.id}
-        onValueChange={(value) => {
-          const index = scenes.findIndex((item) => item.id === value);
-          if (index !== -1) setActiveIndex(index);
+      <div
+        className="lab-viewport"
+        onPointerDown={(event) => {
+          pointerStart.current = null;
+          if (
+            event.pointerType !== "touch" ||
+            (event.target instanceof Element &&
+              event.target.closest(
+                "button, input, textarea, a, summary, pre, code, [role=tab]",
+              ))
+          )
+            return;
+          pointerStart.current = { x: event.clientX, y: event.clientY };
         }}
-        className="lab-carousel"
+        onPointerCancel={() => {
+          pointerStart.current = null;
+        }}
+        onPointerUp={(event) => {
+          const start = pointerStart.current;
+          pointerStart.current = null;
+          if (!start || window.getSelection()?.toString()) return;
+          const dx = event.clientX - start.x;
+          const dy = event.clientY - start.y;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5)
+            window.location.hash = neighbour(dx < 0 ? 1 : -1).id;
+        }}
       >
-        <div
-          className="lab-carousel__viewport"
-          onPointerDown={(event) => {
-            pointerStart.current = null;
-            if (
-              event.pointerType !== "touch" ||
-              (event.target instanceof Element &&
-                event.target.closest(
-                  "button, input, textarea, a, summary, pre, code, [role=tab]",
-                ))
-            )
-              return;
-            pointerStart.current = { x: event.clientX, y: event.clientY };
-          }}
-          onPointerCancel={() => {
-            pointerStart.current = null;
-          }}
-          onPointerUp={(event) => {
-            const start = pointerStart.current;
-            pointerStart.current = null;
-            if (!start || window.getSelection()?.toString()) return;
-            const dx = event.clientX - start.x;
-            const dy = event.clientY - start.y;
-            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5)
-              navigate(dx < 0 ? 1 : -1);
-          }}
-        >
-          {scenes.map((item) => (
-            <TabsContent
-              key={item.id}
-              value={item.id}
-              keepMounted
-              hidden={item.id !== scene.id}
-              className="lab-scene-panel"
-            >
-              <div className="assembled-lab__stage" data-scene={item.id}>
-                <div className="lab-scene-surface">{views[item.id]}</div>
-              </div>
-            </TabsContent>
-          ))}
-        </div>
-        <div className="assembled-lab__nav">
-          <TabsList
-            className="assembled-lab__tabs"
-            aria-label="Choose a block"
-            activateOnFocus
+        {scenes.map((item) => (
+          <div
+            key={item.id}
+            hidden={item.id !== scene.id}
+            className="lab-scene-panel"
+            data-scene={item.id}
           >
-            {labSets.map((set) => {
-              const blocks = scenes.filter((item) => item.set === set);
-              return (
-                <div
-                  key={set}
-                  role="presentation"
-                  className="lab-set"
-                  data-active={scene.set === set || undefined}
-                  style={{ "--lab-set-size": blocks.length } as CSSProperties}
-                >
-                  <span className="lab-set__name" aria-hidden="true">
-                    {set}
-                  </span>
-                  <div role="presentation" className="lab-set__tabs">
-                    {blocks.map((item) => (
-                      <TabsTrigger
-                        key={item.id}
-                        value={item.id}
-                        data-scene-id={item.id}
-                      >
-                        <item.icon aria-hidden="true" />
-                        <span>{item.title}</span>
-                      </TabsTrigger>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </TabsList>
-        </div>
-      </Tabs>
-      <footer className="lab-footer">
-        <span>Interactive examples · Swipe or use the tabs</span>
-        <a href={`/#${scene.source}`}>
-          View in library <ArrowRight aria-hidden="true" />
-        </a>
-      </footer>
+            <div className="assembled-lab__stage">
+              <div className="lab-scene-surface">{views[item.id]}</div>
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
