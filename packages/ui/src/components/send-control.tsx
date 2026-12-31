@@ -46,7 +46,7 @@ function SendControl({
     <div
       data-slot="send-control"
       className={cn(
-        "inline-flex overflow-hidden rounded-md bg-primary text-primary-foreground",
+        "inline-flex rounded-md bg-primary text-primary-foreground",
         className,
       )}
     >
@@ -56,7 +56,10 @@ function SendControl({
         density={density}
         disabled={disabled}
         onClick={onSend}
-        className={cn(onOpenOptions && "rounded-e-none")}
+        className={cn(
+          "focus-visible:relative focus-visible:z-10",
+          onOpenOptions && "rounded-e-none",
+        )}
       >
         Send
         <ArrowUp />
@@ -70,7 +73,7 @@ function SendControl({
           disabled={disabled}
           aria-label="Send options"
           onClick={onOpenOptions}
-          className="rounded-s-none border-s border-s-primary-foreground/25"
+          className="rounded-s-none border-s border-s-primary-foreground/25 focus-visible:relative focus-visible:z-10"
         >
           <ChevronDown />
         </Button>
