@@ -40,6 +40,19 @@
           "target": "@lib/particle-burst.ts"
         }
       ]
+    },
+    {
+      "name": "motion-tools",
+      "type": "registry:lib",
+      "title": "Motion tools",
+      "description": "Plays and tweens small animations, and holds still under reduced motion.",
+      "files": [
+        {
+          "path": "../../packages/ui/src/lib/motion-tools.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion-tools.ts"
+        }
+      ]
     }
   ]
 }

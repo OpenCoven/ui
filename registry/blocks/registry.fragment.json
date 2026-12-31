@@ -179,6 +179,62 @@
         "states": ["empty", "ready", "no sources", "working", "answered"],
         "answers": "host-supplied"
       }
+    },
+    {
+      "name": "letter-page",
+      "type": "registry:block",
+      "title": "Letter page",
+      "description": "A page for writing to one familiar: a ruled letter, what goes with it, and a send button that folds it.",
+      "registryDependencies": ["fold-send", "input", "cn"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/letter-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/letter-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["empty", "drafted", "sending", "sent", "failed"]
+      }
+    },
+    {
+      "name": "decision-page",
+      "type": "registry:block",
+      "title": "Decision page",
+      "description": "A page for one approval: the claim and its evidence, how the work was done, then the seal.",
+      "registryDependencies": [
+        "answer-ledger",
+        "session-thread",
+        "hold-seal",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/decision-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/decision-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["open", "approved"]
+      }
+    },
+    {
+      "name": "lost-thread-page",
+      "type": "registry:block",
+      "title": "Lost thread page",
+      "description": "A not-found page where the thread comes in, loops, and stops short.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/lost-thread-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/lost-thread-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["default", "with path"]
+      }
     }
   ]
 }

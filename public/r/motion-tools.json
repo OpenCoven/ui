@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-tools",
+  "title": "Motion tools",
+  "description": "Plays and tweens small animations, and holds still under reduced motion.",
+  "files": [
+    {
+      "path": "packages/ui/src/lib/motion-tools.ts",
+      "content": "/** Whether to hold still: reduced motion is asked for, or it cannot be known. */\nfunction prefersStillness() {\n  return (\n    typeof window === \"undefined\" ||\n    typeof window.matchMedia !== \"function\" ||\n    window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches\n  );\n}\n\n/**\n * Calls `onFrame` with 0 to 1 over `duration` milliseconds. For drawing only:\n * frames pause in a hidden tab, so outcomes belong on a timer. Returns a stop.\n */\nfunction tween(duration: number, onFrame: (progress: number) => void) {\n  if (duration <= 0) {\n    onFrame(1);\n    return () => {};\n  }\n  let frame = 0;\n  let start: number | undefined;\n  const step = (now: number) => {\n    start ??= now;\n    const progress = Math.min(1, (now - start) / duration);\n    onFrame(progress);\n    if (progress < 1) frame = requestAnimationFrame(step);\n  };\n  frame = requestAnimationFrame(step);\n  return () => cancelAnimationFrame(frame);\n}\n\n/** Animates an element, or does nothing where motion is unwanted or unsupported. */\nfunction play(\n  element: Element | null,\n  keyframes: Keyframe[],\n  options: KeyframeAnimationOptions,\n): Animation | undefined {\n  if (!element || typeof element.animate !== \"function\" || prefersStillness())\n    return undefined;\n  return element.animate(keyframes, options);\n}\n\nexport { play, prefersStillness, tween };\n",
+      "type": "registry:lib",
+      "target": "@lib/motion-tools.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

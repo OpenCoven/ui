@@ -28,6 +28,14 @@ import {
   CommandReceipt,
   CompletionPalette,
   Composer,
+  DecisionPage,
+  FoldSend,
+  HoldSeal,
+  LetterPage,
+  LostThreadPage,
+  MoonProgress,
+  SessionThread,
+  type SessionThreadProps,
   ConnectionStatus,
   ContextMeter,
   CovenIconProvider,
@@ -1818,5 +1826,171 @@ export function ParticleSelectExample() {
         className="w-full"
       />
     </div>
+  );
+}
+
+const pause = (time: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, time));
+
+export function FoldSendExample() {
+  const [attempts, setAttempts] = useState(0);
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-6 pt-16">
+      <FoldSend size="large" onSend={() => pause(900)} />
+      <FoldSend
+        size="large"
+        variant="primary"
+        label="Send"
+        onSend={() => pause(900)}
+      />
+      <FoldSend
+        label="Fails once"
+        onSend={async () => {
+          setAttempts(attempts + 1);
+          await pause(600);
+          if (attempts % 2 === 0) throw new Error("No connection");
+        }}
+      />
+      <FoldSend size="compact" label="Send" onSend={() => pause(600)} />
+      <FoldSend label="Unavailable" disabled />
+    </div>
+  );
+}
+
+export function HoldSealExample() {
+  const [sealed, setSealed] = useState(false);
+  return (
+    <div className="grid justify-items-start gap-4">
+      <HoldSeal
+        sealed={sealed}
+        onSeal={() => setSealed(true)}
+        hint="Cody can then merge pull request 214."
+        record="Val, just now"
+      />
+      <HoldSeal
+        sealed
+        onSeal={() => undefined}
+        record="Val, yesterday at 16:20"
+      />
+      <Button
+        variant="ghost"
+        disabled={!sealed}
+        onClick={() => setSealed(false)}
+      >
+        Start again
+      </Button>
+    </div>
+  );
+}
+
+export function MoonProgressExample() {
+  const [files, setFiles] = useState(3);
+  return (
+    <div className="grid justify-items-center gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        {[0, 0.25, 0.5, 0.75, 1].map((value) => (
+          <MoonProgress
+            key={value}
+            label={`Example at ${value * 100} percent`}
+            value={value}
+            className="size-10"
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-6">
+        <MoonProgress
+          label="Files read"
+          value={files / 8}
+          valueText={`${files} of 8 files`}
+          className="size-24"
+        />
+        <div className="grid justify-items-start gap-2">
+          <span className="numeric text-sm">{files} of 8 files</span>
+          <Button onClick={() => setFiles((files + 1) % 9)}>
+            Read one more
+          </Button>
+        </div>
+        <MoonProgress label="Waiting for a familiar" className="size-24" />
+      </div>
+    </div>
+  );
+}
+
+const exampleThread: SessionThreadProps = {
+  label: "Session 41, 38 minutes",
+  now: 38,
+  clients: [
+    { id: "laptop", label: "Laptop", spans: [[0, 12], [31]] },
+    { id: "phone", label: "Phone", spans: [[15, 22]] },
+  ],
+  events: [
+    { at: 12, label: "Laptop closed. The run carried on." },
+    { at: 26, label: "Tests passed: 178 of 178." },
+    { at: 31, label: "Laptop returned to the same session." },
+  ],
+};
+
+export function SessionThreadExample() {
+  return (
+    <SessionThread {...exampleThread} running className="w-full max-w-xl" />
+  );
+}
+
+export function LetterPageExample() {
+  return (
+    <LetterPage
+      heading="h2"
+      title="Write to Sage"
+      description="Ask for research, or hand over a question you have been carrying."
+      recipient="Sage"
+      recipientDetail="Research familiar"
+      defaultLetter={{
+        subject: "Session recovery",
+        body: "How do other tools show a session that kept going while its window was closed? Three good examples would be plenty.",
+      }}
+      terms={[
+        { label: "What goes", detail: "This letter. No files are attached." },
+        { label: "Who can read it", detail: "You and Sage." },
+        { label: "What comes back", detail: "A claim, with its sources." },
+      ]}
+      onSend={() => pause(1100)}
+    />
+  );
+}
+
+export function DecisionPageExample() {
+  const [approved, setApproved] = useState(false);
+  return (
+    <DecisionPage
+      heading="h2"
+      title="Merge the session recovery fix?"
+      description="Cody finished this while you were away and needs a person to approve it."
+      claim="A session now keeps its place when the window closes and opens again."
+      evidence={[
+        { source: "Tests", detail: "178 of 178 passed" },
+        { source: "Pull request", detail: "#214 · 6 files" },
+      ]}
+      scope="Desktop only. Phones were not tested."
+      thread={exampleThread}
+      approved={approved}
+      onApprove={() => setApproved(true)}
+      consequence="Cody can then merge pull request 214."
+      record="Val, just now"
+      actions={<Button>Send back</Button>}
+    />
+  );
+}
+
+export function LostThreadPageExample() {
+  return (
+    <LostThreadPage
+      heading="h2"
+      path="/sessions/41/notes"
+      actions={
+        <Button render={<a href="#library-overview" />} nativeButton={false}>
+          Back to the library
+        </Button>
+      }
+    />
   );
 }

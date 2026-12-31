@@ -819,6 +819,92 @@
         "primitive": "Base UI",
         "states": ["closed", "open", "selected", "disabled", "particles off"]
       }
+    },
+    {
+      "name": "fold-send",
+      "type": "registry:component",
+      "title": "Fold send",
+      "description": "A send button whose letter folds into a dart, waits for the answer, and flies once the message is received.",
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/fold-send.tsx",
+          "type": "registry:component",
+          "target": "@components/fold-send.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "folding",
+          "waiting",
+          "flying",
+          "sent",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "hold-seal",
+      "type": "registry:component",
+      "title": "Hold seal",
+      "description": "An approval pressed and held until it seals in wax, with a second press for anyone who cannot hold.",
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/hold-seal.tsx",
+          "type": "registry:component",
+          "target": "@components/hold-seal.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["open", "holding", "armed", "sealed", "disabled"]
+      }
+    },
+    {
+      "name": "moon-progress",
+      "type": "registry:component",
+      "title": "Moon progress",
+      "description": "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+      "registryDependencies": ["motion-tools", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/moon-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/moon-progress.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["waxing", "full", "turning"]
+      }
+    },
+    {
+      "name": "session-thread",
+      "type": "registry:component",
+      "title": "Session thread",
+      "description": "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
+      "registryDependencies": ["motion-tools", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/session-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/session-thread.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["running", "ended", "connected", "away"]
+      }
     }
   ]
 }

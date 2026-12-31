@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 42;
+const total = 49;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -68,7 +68,7 @@ describe("catalog navigation", () => {
       ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
     ];
     expect(tiles).toHaveLength(total);
-    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(5);
+    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(6);
     for (const tile of tiles) {
       expect(
         navigation().getByRole("link", {
@@ -250,6 +250,16 @@ describe("catalog navigation", () => {
     );
   });
 
+  it("imports a page from the blocks it ships with", () => {
+    window.history.replaceState(null, "", "#letter-page");
+    render(<App />);
+    const page = within(screen.getByRole("article", { name: "Letter page" }));
+    fireEvent.click(page.getByRole("tab", { name: "Import" }));
+    expect(page.getByLabelText("Import Letter page")).toHaveTextContent(
+      'import { LetterPage } from "@opencoven/ui/blocks/letter-page";',
+    );
+  });
+
   it("uses the shadcn sidebar for the rail and its toggle", () => {
     const { container } = render(<App />);
     const rail = container.querySelector('[data-slot="sidebar"]')!;
@@ -327,7 +337,7 @@ describe("catalog navigation", () => {
     const linked: [string, string][] = [];
     for (const id of ids) {
       open(id);
-      // A class lookup: a role query on all 42 pages outruns the time limit.
+      // A class lookup: a role query on every page outruns the time limit.
       const link = container.querySelector("a.specimen-lab-link");
       if (link) {
         expect(link).toHaveTextContent("Open in Lab");
@@ -404,10 +414,11 @@ describe("catalog navigation", () => {
     );
     for (const [name, count] of [
       ["Get started", 1],
-      ["Composer", 8],
-      ["Run rail", 16],
+      ["Composer", 9],
+      ["Run rail", 19],
       ["Foundations", 9],
       ["Blocks", 8],
+      ["Pages", 3],
       ["Showcase", 1],
     ] as const) {
       expect(

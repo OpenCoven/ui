@@ -47,6 +47,19 @@
       ]
     },
     {
+      "name": "motion-tools",
+      "type": "registry:lib",
+      "title": "Motion tools",
+      "description": "Plays and tweens small animations, and holds still under reduced motion.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/motion-tools.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion-tools.ts"
+        }
+      ]
+    },
+    {
       "name": "coven-theme",
       "type": "registry:theme",
       "title": "Coven semantic theme",
@@ -1119,6 +1132,115 @@
       }
     },
     {
+      "name": "fold-send",
+      "type": "registry:component",
+      "title": "Fold send",
+      "description": "A send button whose letter folds into a dart, waits for the answer, and flies once the message is received.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/fold-send.tsx",
+          "type": "registry:component",
+          "target": "@components/fold-send.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "folding",
+          "waiting",
+          "flying",
+          "sent",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "hold-seal",
+      "type": "registry:component",
+      "title": "Hold seal",
+      "description": "An approval pressed and held until it seals in wax, with a second press for anyone who cannot hold.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/hold-seal.tsx",
+          "type": "registry:component",
+          "target": "@components/hold-seal.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "holding",
+          "armed",
+          "sealed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "moon-progress",
+      "type": "registry:component",
+      "title": "Moon progress",
+      "description": "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/moon-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/moon-progress.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "waxing",
+          "full",
+          "turning"
+        ]
+      }
+    },
+    {
+      "name": "session-thread",
+      "type": "registry:component",
+      "title": "Session thread",
+      "description": "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/session-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/session-thread.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "running",
+          "ended",
+          "connected",
+          "away"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
@@ -1356,6 +1478,81 @@
           "answered"
         ],
         "answers": "host-supplied"
+      }
+    },
+    {
+      "name": "letter-page",
+      "type": "registry:block",
+      "title": "Letter page",
+      "description": "A page for writing to one familiar: a ruled letter, what goes with it, and a send button that folds it.",
+      "registryDependencies": [
+        "@opencoven/fold-send",
+        "@opencoven/input",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/letter-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/letter-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "empty",
+          "drafted",
+          "sending",
+          "sent",
+          "failed"
+        ]
+      }
+    },
+    {
+      "name": "decision-page",
+      "type": "registry:block",
+      "title": "Decision page",
+      "description": "A page for one approval: the claim and its evidence, how the work was done, then the seal.",
+      "registryDependencies": [
+        "@opencoven/answer-ledger",
+        "@opencoven/session-thread",
+        "@opencoven/hold-seal",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/decision-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/decision-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "approved"
+        ]
+      }
+    },
+    {
+      "name": "lost-thread-page",
+      "type": "registry:block",
+      "title": "Lost thread page",
+      "description": "A not-found page where the thread comes in, loops, and stops short.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/lost-thread-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/lost-thread-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "default",
+          "with path"
+        ]
       }
     }
   ]

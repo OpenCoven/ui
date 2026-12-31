@@ -31,6 +31,7 @@ const sources = import.meta.glob("../../../packages/ui/src/**/*.tsx", {
 const inputs = [
   "mode-switch",
   "send-control",
+  "fold-send",
   "completion-palette",
   "attachment-chip",
   "file-picker-button",

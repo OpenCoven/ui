@@ -203,9 +203,10 @@ const assertions = [
   ],
   [
     "install snippets derive valid registry and package paths",
-    specimenApp.includes(
-      'specimen.group === "Blocks" ? "blocks" : "components"',
-    ) &&
+    specimenApp.includes('new Set<SpecimenGroup>(["Blocks", "Pages"])') &&
+      specimenApp.includes(
+        'blockGroups.has(specimen.group) ? "blocks" : "components"',
+      ) &&
       specimenApp.includes(
         "const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;",
       ) &&

@@ -67,6 +67,13 @@ import {
   DialogSurfaceExample,
   DropzoneExample,
   ParticleSelectExample,
+  FoldSendExample,
+  HoldSealExample,
+  MoonProgressExample,
+  SessionThreadExample,
+  LetterPageExample,
+  DecisionPageExample,
+  LostThreadPageExample,
   AnswerLedgerExample,
   AssistantPanelExample,
   SourceConfluenceExample,
@@ -100,7 +107,7 @@ function GitHubMark() {
 
 type Scheme = "light" | "dark";
 type SpecimenGroup =
-  "Composer" | "Run rail" | "Foundations" | "Blocks" | "Showcase";
+  "Composer" | "Run rail" | "Foundations" | "Blocks" | "Pages" | "Showcase";
 
 type Specimen = {
   id: string;
@@ -124,8 +131,11 @@ const groupOrder: SpecimenGroup[] = [
   "Run rail",
   "Foundations",
   "Blocks",
+  "Pages",
   "Showcase",
 ];
+// Pages are blocks too: they ship from the same directory.
+const blockGroups = new Set<SpecimenGroup>(["Blocks", "Pages"]);
 const componentSources = import.meta.glob<string>(
   "../../../packages/ui/src/{components,components/ui,blocks}/*.tsx",
   { query: "?raw", import: "default", eager: true },
@@ -149,6 +159,10 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
       id: "group-blocks",
       description: "Public components assembled into reusable agent workflows.",
     },
+    Pages: {
+      id: "group-pages",
+      description: "Whole pages to start from. The words and data are yours.",
+    },
     Showcase: {
       id: "group-showcase",
       description:
@@ -165,7 +179,7 @@ function SpecimenPage({
   previous: Specimen | undefined;
   next: Specimen | undefined;
 }) {
-  const sourceKind = specimen.group === "Blocks" ? "blocks" : "components";
+  const sourceKind = blockGroups.has(specimen.group) ? "blocks" : "components";
   const sourceDirectory =
     specimen.group === "Foundations" ? "components/ui" : sourceKind;
   const headingId = `${specimen.id}-title`;
@@ -213,7 +227,11 @@ function SpecimenPage({
             {specimen.title}
           </h1>
           <span className="specimen-card__kind numeric">
-            {sourceKind === "blocks" ? "Block" : "Component"}
+            {specimen.group === "Pages"
+              ? "Page"
+              : sourceKind === "blocks"
+                ? "Block"
+                : "Component"}
           </span>
         </div>
         <p className="specimen-card__description">{specimen.description}</p>
@@ -758,6 +776,69 @@ function useSpecimens() {
         preview: <NotificationPanelExample />,
       },
       {
+        id: "fold-send",
+        title: "Fold send",
+        group: "Composer",
+        description:
+          "A send button whose letter folds into a dart, waits for the answer, and flies once the message is received.",
+        states: "ready, folding, waiting, flying, sent, failed, disabled",
+        preview: <FoldSendExample />,
+      },
+      {
+        id: "hold-seal",
+        title: "Hold seal",
+        group: "Run rail",
+        description:
+          "An approval pressed and held until it seals in wax, with a second press for anyone who cannot hold.",
+        states: "open, holding, armed, sealed, disabled",
+        preview: <HoldSealExample />,
+      },
+      {
+        id: "moon-progress",
+        title: "Moon progress",
+        group: "Run rail",
+        description:
+          "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+        states: "waxing, full, turning",
+        preview: <MoonProgressExample />,
+      },
+      {
+        id: "session-thread",
+        title: "Session thread",
+        group: "Run rail",
+        description:
+          "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
+        states: "running, ended, connected, away",
+        preview: <SessionThreadExample />,
+      },
+      {
+        id: "letter-page",
+        title: "Letter page",
+        group: "Pages",
+        description:
+          "A page for writing to one familiar: a ruled letter, what goes with it, and a send button that folds it.",
+        states: "empty, drafted, sending, sent, failed",
+        preview: <LetterPageExample />,
+      },
+      {
+        id: "decision-page",
+        title: "Decision page",
+        group: "Pages",
+        description:
+          "A page for one approval: the claim and its evidence, how the work was done, then the seal.",
+        states: "open, approved",
+        preview: <DecisionPageExample />,
+      },
+      {
+        id: "lost-thread-page",
+        title: "Lost thread page",
+        group: "Pages",
+        description:
+          "A not-found page where the thread comes in, loops, and stops short.",
+        states: "default, with path",
+        preview: <LostThreadPageExample />,
+      },
+      {
         id: "fan-hover",
         title: "Fan hover",
         group: "Showcase",
@@ -778,7 +859,7 @@ function Overview({ specimens }: { specimens: Specimen[] }) {
         <div className="specimen-hero__copy">
           <h1>Component library</h1>
           <p>
-            {`${specimens.length} components and blocks, one page each. Preview, inspect, and reuse.`}
+            {`${specimens.length} components, blocks and pages, one page each. Preview, inspect, and reuse.`}
           </p>
         </div>
       </header>
