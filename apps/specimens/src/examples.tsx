@@ -33,6 +33,10 @@ import {
   FuseButton,
   RubberSegment,
   SwipeToast,
+  ActivityRibbon,
+  RewriteDiff,
+  SourceStack,
+  type SourceStackSource,
   TrimRange,
   type TrimRangeValue,
   useSwipeToast,
@@ -2288,5 +2292,125 @@ export function SwipeToastExample() {
     <SwipeToast>
       <ToastButtons />
     </SwipeToast>
+  );
+}
+
+const dayOfWork = [
+  0, 0, 0, 0, 0, 0, 310, 1240, 2860, 4120, 5480, 4930, 3110, 1480, 2240, 5120,
+  7460, 8240, 7610, 5980, 3220, 0, 0, 640, 1900, 3480, 4260, 3910, 2150, 980,
+  420,
+].map((value, index) => ({
+  label: `${String(8 + Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`,
+  value,
+}));
+
+export function ActivityRibbonExample() {
+  return (
+    <div className="grid w-full justify-items-center gap-6">
+      <ActivityRibbon label="Tokens used" unit="tokens" data={dayOfWork} />
+      <ActivityRibbon
+        label="Files read"
+        unit="files"
+        height={48}
+        data={[3, 9, 4, 12, 7, 2, 5].map((value, index) => ({
+          label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index]!,
+          value,
+        }))}
+      />
+      <ActivityRibbon label="Commands run" data={[]} />
+    </div>
+  );
+}
+
+export function RewriteDiffExample() {
+  const [text, setText] = useState<string>();
+  const [round, setRound] = useState(0);
+  return (
+    <div className="grid min-h-96 w-full content-start justify-items-center gap-4">
+      <RewriteDiff
+        key={round}
+        title="Sage suggests three edits"
+        original="We can meet on Friday to review the design. Please bring your notes, and we will decide what ships."
+        suggestion="We can meet on Thursday to finish the design. Please bring your notes, and we will decide together what ships."
+        onTextChange={setText}
+      />
+      <p className="m-0 max-w-lg text-sm text-muted-foreground">
+        {text ?? "Your words stay as they are until you accept an edit."}
+      </p>
+      <Button
+        variant="ghost"
+        density="compact"
+        onClick={() => {
+          setText(undefined);
+          setRound(round + 1);
+        }}
+      >
+        Start over
+      </Button>
+    </div>
+  );
+}
+
+const exampleSources: SourceStackSource[] = [
+  {
+    id: "adr",
+    title: "Decision record 14: who may write",
+    standing: "cited",
+    origin: "docs/decisions/0014.md",
+    excerpt: "A familiar may propose a change. Only a person may accept it.",
+  },
+  {
+    id: "wcag",
+    title: "Understanding 2.5.7: Dragging Movements",
+    standing: "cited",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+  },
+  {
+    id: "notes",
+    title: "Review notes, 12 December",
+    standing: "read",
+    origin: "memory/2026-12-12.md",
+  },
+  {
+    id: "thread",
+    title: "An older thread on approvals",
+    standing: "unopened",
+    origin: "Sign-in needed",
+  },
+];
+
+export function SourceStackExample() {
+  const [open, setOpen] = useState(false);
+  const [followed, setFollowed] = useState<string>();
+  const cite = (id: string, number: number) => (
+    <button
+      type="button"
+      aria-label={`Show source ${number}`}
+      className="numeric mx-0.5 inline-grid size-6 cursor-pointer place-items-center rounded-full border border-border bg-card align-text-bottom text-xs text-foreground hover:border-presence focus-visible:outline-2 focus-visible:outline-ring"
+      onClick={() => {
+        setOpen(true);
+        setFollowed(id);
+      }}
+    >
+      {number}
+    </button>
+  );
+  return (
+    <div className="grid min-h-[42rem] w-full content-start justify-items-center gap-5">
+      <p className="editorial m-0 max-w-md text-lg leading-8">
+        Approval stays with a person {cite("adr", 1)}, and holding a button
+        needs a way that asks for no holding {cite("wcag", 2)}.
+      </p>
+      <SourceStack
+        sources={exampleSources}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setFollowed(undefined);
+        }}
+        highlighted={followed}
+      />
+      <SourceStack sources={[]} />
+    </div>
   );
 }

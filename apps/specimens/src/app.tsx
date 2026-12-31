@@ -73,6 +73,9 @@ import {
   RubberSegmentExample,
   TrimRangeExample,
   SwipeToastExample,
+  ActivityRibbonExample,
+  RewriteDiffExample,
+  SourceStackExample,
   HoldSealExample,
   MoonProgressExample,
   SessionThreadExample,
@@ -860,6 +863,33 @@ function useSpecimens() {
           "Brief notes that stack, wait while you read, and are pulled off their thread to dismiss.",
         states: "done, waiting, failed, stacked, expanded, swiping",
         preview: <SwipeToastExample />,
+      },
+      {
+        id: "activity-ribbon",
+        title: "Activity ribbon",
+        group: "Run rail",
+        description:
+          "Activity over time as a ribbon that widens where work was done, read by drawing it through a ring.",
+        states: "latest, kept, peeking, empty",
+        preview: <ActivityRibbonExample />,
+      },
+      {
+        id: "rewrite-diff",
+        title: "Rewrite diff",
+        group: "Run rail",
+        description:
+          "A suggested rewrite marked up like a manuscript, and decided one edit at a time.",
+        states: "open, accepted, kept, reviewed, unchanged",
+        preview: <RewriteDiffExample />,
+      },
+      {
+        id: "source-stack",
+        title: "Source stack",
+        group: "Run rail",
+        description:
+          "The sources behind an answer as a pile of leaves, saying which were cited, only read, or never opened.",
+        states: "closed, open, highlighted, empty",
+        preview: <SourceStackExample />,
       },
       {
         id: "letter-page",

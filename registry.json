@@ -1398,6 +1398,98 @@
       }
     },
     {
+      "name": "activity-ribbon",
+      "type": "registry:component",
+      "title": "Activity ribbon",
+      "description": "Activity over time as a ribbon that widens where work was done, read by drawing it through a ring.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/activity-ribbon.tsx",
+          "type": "registry:component",
+          "target": "@components/activity-ribbon.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "latest",
+          "kept",
+          "peeking",
+          "empty"
+        ]
+      }
+    },
+    {
+      "name": "rewrite-diff",
+      "type": "registry:component",
+      "title": "Rewrite diff",
+      "description": "A suggested rewrite marked up like a manuscript, and decided one edit at a time.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/icon-provider",
+        "@opencoven/motion-tools",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/rewrite-diff.tsx",
+          "type": "registry:component",
+          "target": "@components/rewrite-diff.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "accepted",
+          "kept",
+          "reviewed",
+          "unchanged"
+        ]
+      }
+    },
+    {
+      "name": "source-stack",
+      "type": "registry:component",
+      "title": "Source stack",
+      "description": "The sources behind an answer as a pile of leaves, saying which were cited, only read, or never opened.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/source-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/source-stack.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "closed",
+          "open",
+          "highlighted",
+          "empty"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
