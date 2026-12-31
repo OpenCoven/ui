@@ -18,6 +18,7 @@ export * from "./components/completion-palette";
 export * from "./components/connection-status";
 export * from "./components/context-meter";
 export * from "./components/answer-ledger";
+export * from "./components/decrypt-reveal";
 export * from "./components/dropzone";
 export * from "./components/source-confluence";
 export * from "./components/empty-state";

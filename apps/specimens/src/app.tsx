@@ -59,6 +59,7 @@ import {
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DropzoneExample,
+  DecryptRevealExample,
   ParticleScrollExample,
   CommandMenuExample,
   ParticleSelectExample,
@@ -360,6 +361,15 @@ function useSpecimens() {
           "A scrolling area whose lower edge breaks into grains while more lies below.",
         states: "more below, scrolling, at the end",
         preview: <ParticleScrollExample />,
+      },
+      {
+        id: "decrypt-reveal",
+        title: "Decrypt reveal",
+        group: "Foundations",
+        description:
+          "A veil of cipher characters that opens around the pointer or the focused control.",
+        states: "veiled, open at pointer, open at focus, revealed",
+        preview: <DecryptRevealExample />,
       },
       {
         id: "checkbox",

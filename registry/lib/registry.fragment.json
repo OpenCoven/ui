@@ -53,6 +53,19 @@
           "target": "@lib/particle-dissolve.ts"
         }
       ]
+    },
+    {
+      "name": "cipher-veil",
+      "type": "registry:lib",
+      "title": "Cipher veil",
+      "description": "Covers a canvas with cipher characters over an opaque surface and cuts a round opening with a ragged rim.",
+      "files": [
+        {
+          "path": "../../packages/ui/src/lib/cipher-veil.ts",
+          "type": "registry:lib",
+          "target": "@lib/cipher-veil.ts"
+        }
+      ]
     }
   ]
 }

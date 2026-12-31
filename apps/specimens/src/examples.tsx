@@ -43,6 +43,7 @@ import {
   Disclosure,
   Dropzone,
   DialogBackdrop,
+  DecryptReveal,
   DeveloperSurface,
   DialogSurface,
   ListRow,
@@ -2038,5 +2039,50 @@ export function ParticleScrollExample() {
         ))}
       </ul>
     </ParticleScroll>
+  );
+}
+
+export function DecryptRevealExample() {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="grid w-full max-w-md gap-2">
+      <DecryptReveal
+        revealed={revealed}
+        className="rounded-md border border-border p-4"
+      >
+        <p className="numeric m-0 text-[0.6875rem] text-muted-foreground">
+          Sealed note · Salem, sentinel
+        </p>
+        <p className="editorial mt-1 mb-0 text-lg leading-7 font-semibold">
+          The upload boundary held.
+        </p>
+        <p className="mt-1 mb-0 text-sm text-muted-foreground">
+          Nothing left the project root this week. Two requests were refused for
+          reaching outside it, and both are in the session ledger.
+        </p>
+        <dl className="mt-3 mb-0 grid grid-cols-2 gap-2 text-sm">
+          <div className="rounded-sm border border-border p-2">
+            <dt className="text-xs text-muted-foreground">Requests checked</dt>
+            <dd className="numeric m-0 font-medium">1,284</dd>
+          </div>
+          <div className="rounded-sm border border-border p-2">
+            <dt className="text-xs text-muted-foreground">Refused</dt>
+            <dd className="numeric m-0 font-medium">2</dd>
+          </div>
+        </dl>
+      </DecryptReveal>
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 text-xs text-muted-foreground">
+          {revealed ? "Unsealed." : "Move over the note to read through it."}
+        </p>
+        <Button
+          density="compact"
+          aria-pressed={revealed}
+          onClick={() => setRevealed((current) => !current)}
+        >
+          {revealed ? "Seal again" : "Unseal"}
+        </Button>
+      </div>
+    </div>
   );
 }

@@ -841,6 +841,28 @@
       "meta": {
         "states": ["more below", "scrolling", "at the end"]
       }
+    },
+    {
+      "name": "decrypt-reveal",
+      "type": "registry:component",
+      "title": "Decrypt reveal",
+      "description": "A veil of cipher characters over real content that opens around the pointer or the focused control. An effect, not a privacy control.",
+      "registryDependencies": [
+        "cipher-veil",
+        "particle-burst",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/decrypt-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/decrypt-reveal.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["veiled", "open at pointer", "open at focus", "revealed"]
+      }
     }
   ]
 }

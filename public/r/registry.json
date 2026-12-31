@@ -60,6 +60,19 @@
       ]
     },
     {
+      "name": "cipher-veil",
+      "type": "registry:lib",
+      "title": "Cipher veil",
+      "description": "Covers a canvas with cipher characters over an opaque surface and cuts a round opening with a ragged rim.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/cipher-veil.ts",
+          "type": "registry:lib",
+          "target": "@lib/cipher-veil.ts"
+        }
+      ]
+    },
+    {
       "name": "coven-theme",
       "type": "registry:theme",
       "title": "Coven semantic theme",
@@ -1154,6 +1167,33 @@
           "more below",
           "scrolling",
           "at the end"
+        ]
+      }
+    },
+    {
+      "name": "decrypt-reveal",
+      "type": "registry:component",
+      "title": "Decrypt reveal",
+      "description": "A veil of cipher characters over real content that opens around the pointer or the focused control. An effect, not a privacy control.",
+      "registryDependencies": [
+        "@opencoven/cipher-veil",
+        "@opencoven/particle-burst",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/decrypt-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/decrypt-reveal.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "veiled",
+          "open at pointer",
+          "open at focus",
+          "revealed"
         ]
       }
     },
