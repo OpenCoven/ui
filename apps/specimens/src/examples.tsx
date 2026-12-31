@@ -15,13 +15,16 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  CommandReceipt,
   CompletionPalette,
   Composer,
+  ConnectionStatus,
   ContextMeter,
   CovenIconProvider,
   type CovenIconRenderer,
   Disclosure,
   DialogBackdrop,
+  DeveloperSurface,
   DialogSurface,
   ListRow,
   Notice,
@@ -1021,5 +1024,97 @@ export function ListRowExample() {
         </ListRow>
       ))}
     </ul>
+  );
+}
+
+export function ConnectionStatusExample() {
+  return (
+    <div className="grid w-full gap-3 sm:grid-cols-2">
+      <ConnectionStatus
+        name="Coven daemon"
+        kind="Daemon"
+        state="connected"
+        authority="local-authority"
+        version="coven.daemon.v1"
+        meta="~/.coven/coven.sock"
+      />
+      <ConnectionStatus
+        name="OpenCoven SDK"
+        kind="SDK"
+        state="degraded"
+        authority="read-only"
+        detail="Reads still work. Writes are paused until the daemon restarts."
+      />
+    </div>
+  );
+}
+
+export function CommandReceiptExample() {
+  return (
+    <div className="w-full rounded-lg border border-border bg-card">
+      <CommandReceipt
+        channel="cli"
+        displayCommand="coven doctor"
+        status="succeeded"
+        receiptId="rcpt-doctor-01"
+        summary="Daemon, store and harnesses are ready."
+        duration="0.8s"
+        exitCode={0}
+      />
+      <CommandReceipt
+        channel="daemon"
+        displayCommand="sessions.kill 7f3a"
+        status="blocked"
+        summary="The session belongs to another project root."
+      />
+    </div>
+  );
+}
+
+export function DeveloperSurfaceExample() {
+  return (
+    <div className="w-full">
+      <DeveloperSurface
+        project="OpenCoven/ui"
+        branch="lucian/developer-surface"
+        title="Local runtime"
+        description="What this project is connected to, and what ran."
+        connections={[
+          {
+            id: "daemon",
+            name: "Coven daemon",
+            kind: "Daemon",
+            state: "connected",
+            authority: "local-authority",
+            version: "coven.daemon.v1",
+          },
+          {
+            id: "sdk",
+            name: "OpenCoven SDK",
+            kind: "SDK",
+            state: "degraded",
+            authority: "read-only",
+            detail: "Reads still work. Writes are paused.",
+          },
+        ]}
+        activity={[
+          {
+            id: "doctor",
+            channel: "cli",
+            displayCommand: "coven doctor",
+            status: "succeeded",
+            summary: "Daemon, store and harnesses are ready.",
+            duration: "0.8s",
+            exitCode: 0,
+          },
+          {
+            id: "restart",
+            channel: "cli",
+            displayCommand: "coven daemon restart",
+            status: "running",
+          },
+        ]}
+      />
+    </div>
   );
 }
