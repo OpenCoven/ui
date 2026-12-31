@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 29;
+const total = 30;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -115,6 +115,8 @@ describe("catalog navigation", () => {
     expect(document.title).not.toMatch(/Session header|Mode switch/);
   });
 
+  // Renders all 30 pages in turn: about 1.5 s alone, but past the 5 s default
+  // when the machine or CI runner is busy. The limit is the test's, not a page's.
   it("gives every component a page with one full screen control", () => {
     const { container } = render(<App />);
     const ids = [
@@ -130,7 +132,7 @@ describe("catalog navigation", () => {
         screen.getAllByRole("button", { name: /^View .+ in full screen$/ }),
       ).toHaveLength(1);
     }
-  });
+  }, 20_000);
 
   it("leads each page with a trail back to its group and the library", () => {
     window.history.replaceState(null, "", "#plan-row");
@@ -325,7 +327,7 @@ describe("catalog navigation", () => {
     const linked: [string, string][] = [];
     for (const id of ids) {
       open(id);
-      // A class lookup: a role query on all 29 pages outruns the time limit.
+      // A class lookup: a role query on all 30 pages outruns the time limit.
       const link = container.querySelector("a.specimen-lab-link");
       if (link) {
         expect(link).toHaveTextContent("Open in Lab");
@@ -403,7 +405,7 @@ describe("catalog navigation", () => {
     for (const [name, count] of [
       ["Get started", 1],
       ["Composer", 5],
-      ["Run rail", 11],
+      ["Run rail", 12],
       ["Foundations", 8],
       ["Blocks", 4],
       ["Showcase", 1],
@@ -518,6 +520,40 @@ describe("catalog navigation", () => {
         { name: "Message" },
       ),
     ).not.toHaveValue("A draft on this page");
+  });
+
+  it("moves focus to the new page's heading when a link is followed", () => {
+    window.history.replaceState(null, "", "#composer");
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+    const composer = screen.getByRole("heading", { level: 1 });
+    open("send-control");
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).not.toBe(composer);
+    expect(heading).toHaveFocus();
+  });
+
+  it("returns to the overview where the reader left it on Back", () => {
+    render(<App />);
+    document.documentElement.scrollTop = 640;
+    window.dispatchEvent(new Event("scroll"));
+    open("composer");
+    expect(document.documentElement.scrollTop).toBe(0);
+    act(() => {
+      window.history.replaceState(window.history.state, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(document.documentElement.scrollTop).toBe(640);
+  });
+
+  it("takes a collapsed rail out of the tab order", () => {
+    window.history.replaceState(null, "", "/lab");
+    const { container } = render(<App />);
+    const rail = container.querySelector('[data-slot="sidebar-container"]');
+    expect(rail).toHaveAttribute("inert");
+    fireEvent.click(screen.getAllByRole("button", { name: /sidebar/i })[0]!);
+    expect(rail).not.toHaveAttribute("inert");
   });
 
   it("lets a component fill the screen and hand it back", () => {

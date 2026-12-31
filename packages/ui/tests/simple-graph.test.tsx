@@ -87,8 +87,10 @@ it("steps through points from the latest with the keyboard", () => {
   fireEvent.keyDown(cursor(), { key: "Home" });
   fireEvent.keyDown(cursor(), { key: "ArrowLeft" });
   expect(cursor()).toHaveAttribute("aria-valuetext", "Jan: 20");
-  fireEvent.keyDown(cursor(), { key: "Escape" });
+  expect(fireEvent.keyDown(cursor(), { key: "Escape" })).toBe(false);
   expect(slot("readout")).toBeNull();
+  // Nothing left to clear, so the host gets this one.
+  expect(fireEvent.keyDown(cursor(), { key: "Escape" })).toBe(true);
   expect(onActiveChange.mock.calls.slice(-2)).toEqual([[0], [null]]);
 });
 

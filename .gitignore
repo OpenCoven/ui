@@ -11,3 +11,5 @@ artifacts/visual-baseline/
 artifacts/visual-luxe/
 .DS_Store
 .DS_Store
+/.pnpm-store
+*.tsbuildinfo

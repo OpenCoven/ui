@@ -3,6 +3,10 @@ import {
   ActivityItem,
   AttachmentChip,
   Badge,
+  BoundaryMap,
+  type BoundaryMapLink,
+  type BoundaryMapNode,
+  type BoundaryMapZone,
   BrowserWindow,
   BudgetPill,
   Button,
@@ -123,6 +127,136 @@ export function SimpleGraphExample() {
         </Button>
       </div>
     </div>
+  );
+}
+
+const sandboxZones: BoundaryMapZone[] = [
+  { id: "host", label: "Host machine" },
+  { id: "sandbox", label: "Sandbox microVM", parent: "host", tone: "presence" },
+];
+
+const sandboxNodes: BoundaryMapNode[] = [
+  {
+    id: "agent",
+    zone: "sandbox",
+    tone: "presence",
+    wide: true,
+    label: "AI agent",
+    description: "Full control in the microVM",
+    category: "Inside the microVM",
+    details:
+      "The agent has sudo access inside the microVM. It can install packages, run code, and modify resources that are inside the sandbox boundary.",
+  },
+  {
+    id: "vm-filesystem",
+    zone: "sandbox",
+    label: "VM filesystem",
+    description: "Private to this sandbox",
+    category: "Inside the microVM",
+    details:
+      "The microVM has its own persistent filesystem. The agent cannot use it to browse files elsewhere on the host.",
+  },
+  {
+    id: "sandbox-engine",
+    zone: "sandbox",
+    label: "Docker Engine",
+    description: "No host connection",
+    category: "Inside the microVM",
+    details:
+      "Containers created by the agent run on the Docker Engine inside the microVM. This engine has no connection to the Docker daemon on the host.",
+  },
+  {
+    id: "workspace",
+    zone: "host",
+    tone: "warning",
+    label: "Workspace",
+    description: "Mounted from the host",
+    category: "Explicitly shared",
+    details:
+      "Direct mode mounts the host working tree read-write, so edits are visible on both sides. Clone mode mounts the host repository read-only and gives the agent a private clone.",
+  },
+  {
+    id: "skills",
+    zone: "host",
+    tone: "warning",
+    label: "Shared skills store",
+    description: "Optional shared mount",
+    category: "Explicitly shared",
+    details:
+      "Supported agents mount the host-side skills store read-write unless you opt out. Changes can become visible to agents in other participating sandboxes.",
+  },
+  {
+    id: "ssh-agent",
+    zone: "host",
+    tone: "warning",
+    label: "SSH agent socket",
+    description: "Forwarded by default",
+    category: "Explicitly shared",
+    details:
+      "When SSH_AUTH_SOCK is set on the host, Docker Sandboxes forwards the agent socket into the microVM. Sandbox processes can request signatures, but the private keys stay on the host.",
+  },
+  {
+    id: "host-resources",
+    zone: "host",
+    tone: "blocked",
+    label: "Other host resources",
+    description: "No direct access",
+    category: "Outside the microVM",
+    details:
+      "The agent has no direct path to the rest of the host filesystem, host processes, or the host Docker daemon.",
+  },
+];
+
+const sandboxLinks: BoundaryMapLink[] = [
+  {
+    id: "workspace-mount",
+    from: "agent",
+    to: "workspace",
+    label: "Workspace mount",
+    category: "Shared relationship",
+    details:
+      "This explicit mount is the agent's path to project files on the host. Its permissions depend on whether the sandbox uses direct mode or clone mode.",
+  },
+  {
+    id: "skills-mount",
+    from: "agent",
+    to: "skills",
+    label: "Skills mount",
+    category: "Shared relationship",
+    details:
+      "This optional read-write mount connects supported agents to a persistent skills store shared through the host.",
+  },
+  {
+    id: "ssh-agent-mount",
+    from: "agent",
+    to: "ssh-agent",
+    label: "SSH agent socket",
+    category: "Shared relationship",
+    details:
+      "The forwarded socket gives sandbox processes access to signing operations through the host SSH agent without exposing the private keys.",
+  },
+];
+
+export function BoundaryMapExample() {
+  return (
+    <BoundaryMap
+      label="MicroVM isolation boundary"
+      zones={sandboxZones}
+      nodes={sandboxNodes}
+      links={sandboxLinks}
+      overview={{
+        category: "Isolation overview",
+        label: "The agent is contained inside the microVM",
+        details:
+          "The agent controls the private VM filesystem and Docker Engine. The workspace, optional skills store, and forwarded SSH agent socket are explicit host connections; other host resources have no direct access path.",
+      }}
+      legend={{
+        presence: "Agent",
+        neutral: "Private",
+        warning: "Shared with host",
+        blocked: "Unreachable",
+      }}
+    />
   );
 }
 

@@ -153,6 +153,7 @@ try {
     { name: "textarea", directory: "ui" },
     { name: "segmented-control", directory: "ui" },
     { name: "familiar-profile-card", directory: "" },
+    { name: "boundary-map", directory: "" },
     { name: "browser-window", directory: "" },
     { name: "fan-hover", directory: "" },
     { name: "simple-graph", directory: "" },
