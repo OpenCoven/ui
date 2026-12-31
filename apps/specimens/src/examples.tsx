@@ -54,6 +54,7 @@ import {
   Separator,
   SessionHeader,
   StatusIndicator,
+  SummoningAltar,
   Switch,
   Tabs,
   TabsContent,
@@ -1114,6 +1115,76 @@ export function DeveloperSurfaceExample() {
             status: "running",
           },
         ]}
+      />
+    </div>
+  );
+}
+
+const altarTiers = [
+  { value: "1", label: "Small" },
+  { value: "2", label: "Medium" },
+  { value: "3", label: "Large" },
+] as const;
+
+export function SummoningAltarExample() {
+  const [draft, setDraft] = useState(
+    "Compare these two reports and list what changed.",
+  );
+  const [sources, setSources] = useState(2);
+  const [tier, setTier] = useState<"1" | "2" | "3">("2");
+  const [working, setWorking] = useState(false);
+  const wordCount = draft.trim().split(/\s+/).filter(Boolean).length;
+  const tierLabel = altarTiers.find((entry) => entry.value === tier)!.label;
+
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
+      <div className="grid min-w-0 gap-3">
+        <label htmlFor="altar-draft" className="text-sm font-medium">
+          Request
+        </label>
+        <Textarea
+          id="altar-draft"
+          autoGrow
+          value={draft}
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          placeholder="What should I work on?"
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            aria-label="Familiar tier"
+            options={[...altarTiers]}
+            value={tier}
+            onValueChange={setTier}
+          />
+          <Button
+            density="compact"
+            onClick={() => setSources((count) => Math.min(5, count + 1))}
+          >
+            Add source
+          </Button>
+          <Button
+            density="compact"
+            disabled={sources === 0}
+            onClick={() => setSources((count) => Math.max(0, count - 1))}
+          >
+            Remove source
+          </Button>
+          <Button
+            density="compact"
+            variant="primary"
+            aria-pressed={working}
+            onClick={() => setWorking((current) => !current)}
+          >
+            {working ? "Stop" : "Send"}
+          </Button>
+        </div>
+      </div>
+      <SummoningAltar
+        words={wordCount / 24}
+        sources={sources}
+        tier={Number(tier) as 1 | 2 | 3}
+        working={working}
+        label={`${wordCount} words, ${sources} ${sources === 1 ? "source" : "sources"}, ${tierLabel} familiar, ${working ? "working" : "not sent"}`}
       />
     </div>
   );

@@ -708,6 +708,25 @@
         "commandField": "displayCommand",
         "protectedData": "pre-redacted-and-bounded"
       }
+    },
+    {
+      "name": "summoning-altar",
+      "type": "registry:component",
+      "title": "Summoning altar",
+      "description": "An isometric drawing of a request before it is sent: the words written, the sources stacked, the familiar's tier, and whether it is out working.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/summoning-altar.tsx",
+          "type": "registry:component",
+          "target": "@components/summoning-altar.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["rest", "working"],
+        "tiers": [1, 2, 3],
+        "maxSourcesDrawn": 5
+      }
     }
   ]
 }

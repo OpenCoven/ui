@@ -66,6 +66,7 @@ import {
   DisclosureExample,
   FanHoverExample,
   SimpleGraphExample,
+  SummoningAltarExample,
   FilePickerButtonExample,
   CheckboxExample,
   RangeInputExample,
@@ -410,6 +411,15 @@ function useSpecimens() {
         description: "Choose a local file with the keyboard or pointer.",
         states: "ready, focus, selected",
         preview: <FilePickerButtonExample />,
+      },
+      {
+        id: "summoning-altar",
+        title: "Summoning altar",
+        group: "Composer",
+        description:
+          "A request drawn before it is sent: its words, its sources, and the familiar it calls.",
+        states: "empty, drafted, sourced, working",
+        preview: <SummoningAltarExample />,
       },
       {
         id: "boundary-map",

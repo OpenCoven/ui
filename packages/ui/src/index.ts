@@ -27,6 +27,7 @@ export * from "./components/search-field";
 export * from "./components/send-control";
 export * from "./components/simple-graph";
 export * from "./components/status-indicator";
+export * from "./components/summoning-altar";
 export * from "./components/tool-class-badge";
 export * from "./components/tool-mix";
 
