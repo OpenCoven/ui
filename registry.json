@@ -34,6 +34,19 @@
       ]
     },
     {
+      "name": "particle-burst",
+      "type": "registry:lib",
+      "title": "Particle burst",
+      "description": "Draws a short burst of squares on a canvas in its text colour. Does nothing under reduced motion.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/particle-burst.ts",
+          "type": "registry:lib",
+          "target": "@lib/particle-burst.ts"
+        }
+      ]
+    },
+    {
       "name": "coven-theme",
       "type": "registry:theme",
       "title": "Coven semantic theme",
@@ -1070,6 +1083,38 @@
           "open",
           "accepted",
           "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "particle-select",
+      "type": "registry:component",
+      "title": "Particle select",
+      "description": "A select whose menu assembles out of small squares and whose new value gathers the same way. Still when reduced motion is asked for.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@opencoven/icon-provider",
+        "@opencoven/particle-burst",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/particle-select.tsx",
+          "type": "registry:component",
+          "target": "@components/particle-select.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "closed",
+          "open",
+          "selected",
+          "disabled",
+          "particles off"
         ]
       }
     },
