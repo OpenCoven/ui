@@ -150,6 +150,7 @@ try {
     { name: "run-rail", directory: "blocks" },
     { name: "developer-surface", directory: "blocks" },
     { name: "notification-panel", directory: "blocks" },
+    { name: "upload-panel", directory: "blocks" },
     { name: "switch", directory: "ui" },
     { name: "checkbox", directory: "ui" },
     { name: "textarea", directory: "ui" },

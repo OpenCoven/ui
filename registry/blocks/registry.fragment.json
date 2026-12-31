@@ -129,6 +129,31 @@
         "states": ["populated", "filtered", "all read", "empty"],
         "data": "host-supplied"
       }
+    },
+    {
+      "name": "upload-panel",
+      "type": "registry:block",
+      "title": "Upload panel",
+      "description": "A dropzone with the files it has taken: each with its evidence, its state, and its progress. The host does the uploading.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "dropzone",
+        "file-picker-button",
+        "button",
+        "progress",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/upload-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/upload-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["empty", "uploading", "stored", "refused"],
+        "upload": "host-supplied"
+      }
     }
   ]
 }

@@ -999,6 +999,31 @@
       }
     },
     {
+      "name": "dropzone",
+      "type": "registry:component",
+      "title": "Dropzone",
+      "description": "A place to drop files or choose them, with a keyboard-reachable file input and optional overall progress.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme",
+        "@opencoven/use-hydrated"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/dropzone.tsx",
+          "type": "registry:component",
+          "target": "@components/dropzone.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "dragging",
+          "disabled"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
@@ -1173,6 +1198,38 @@
           "empty"
         ],
         "data": "host-supplied"
+      }
+    },
+    {
+      "name": "upload-panel",
+      "type": "registry:block",
+      "title": "Upload panel",
+      "description": "A dropzone with the files it has taken: each with its evidence, its state, and its progress. The host does the uploading.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/dropzone",
+        "@opencoven/file-picker-button",
+        "@opencoven/button",
+        "@opencoven/progress",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/upload-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/upload-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "empty",
+          "uploading",
+          "stored",
+          "refused"
+        ],
+        "upload": "host-supplied"
       }
     }
   ]

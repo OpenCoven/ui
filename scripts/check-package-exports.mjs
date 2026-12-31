@@ -50,6 +50,8 @@ const requiredExports = [
   "DeveloperSurface",
   "NotificationPanel",
   "NotificationItem",
+  "Dropzone",
+  "UploadPanel",
   "ConnectionStatus",
   "CommandReceipt",
   "ToolClassBadge",

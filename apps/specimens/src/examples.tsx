@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ActivityItem,
   AttachmentChip,
@@ -23,6 +23,7 @@ import {
   CovenIconProvider,
   type CovenIconRenderer,
   Disclosure,
+  Dropzone,
   DialogBackdrop,
   DeveloperSurface,
   DialogSurface,
@@ -70,6 +71,8 @@ import {
   TooltipContent,
   TooltipTrigger,
   TranscriptTurn,
+  UploadPanel,
+  type UploadPanelFile,
 } from "@opencoven/ui";
 
 import { fanDecks } from "./fan-covers";
@@ -1417,6 +1420,142 @@ export function NotificationPanelExample() {
         )
       }
       empty="All caught up. Nothing is waiting on you."
+    />
+  );
+}
+
+export function DropzoneExample() {
+  const [names, setNames] = useState<string[]>([]);
+  return (
+    <div className="grid w-full gap-2">
+      <Dropzone
+        label="Drop files or choose files"
+        caption="or click to choose"
+        multiple
+        onFiles={(files) => setNames(files.map((file) => file.name))}
+      />
+      <p aria-live="polite" className="m-0 text-xs text-muted-foreground">
+        {names.length > 0 ? `Taken: ${names.join(", ")}` : "Nothing taken yet."}
+      </p>
+    </div>
+  );
+}
+
+const uploadLimit = 50e6;
+const formatBytes = (bytes: number) =>
+  bytes >= 1e6
+    ? `${(bytes / 1e6).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+
+type DemoUpload = { id: string; name: string; bytes: number; progress: number };
+
+export function UploadPanelExample() {
+  const [uploads, setUploads] = useState<DemoUpload[]>([]);
+  const next = useRef(0);
+
+  const add = (taken: ReadonlyArray<{ name: string; size: number }>) =>
+    setUploads((current) => [
+      ...current,
+      ...taken.map((file) => ({
+        id: `upload-${(next.current += 1)}`,
+        name: file.name,
+        bytes: file.size,
+        progress: 0,
+      })),
+    ]);
+
+  const running = uploads.filter(
+    (upload) => upload.bytes <= uploadLimit && upload.progress < 100,
+  ).length;
+
+  // Stands in for a real upload: nothing leaves the page.
+  useEffect(() => {
+    if (running === 0) return;
+    const timer = window.setInterval(
+      () =>
+        setUploads((current) =>
+          current.map((upload) =>
+            upload.bytes <= uploadLimit && upload.progress < 100
+              ? { ...upload, progress: Math.min(100, upload.progress + 12) }
+              : upload,
+          ),
+        ),
+      220,
+    );
+    return () => window.clearInterval(timer);
+  }, [running]);
+
+  const files: UploadPanelFile[] = uploads.map((upload) => {
+    const refused = upload.bytes > uploadLimit;
+    const stored = !refused && upload.progress >= 100;
+    return {
+      id: upload.id,
+      name: upload.name,
+      evidence: [
+        { label: "size", value: formatBytes(upload.bytes) },
+        {
+          label: "type",
+          value: (upload.name.split(".").pop() ?? "file").toLowerCase(),
+        },
+        { label: "to", value: "/uploads" },
+      ],
+      state: refused ? "refused" : stored ? "stored" : "running",
+      status: refused
+        ? "Refused · over 50 MB"
+        : stored
+          ? "Stored"
+          : `${upload.progress}% · uploading`,
+      progress: upload.progress,
+    };
+  });
+  const stored = files.filter((file) => file.state === "stored").length;
+  const refused = files.filter((file) => file.state === "refused").length;
+
+  return (
+    <UploadPanel
+      className="max-w-md"
+      listClassName="max-h-64"
+      title="Upload files"
+      constraints="≤ 50 MB each · any type"
+      headline={
+        files.length === 0
+          ? "Drop your files here"
+          : running > 0
+            ? `Uploading ${running} of ${files.length}`
+            : `${stored} stored${refused > 0 ? `, ${refused} refused` : ""}`
+      }
+      detail={
+        files.length === 0
+          ? "This demo keeps everything on the page."
+          : undefined
+      }
+      files={files}
+      onFiles={add}
+      onRemove={(id) =>
+        setUploads((current) => current.filter((upload) => upload.id !== id))
+      }
+      onClearFinished={() =>
+        setUploads((current) =>
+          current.filter(
+            (upload) => upload.bytes <= uploadLimit && upload.progress < 100,
+          ),
+        )
+      }
+      summary={`${files.length} ${files.length === 1 ? "file" : "files"} · ${formatBytes(uploads.reduce((sum, upload) => sum + upload.bytes, 0))} total`}
+      actions={
+        <Button
+          density="compact"
+          onClick={() =>
+            add([
+              { name: "October report.pdf", size: 1.8e6 },
+              { name: "Grimoire draft.docx", size: 640e3 },
+              { name: "site-footage.mov", size: 72e6 },
+            ])
+          }
+        >
+          Try it
+        </Button>
+      }
     />
   );
 }

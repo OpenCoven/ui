@@ -4,6 +4,7 @@ export * from "./blocks/notification-panel";
 export * from "./blocks/run-rail";
 export * from "./blocks/session-header";
 export * from "./blocks/transcript-turn";
+export * from "./blocks/upload-panel";
 
 export * from "./components/activity-item";
 export * from "./components/attachment-chip";
@@ -14,6 +15,7 @@ export * from "./components/command-receipt";
 export * from "./components/completion-palette";
 export * from "./components/connection-status";
 export * from "./components/context-meter";
+export * from "./components/dropzone";
 export * from "./components/empty-state";
 export * from "./components/error-state";
 export * from "./components/failure-surface";
