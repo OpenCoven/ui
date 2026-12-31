@@ -84,8 +84,8 @@ const assertions = [
     "presence is independent from primary",
     tokens.includes("--presence: var(--oc-presence)") &&
       tokens.includes("--primary: var(--oc-action)") &&
-      tokens.includes("--oc-presence: #b991ff") &&
-      tokens.includes("--oc-action: #8e3dff"),
+      tokens.includes("--oc-presence: #9386d0") &&
+      tokens.includes("--oc-action: #9386d0"),
   ],
   [
     "one exact radius scale is defined",

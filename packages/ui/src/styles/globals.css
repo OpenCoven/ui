@@ -63,7 +63,8 @@
 :root {
   color-scheme: light;
 
-  /* OpenCoven/brand web profile v1.0.0, pinned to 798e2f5f2f1a69f5d156ccc0a9aafc4f7da55fc8. */
+  /* OpenCoven/brand web profile v1.0.0, pinned to 798e2f5f2f1a69f5d156ccc0a9aafc4f7da55fc8.
+     Action, focus and presence differ on purpose: Coven Lavender replaces the profile's violet. */
   --oc-bg: #fcfafe;
   --oc-surface-1: #ffffff;
   --oc-surface-2: #f6f0fa;
@@ -73,11 +74,11 @@
   --oc-text-subtle: #74667e;
   --oc-border: #d8cce0;
   --oc-border-strong: #b9a8c4;
-  --oc-action: #7a22ee;
-  --oc-action-hover: #6410cc;
+  --oc-action: #6859ac;
+  --oc-action-hover: color-mix(in oklch, var(--oc-action) 88%, black);
   --oc-on-action: #ffffff;
-  --oc-focus: #6e19da;
-  --oc-presence: #5e2a8a;
+  --oc-focus: #6859ac;
+  --oc-presence: #6859ac;
   --oc-on-presence: #ffffff;
   --oc-success-bg: #e7f6ec;
   --oc-success-text: #17683a;
@@ -165,11 +166,11 @@
   --oc-text-subtle: #a998b5;
   --oc-border: #3b3146;
   --oc-border-strong: #5b4b69;
-  --oc-action: #8e3dff;
-  --oc-action-hover: #7a22ee;
-  --oc-on-action: #ffffff;
-  --oc-focus: #c9a7ff;
-  --oc-presence: #b991ff;
+  --oc-action: #9386d0;
+  --oc-action-hover: color-mix(in oklch, var(--oc-action) 88%, white);
+  --oc-on-action: #050409;
+  --oc-focus: #9386d0;
+  --oc-presence: #9386d0;
   --oc-on-presence: #050409;
   --oc-success-bg: #11281b;
   --oc-success-text: #93e6b4;

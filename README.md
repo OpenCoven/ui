@@ -13,23 +13,24 @@ quietly drift back into copied HTML.
 
 ## Foundation
 
-| Decision        | Value                                         |
-| --------------- | --------------------------------------------- |
-| Component base  | Base UI for new interactive primitives        |
-| shadcn style    | `base-nova`                                   |
-| Scaffold seed   | Zinc                                          |
-| Brand semantics | OpenCoven web profile `1.0.0`                 |
-| Action          | Coven Violet `#8e3dff` dark / `#7a22ee` light |
-| Presence        | `#b991ff` dark / `#5e2a8a` light              |
-| Density         | `default` and explicit `compact` variants     |
-| Language        | Strict TypeScript                             |
-| Styling         | Tailwind CSS 4 and CSS custom properties      |
-| Icons           | Lucide by default, Phosphor in Cave           |
-| Distribution    | `@opencoven/ui` package and shadcn registry   |
+| Decision        | Value                                           |
+| --------------- | ----------------------------------------------- |
+| Component base  | Base UI for new interactive primitives          |
+| shadcn style    | `base-nova`                                     |
+| Scaffold seed   | Zinc                                            |
+| Brand semantics | OpenCoven web profile `1.0.0`                   |
+| Action          | Coven Lavender `#9386d0` dark / `#6859ac` light |
+| Presence        | `#9386d0` dark / `#6859ac` light                |
+| Density         | `default` and explicit `compact` variants       |
+| Language        | Strict TypeScript                               |
+| Styling         | Tailwind CSS 4 and CSS custom properties        |
+| Icons           | Lucide by default, Phosphor in Cave             |
+| Distribution    | `@opencoven/ui` package and shadcn registry     |
 
 Zinc supplies scaffold structure only. The package's colors and display/reading/mono font roles,
 and the 4/8/12/16/24/32/48/64/96px spacing scale map to the pinned canonical
-brand profile. Package fonts use its local/system fallback stacks without
+brand profile. The accent is the one exception: Coven Lavender replaces the profile's
+violet for action, focus, and presence. Package fonts use its local/system fallback stacks without
 bundled font files or third-party font requests. Components consume semantic tokens such
 as `background`, `card`, `presence`, `success`, and the canonical
 `tool-read`/`tool-write`/`tool-exec`/`tool-net` mappings.
