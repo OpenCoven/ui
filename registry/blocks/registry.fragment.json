@@ -154,6 +154,31 @@
         "states": ["empty", "uploading", "stored", "refused"],
         "upload": "host-supplied"
       }
+    },
+    {
+      "name": "assistant-panel",
+      "type": "registry:block",
+      "title": "Assistant panel",
+      "description": "A question field, the sources the assistant may read, and a place for the answer. The host answers; the panel asks and shows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "source-confluence",
+        "button",
+        "textarea",
+        "icon-provider",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/assistant-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/assistant-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["empty", "ready", "no sources", "working", "answered"],
+        "answers": "host-supplied"
+      }
     }
   ]
 }

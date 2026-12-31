@@ -59,6 +59,9 @@ import {
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DropzoneExample,
+  AnswerLedgerExample,
+  AssistantPanelExample,
+  SourceConfluenceExample,
   DisclosureExample,
   FanHoverExample,
   SimpleGraphExample,
@@ -419,6 +422,15 @@ function useSpecimens() {
         preview: <DropzoneExample />,
       },
       {
+        id: "source-confluence",
+        title: "Source confluence",
+        group: "Composer",
+        description:
+          "Lines from each source the assistant may read, meeting at the question.",
+        states: "all on, some off, none on, working",
+        preview: <SourceConfluenceExample />,
+      },
+      {
         id: "summoning-altar",
         title: "Summoning altar",
         group: "Composer",
@@ -462,6 +474,15 @@ function useSpecimens() {
           "One notification as a claim with its evidence: what happened, where from, and whether it is settled.",
         states: "unread, read, open, settled",
         preview: <NotificationItemExample />,
+      },
+      {
+        id: "answer-ledger",
+        title: "Answer ledger",
+        group: "Run rail",
+        description:
+          "An answer as a claim with its evidence, its scope, and whether it was accepted.",
+        states: "arriving, open, accepted, unsupported",
+        preview: <AnswerLedgerExample />,
       },
       {
         id: "browser-window",
@@ -700,6 +721,15 @@ function useSpecimens() {
           "A dropzone and the files it has taken, each with its evidence and state.",
         states: "empty, uploading, stored, refused",
         preview: <UploadPanelExample />,
+      },
+      {
+        id: "assistant-panel",
+        title: "Assistant panel",
+        group: "Blocks",
+        description:
+          "A question, the sources it may be answered from, and the answer with its evidence.",
+        states: "empty, ready, no sources, working, answered, accepted",
+        preview: <AssistantPanelExample />,
       },
       {
         id: "notification-panel",
