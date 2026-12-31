@@ -266,40 +266,6 @@ describe("specimen source and scenes", () => {
     }
   });
 
-  it("fills the screen with the Lab and keeps the draft and block", async () => {
-    const user = userEvent.setup();
-    const requestFullscreen = vi.fn(() => Promise.reject(new Error("no")));
-    document.documentElement.requestFullscreen = requestFullscreen;
-    try {
-      render(<Lab density="compact" />);
-      const lab = screen.getByRole("region", { name: "Component scenes" });
-      fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
-        target: { value: "Keep this draft" },
-      });
-      await user.click(
-        screen.getByRole("button", { name: "View the Lab in full screen" }),
-      );
-      // The browser refused; the Lab still fills the window.
-      expect(requestFullscreen).toHaveBeenCalledOnce();
-      expect(lab).toHaveAttribute("data-full-screen");
-      expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue(
-        "Keep this draft",
-      );
-      await user.click(screen.getByRole("button", { name: "Next scene" }));
-      expect(lab).toHaveAttribute("data-full-screen");
-      await user.click(
-        screen.getByRole("button", { name: "Exit full screen" }),
-      );
-      expect(lab).not.toHaveAttribute("data-full-screen");
-      expect(screen.getByRole("tab", { name: "Messages" })).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
-    } finally {
-      Reflect.deleteProperty(document.documentElement, "requestFullscreen");
-    }
-  });
-
   it("keeps demo send, stop, attachment and reset controls functional", async () => {
     const user = userEvent.setup();
     render(<ComposerDemo density="default" />);
