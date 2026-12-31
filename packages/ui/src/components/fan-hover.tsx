@@ -216,7 +216,16 @@ function FanHover({
                 if (focused === item.id) update(pointed, null);
               }}
               onKeyDown={(event) => {
-                if (event.key === "Escape") update(null, null);
+                // Only claim Escape while a deck is open, so a host (such as
+                // full screen) still gets the next press.
+                if (
+                  event.key === "Escape" &&
+                  active !== null &&
+                  !event.defaultPrevented
+                ) {
+                  event.preventDefault();
+                  update(null, null);
+                }
               }}
               onClick={(event) => handleClick(event, item.id)}
             >

@@ -59,8 +59,11 @@ it("returns to the focused deck when the pointer leaves another", () => {
   expect(deck(/One/)).toHaveAttribute("data-state", "closed");
   fireEvent.pointerLeave(deck(/Two/), pointer("mouse"));
   expect(deck(/One/)).toHaveAttribute("data-state", "open");
-  fireEvent.keyDown(deck(/One/), { key: "Escape" });
+  // The first Escape closes the deck and is claimed; the next is left for
+  // the host, such as full screen.
+  expect(fireEvent.keyDown(deck(/One/), { key: "Escape" })).toBe(false);
   expect(deck(/One/)).toHaveAttribute("data-state", "closed");
+  expect(fireEvent.keyDown(deck(/One/), { key: "Escape" })).toBe(true);
   expect(onActiveChange.mock.calls).toEqual([
     ["one"],
     ["two"],
