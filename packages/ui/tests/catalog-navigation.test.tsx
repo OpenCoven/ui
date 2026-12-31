@@ -132,6 +132,7 @@ describe("catalog navigation", () => {
         screen.getAllByRole("button", { name: /^View .+ in full screen$/ }),
       ).toHaveLength(1);
     }
+    // One render per page, so the time grows with the library.
   }, 20_000);
 
   it("leads each page with a trail back to its group and the library", () => {
