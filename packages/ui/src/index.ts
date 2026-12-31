@@ -26,6 +26,7 @@ export * from "./components/failure-surface";
 export * from "./components/familiar-profile-card";
 export * from "./components/metric-display";
 export * from "./components/notification-item";
+export * from "./components/particle-scroll";
 export * from "./components/particle-select";
 export * from "./components/mode-switch";
 export * from "./components/plan-row";

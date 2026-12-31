@@ -61,6 +61,7 @@ import {
   NotificationItem,
   NotificationPanel,
   type NotificationPanelItem,
+  ParticleScroll,
   ParticleSelect,
   PlanRow,
   Progress,
@@ -1997,5 +1998,45 @@ export function CommandMenuExample() {
         setRan(undefined);
       }}
     />
+  );
+}
+
+const scrollNotes = [
+  ["Nova", "Opened the launch thread and assigned the three open reviews."],
+  ["Sage", "Linked the pricing notes to the onboarding spec, revision 14."],
+  [
+    "Cody",
+    "Fixed the mobile portal layout. The pull request is waiting on review.",
+  ],
+  ["Salem", "Checked the upload boundary. Nothing leaves the project root."],
+  ["Thoth", "Read the consumer test output and found one stale snapshot."],
+  [
+    "Lucian",
+    "Redrew the dropzone door as an arch so it stops reading as a garage.",
+  ],
+  ["Echo", "Filed the week's decisions under the launch record."],
+  ["Astra", "Moved the payments review ahead of the portal fix."],
+  ["Charm", "Rewrote the empty states to say what can be added."],
+  ["Kitty", "Added the missing focus outline to the tab panel."],
+];
+
+export function ParticleScrollExample() {
+  return (
+    <ParticleScroll
+      label="This week"
+      className="h-72 w-full max-w-md rounded-md border border-border bg-card"
+    >
+      <ul className="m-0 list-none p-0">
+        {scrollNotes.map(([name, note]) => (
+          <li
+            key={name}
+            className="border-b border-border px-4 py-3 text-sm last:border-b-0"
+          >
+            <span className="font-medium">{name}</span>
+            <span className="mt-0.5 block text-muted-foreground">{note}</span>
+          </li>
+        ))}
+      </ul>
+    </ParticleScroll>
   );
 }

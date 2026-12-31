@@ -59,6 +59,7 @@ import {
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DropzoneExample,
+  ParticleScrollExample,
   CommandMenuExample,
   ParticleSelectExample,
   AnswerLedgerExample,
@@ -350,6 +351,15 @@ function useSpecimens() {
           "Choose one option from a menu that assembles out of small squares.",
         states: "closed, open, selected, disabled, particles off",
         preview: <ParticleSelectExample />,
+      },
+      {
+        id: "particle-scroll",
+        title: "Particle scroll",
+        group: "Foundations",
+        description:
+          "A scrolling area whose lower edge breaks into grains while more lies below.",
+        states: "more below, scrolling, at the end",
+        preview: <ParticleScrollExample />,
       },
       {
         id: "checkbox",

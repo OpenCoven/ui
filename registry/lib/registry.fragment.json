@@ -40,6 +40,19 @@
           "target": "@lib/particle-burst.ts"
         }
       ]
+    },
+    {
+      "name": "particle-dissolve",
+      "type": "registry:lib",
+      "title": "Particle dissolve",
+      "description": "Covers a canvas with grains in its text colour, sparse at the top and solid at the bottom.",
+      "files": [
+        {
+          "path": "../../packages/ui/src/lib/particle-dissolve.ts",
+          "type": "registry:lib",
+          "target": "@lib/particle-dissolve.ts"
+        }
+      ]
     }
   ]
 }

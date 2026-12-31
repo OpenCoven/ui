@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "particle-dissolve",
+  "title": "Particle dissolve",
+  "description": "Covers a canvas with grains in its text colour, sparse at the top and solid at the bottom.",
+  "files": [
+    {
+      "path": "packages/ui/src/lib/particle-dissolve.ts",
+      "content": "type ParticleDissolveOptions = {\n  /** From 0 to 1: how much of the band is eaten away. 0 draws nothing. */\n  strength: number;\n  /** Shifts the grains, so they move as the content scrolls. */\n  offset?: number;\n  /** Side of one grain, in CSS pixels. Not less than 2. */\n  grain?: number;\n  /** Colour of the loose grains below the edge. Left out, none are drawn. */\n  ink?: string;\n};\n\n/** A repeatable value from 0 to 1 for one cell of the grid. */\nfunction cell(x: number, y: number) {\n  let mixed = Math.imul(x, 374761393) ^ Math.imul(y, 668265263);\n  mixed = Math.imul(mixed ^ (mixed >>> 13), 1274126177);\n  return ((mixed ^ (mixed >>> 16)) >>> 0) / 4294967296;\n}\n\n/**\n * Covers the canvas with grains in its own text colour, few at the top and\n * all at the bottom, so whatever sits beneath appears to break into grains.\n * Draws nothing when the canvas cannot be drawn on.\n */\nfunction particleDissolve(\n  canvas: HTMLCanvasElement,\n  { strength, offset = 0, grain = 2, ink }: ParticleDissolveOptions,\n) {\n  const box = canvas.getBoundingClientRect();\n  let context: CanvasRenderingContext2D | null;\n  try {\n    context = canvas.getContext(\"2d\");\n  } catch {\n    return;\n  }\n  if (!context || box.width === 0 || box.height === 0) return;\n\n  const ratio = window.devicePixelRatio || 1;\n  canvas.width = Math.round(box.width * ratio);\n  canvas.height = Math.round(box.height * ratio);\n  context.setTransform(ratio, 0, 0, ratio, 0, 0);\n  context.clearRect(0, 0, box.width, box.height);\n\n  const amount = Math.max(0, Math.min(1, strength));\n  if (amount === 0) return;\n  const size = Math.max(2, grain);\n  const columns = Math.ceil(box.width / size);\n  const rows = Math.ceil(box.height / size);\n  const shift = Math.round(offset / size);\n  const surface = getComputedStyle(canvas).color;\n\n  for (let row = 0; row < rows; row += 1) {\n    // Sparse at the top of the band, solid at the bottom.\n    const depth = ((row + 1) / rows) ** 1.6 * amount;\n    for (let column = 0; column < columns; column += 1) {\n      const chance = cell(column, row + shift);\n      if (chance < depth) {\n        context.fillStyle = surface;\n        context.fillRect(column * size, row * size, size, size);\n        // A few loose grains of the content's colour, lower down.\n        if (ink && depth > 0.35 && cell(column + 7919, row + shift) < 0.05) {\n          context.globalAlpha = 0.5 * (1 - depth);\n          context.fillStyle = ink;\n          context.fillRect(column * size, row * size, size, size);\n          context.globalAlpha = 1;\n        }\n      }\n    }\n  }\n}\n\nexport { particleDissolve, type ParticleDissolveOptions };\n",
+      "type": "registry:lib",
+      "target": "@lib/particle-dissolve.ts"
+    }
+  ],
+  "type": "registry:lib"
+}
