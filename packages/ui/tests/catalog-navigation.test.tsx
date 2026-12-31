@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 34;
+const total = 36;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -325,7 +325,7 @@ describe("catalog navigation", () => {
     const linked: [string, string][] = [];
     for (const id of ids) {
       open(id);
-      // A class lookup: a role query on all 34 pages outruns the time limit.
+      // A class lookup: a role query on all 36 pages outruns the time limit.
       const link = container.querySelector("a.specimen-lab-link");
       if (link) {
         expect(link).toHaveTextContent("Open in Lab");
@@ -403,9 +403,9 @@ describe("catalog navigation", () => {
     for (const [name, count] of [
       ["Get started", 1],
       ["Composer", 6],
-      ["Run rail", 14],
+      ["Run rail", 15],
       ["Foundations", 8],
-      ["Blocks", 5],
+      ["Blocks", 6],
       ["Showcase", 1],
     ] as const) {
       expect(

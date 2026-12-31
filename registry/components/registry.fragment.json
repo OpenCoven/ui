@@ -727,6 +727,23 @@
         "tiers": [1, 2, 3],
         "maxSourcesDrawn": 5
       }
+    },
+    {
+      "name": "notification-item",
+      "type": "registry:component",
+      "title": "Notification item",
+      "description": "One notification as a claim with its evidence: what happened, where it came from, and whether it has been acted on.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/notification-item.tsx",
+          "type": "registry:component",
+          "target": "@components/notification-item.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["unread", "read", "open", "settled"]
+      }
     }
   ]
 }

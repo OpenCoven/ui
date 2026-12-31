@@ -1,5 +1,6 @@
 export * from "./blocks/composer";
 export * from "./blocks/developer-surface";
+export * from "./blocks/notification-panel";
 export * from "./blocks/run-rail";
 export * from "./blocks/session-header";
 export * from "./blocks/transcript-turn";
@@ -18,6 +19,7 @@ export * from "./components/error-state";
 export * from "./components/failure-surface";
 export * from "./components/familiar-profile-card";
 export * from "./components/metric-display";
+export * from "./components/notification-item";
 export * from "./components/mode-switch";
 export * from "./components/plan-row";
 export * from "./components/resource-row";
