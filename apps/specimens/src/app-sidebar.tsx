@@ -110,6 +110,9 @@ function AppSidebar({
               if (event.nativeEvent.isComposing) return;
               if (event.key === "Escape" && query) {
                 event.preventDefault();
+                // Clearing is the whole of this press: keep it from also
+                // dismissing the sheet the rail sits in on small screens.
+                event.stopPropagation();
                 clearSearch();
               }
               if (event.key === "Enter" && isSearching && firstMatch) {
