@@ -9,6 +9,7 @@ import {
   RotateCw,
 } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -125,6 +126,7 @@ function BrowserWindow({
   onMouseLeave,
   onFocusCapture,
   onBlurCapture,
+  ref: forwardedRef,
   ...props
 }: BrowserWindowProps) {
   const single = children !== undefined;
@@ -149,6 +151,16 @@ function BrowserWindow({
   );
 
   const root = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  // A consumer's ref must not replace ours, or the off-screen pause is lost.
+  const setRoot = useCallback(
+    (node: HTMLDivElement | null) => {
+      root.current = node;
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
   const notifyPageChange = useRef(onPageChange);
   useEffect(() => {
     notifyPageChange.current = onPageChange;
@@ -205,7 +217,8 @@ function BrowserWindow({
 
   return (
     <div
-      ref={root}
+      {...props}
+      ref={setRoot}
       role="group"
       aria-label={label}
       data-slot="browser-window"
@@ -224,17 +237,18 @@ function BrowserWindow({
         onMouseLeave?.(event);
         setHovered(false);
       }}
+      // Focus inside the page pauses it, so content never changes under a
+      // keyboard user. Focus on the toolbar does not, or Resume could not work.
       onFocusCapture={(event) => {
         onFocusCapture?.(event);
-        setFocused(true);
+        setFocused(viewport.current?.contains(event.target) ?? false);
       }}
       onBlurCapture={(event) => {
         onBlurCapture?.(event);
-        if (!event.currentTarget.contains(event.relatedTarget)) {
+        if (!viewport.current?.contains(event.relatedTarget)) {
           setFocused(false);
         }
       }}
-      {...props}
     >
       {chrome === "tabs" && count > 0 && (
         <div
@@ -263,7 +277,7 @@ function BrowserWindow({
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 @md:grid-cols-[minmax(7rem,1fr)_minmax(0,2fr)_minmax(7rem,1fr)] @md:gap-3"
       >
         <div className="flex items-center gap-3">
-          <div aria-hidden="true" className="flex shrink-0 gap-1.5">
+          <div aria-hidden="true" className="hidden shrink-0 gap-1.5 @xs:flex">
             {dotTone[dots].map((tone, position) => (
               <span
                 key={position}
@@ -272,7 +286,7 @@ function BrowserWindow({
             ))}
           </div>
           {controls && (
-            <div className="hidden items-center @sm:flex">
+            <div className="flex items-center">
               <Button
                 type="button"
                 variant="ghost"
@@ -342,6 +356,7 @@ function BrowserWindow({
       </div>
 
       <div
+        ref={viewport}
         data-slot="browser-window-viewport"
         className={cn(
           "relative isolate overflow-hidden bg-background text-foreground",
