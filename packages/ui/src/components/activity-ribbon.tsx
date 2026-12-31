@@ -346,7 +346,7 @@ function ActivityRibbon({
               <Slider.Thumb
                 getAriaLabel={() => label}
                 getAriaValueText={() => describe(data[kept]!)}
-                className="top-1/2 h-[calc(100%+1.5rem)] w-6 rounded-full outline-none has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                className="top-1/2 h-[calc(100%+1.5rem)] w-6 rounded-full has-focus-visible:outline-2 has-focus-visible:outline-ring"
               />
             </Slider.Track>
           </Slider.Control>

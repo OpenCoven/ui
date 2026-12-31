@@ -364,7 +364,7 @@ function FoldSend({
         aria-label={pending ? pendingLabel : shown}
         onClick={send}
         className={cn(
-          "group/fold-send relative isolate inline-grid max-w-full cursor-pointer place-items-center rounded-[var(--radius-control,var(--radius-2))] border-0 bg-transparent font-medium whitespace-nowrap outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default",
+          "group/fold-send relative isolate inline-grid max-w-full cursor-pointer place-items-center rounded-[var(--radius-control,var(--radius-2))] border-0 bg-transparent font-medium whitespace-nowrap select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default",
           variant === "primary"
             ? "text-primary-foreground"
             : "text-accent-foreground",

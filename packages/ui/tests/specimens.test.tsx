@@ -258,11 +258,10 @@ describe("specimen source and scenes", () => {
   });
 
   it("keeps the Gallery's decks pointing at the Gallery scene", async () => {
-    const user = userEvent.setup();
-    render(<Lab density="compact" />);
-    await user.click(screen.getByRole("button", { name: "Previous scene" }));
+    openLab("#gallery");
+    const gallery = await block("Gallery");
     const decks = within(
-      screen.getByRole("list", { name: "Collections" }),
+      within(gallery).getByRole("list", { name: "Collections" }),
     ).getAllByRole("link");
     expect(decks.length).toBeGreaterThan(0);
     for (const deck of decks) expect(deck).toHaveAttribute("href", "#gallery");

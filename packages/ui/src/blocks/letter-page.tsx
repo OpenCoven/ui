@@ -125,7 +125,7 @@ function LetterPage({
             readOnly={sending}
             placeholder={bodyPlaceholder}
             onChange={(event) => setBody(event.target.value)}
-            className="mt-5 block w-full resize-y rounded-sm border-0 bg-[repeating-linear-gradient(transparent_0_calc(2rem-1px),var(--border)_calc(2rem-1px)_2rem)] bg-local p-0 text-base leading-8 text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring"
+            className="mt-5 block w-full resize-y rounded-sm border-0 bg-[repeating-linear-gradient(transparent_0_calc(2rem-1px),var(--border)_calc(2rem-1px)_2rem)] bg-local p-0 text-base leading-8 text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring"
           />
           <footer className="mt-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-3">
             <p

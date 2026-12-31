@@ -287,7 +287,7 @@ function FuseButton({
           if (!document.hidden) light();
         }}
         className={cn(
-          "relative inline-grid max-w-full cursor-pointer touch-manipulation place-items-center rounded-[var(--radius-control,var(--radius-2))] border border-input bg-accent font-medium whitespace-nowrap text-accent-foreground transition-[border-color,scale] duration-150 outline-none select-none hover:border-[var(--oc-border-strong)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100",
+          "relative inline-grid max-w-full cursor-pointer touch-manipulation place-items-center rounded-[var(--radius-control,var(--radius-2))] border border-input bg-accent font-medium whitespace-nowrap text-accent-foreground transition-[border-color,scale] duration-150 select-none hover:border-[var(--oc-border-strong)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100",
           sizes[size],
           className,
         )}

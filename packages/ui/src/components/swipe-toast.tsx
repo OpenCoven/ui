@@ -133,7 +133,7 @@ function SwipeToast({
           aria-label={label}
           data-slot="swipe-toast-region"
           className={cn(
-            "fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-[22rem] outline-none sm:start-auto sm:end-6 sm:bottom-6 sm:w-[22rem]",
+            "fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-[22rem] outline-hidden sm:start-auto sm:end-6 sm:bottom-6 sm:w-[22rem]",
             className,
           )}
         >

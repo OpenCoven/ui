@@ -326,7 +326,7 @@ function VoicePill({
           end("cancelled");
         }}
         className={cn(
-          "group/voice-pill relative isolate grid shrink-0 cursor-pointer touch-none place-items-center rounded-full border-0 bg-transparent text-accent-foreground outline-none select-none after:absolute after:-inset-1 disabled:pointer-events-none disabled:opacity-50",
+          "group/voice-pill relative isolate grid shrink-0 cursor-pointer touch-none place-items-center rounded-full border-0 bg-transparent text-accent-foreground outline-hidden select-none after:absolute after:-inset-1 disabled:pointer-events-none disabled:opacity-50",
           open && "z-10",
           sizes[size],
           className,

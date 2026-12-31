@@ -336,7 +336,7 @@ function TrimRange({
                     index={index}
                     getAriaLabel={() => name}
                     getAriaValueText={(_, seconds) => clock(seconds, digits)}
-                    className="group/grip h-full w-0 outline-none has-focus-visible:[&>span>span]:outline-2 has-focus-visible:[&>span>span]:outline-offset-2 has-focus-visible:[&>span>span]:outline-ring"
+                    className="group/grip h-full w-0 has-focus-visible:[&>span>span]:outline-2 has-focus-visible:[&>span>span]:outline-offset-2 has-focus-visible:[&>span>span]:outline-ring"
                   >
                     <Grip end={index === 1} />
                   </Slider.Thumb>

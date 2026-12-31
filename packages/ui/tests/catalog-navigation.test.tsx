@@ -115,8 +115,8 @@ describe("catalog navigation", () => {
     expect(document.title).not.toMatch(/Session header|Mode switch/);
   });
 
-  // Renders all 30 pages in turn: about 1.5 s alone, but past the 5 s default
-  // when the machine or CI runner is busy. The limit is the test's, not a page's.
+  // Renders every page in turn, so the time grows with the library: 59 pages
+  // took 5.9 s on the GitHub runner. The limit is the test's, not a page's.
   it("gives every component a page with one full screen control", () => {
     const { container } = render(<App />);
     const ids = [
@@ -132,7 +132,6 @@ describe("catalog navigation", () => {
         screen.getAllByRole("button", { name: /^View .+ in full screen$/ }),
       ).toHaveLength(1);
     }
-    // One render per page, so the time grows with the library.
   }, 20_000);
 
   it("leads each page with a trail back to its group and the library", () => {
@@ -571,11 +570,14 @@ describe("catalog navigation", () => {
   });
 
   it("takes a collapsed rail out of the tab order", () => {
-    window.history.replaceState(null, "", "/lab");
     const { container } = render(<App />);
     const rail = container.querySelector('[data-slot="sidebar-container"]');
+    const toggle = () =>
+      fireEvent.click(screen.getAllByRole("button", { name: /sidebar/i })[0]!);
+    expect(rail).not.toHaveAttribute("inert");
+    toggle();
     expect(rail).toHaveAttribute("inert");
-    fireEvent.click(screen.getAllByRole("button", { name: /sidebar/i })[0]!);
+    toggle();
     expect(rail).not.toHaveAttribute("inert");
   });
 

@@ -316,7 +316,7 @@ function RubberSegment<Value extends string>({
           data-segment=""
           className={cn(
             item,
-            "cursor-pointer border-0 bg-transparent text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring data-checked:cursor-grab data-disabled:cursor-default data-disabled:opacity-50 motion-reduce:transition-none in-data-held:cursor-grabbing",
+            "cursor-pointer border-0 bg-transparent text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring data-checked:cursor-grab data-disabled:cursor-default data-disabled:opacity-50 motion-reduce:transition-none in-data-held:cursor-grabbing",
             !ready && "data-checked:text-foreground data-checked:underline",
           )}
         >

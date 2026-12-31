@@ -1047,9 +1047,25 @@ function useLocationHash() {
   const positions = useRef(new Map<string, number>());
 
   useEffect(() => {
-    const onHashChange = () => setHash(window.location.hash.slice(1));
+    let current = window.location.hash.slice(1);
+    const onScroll = () => {
+      positions.current.set(current, document.documentElement.scrollTop);
+    };
+    const onPopState = () => {
+      traversing.current = true;
+    };
+    const onHashChange = () => {
+      current = window.location.hash.slice(1);
+      setHash(current);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, []);
 
   /** Where to scroll for the page just opened: a saved place, or the top. */
@@ -1098,7 +1114,8 @@ function App() {
     title: group,
     items: matches.filter((specimen) => specimen.group === group),
   }));
-  const hash = useLocationHash();
+  const { hash, takeScroll } = useLocationHash();
+  const firstPage = useRef(true);
   const overviewId = isLab ? "lab-overview" : "library-overview";
   const scene = isLab ? labScenes.find(({ id }) => id === hash) : undefined;
   const pageIndex = isLab
@@ -1181,7 +1198,21 @@ function App() {
       document.getElementById(hash)?.scrollIntoView?.({ block: "start" });
       return;
     }
-  }, [hash, isGroupLink, isKnownHash]);
+    // Each page opens at its top, as a new document would, unless the
+    // reader came back with Back or Forward.
+    const top = takeScroll(hash);
+    document.documentElement.scrollTop = top;
+    // The followed link has gone with the old page, so focus moves to the
+    // new page's heading. A first visit only does this when the address
+    // names a page.
+    if (first && !hash) return;
+    const heading = mainRef.current?.querySelector<HTMLElement>(
+      ".specimen-main__inner h1",
+    );
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, [hash, isGroupLink, isKnownHash, takeScroll]);
 
   useEffect(() => {
     if (!pageTitle) return;
