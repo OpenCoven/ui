@@ -621,6 +621,11 @@
 }
 
 @media (min-width: 48.01rem) and (max-height: 800px) {
+  /* The inset frame already spends 1rem of height on its margins. */
+  .specimen-app--lab .specimen-main__inner {
+    padding-block: 0.5rem;
+  }
+
   .specimen-app--lab .specimen-hero {
     display: flex;
     align-items: baseline;
