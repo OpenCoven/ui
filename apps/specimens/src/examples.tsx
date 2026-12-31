@@ -1,6 +1,12 @@
 import {
   BookOpen,
+  ChartNoAxesColumn,
   ClipboardList,
+  LayoutGrid,
+  Palette,
+  Settings,
+  SquarePen,
+  UserPlus,
   GitCommitHorizontal,
   MessageCircle,
 } from "lucide-react";
@@ -25,6 +31,8 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  CommandMenu,
+  type CommandMenuItem,
   CommandReceipt,
   CompletionPalette,
   Composer,
@@ -1818,5 +1826,176 @@ export function ParticleSelectExample() {
         className="w-full"
       />
     </div>
+  );
+}
+
+const menuArt = {
+  bars: (
+    <svg viewBox="0 0 200 120" fill="none">
+      <path d="M16 104h168" className="stroke-border" />
+      {[36, 52, 44, 66, 76, 96].map((height, index) => (
+        <rect
+          key={index}
+          x={24 + index * 28}
+          y={104 - height}
+          width="16"
+          height={height}
+          className={index === 5 ? "fill-foreground" : "fill-foreground/20"}
+        />
+      ))}
+    </svg>
+  ),
+  page: (
+    <svg viewBox="0 0 200 120" fill="none" stroke="currentColor">
+      <rect x="62" y="14" width="76" height="94" rx="2" />
+      <path d="M76 34h48M76 46h30M76 58h40M76 70h22" strokeDasharray="2 3" />
+    </svg>
+  ),
+  theme: (
+    <svg viewBox="0 0 200 120" fill="none" stroke="currentColor">
+      <circle cx="100" cy="60" r="34" />
+      <path d="M100 26a34 34 0 0 0 0 68Z" className="fill-foreground/20" />
+    </svg>
+  ),
+  person: (
+    <svg viewBox="0 0 200 120" fill="none" stroke="currentColor">
+      <circle cx="100" cy="46" r="18" />
+      <path d="M64 104c4-20 18-30 36-30s32 10 36 30" />
+    </svg>
+  ),
+};
+
+const menuCommands: CommandMenuItem[] = [
+  {
+    id: "runs",
+    group: "Suggested",
+    label: "Open run report",
+    description: "What your familiars finished, week by week.",
+    icon: <ChartNoAxesColumn />,
+    shortcut: ["G", "R"],
+    actionLabel: "Open report",
+    preview: menuArt.bars,
+    facts: [
+      { label: "This week", value: "96 runs" },
+      { label: "Against last week", value: "+26%" },
+    ],
+    evidence: "src session ledger · finished runs only · as of today 09:00",
+  },
+  {
+    id: "session",
+    group: "Suggested",
+    label: "New session",
+    description: "Starts a blank session. You pick the familiar next.",
+    icon: <SquarePen />,
+    shortcut: ["C", "S"],
+    actionLabel: "Start session",
+    preview: menuArt.page,
+    evidence: "nothing runs until you send",
+  },
+  {
+    id: "theme",
+    group: "Suggested",
+    label: "Change theme",
+    description: "Light, dark, or whatever your computer is set to.",
+    icon: <Palette />,
+    opensMore: true,
+    actionLabel: "Choose theme",
+    preview: menuArt.theme,
+    evidence: "current · dark · applies to this device",
+  },
+  {
+    id: "summon",
+    group: "Suggested",
+    label: "Summon a familiar",
+    description: "Adds a familiar to this Coven with a lane of its own.",
+    icon: <UserPlus />,
+    shortcut: ["C", "F"],
+    actionLabel: "Begin summoning",
+    preview: menuArt.page,
+    evidence: "you review its identity before it joins",
+  },
+  {
+    id: "board",
+    group: "Go to",
+    label: "Board",
+    description: "Every task, with who holds it.",
+    icon: <LayoutGrid />,
+    shortcut: ["G", "B"],
+    actionLabel: "Go to Board",
+    preview: menuArt.page,
+  },
+  {
+    id: "library",
+    group: "Go to",
+    label: "Library",
+    description: "The documents your familiars may read.",
+    icon: <BookOpen />,
+    shortcut: ["G", "L"],
+    actionLabel: "Go to Library",
+    preview: menuArt.page,
+  },
+  {
+    id: "settings",
+    group: "Go to",
+    label: "Settings",
+    description: "Your account, your harnesses and your boundaries.",
+    icon: <Settings />,
+    shortcut: ["G", "S"],
+    actionLabel: "Open Settings",
+    preview: menuArt.page,
+  },
+  {
+    id: "nova",
+    group: "Familiars",
+    label: "Nova",
+    description: "Supreme",
+    initials: "No",
+    actionLabel: "View profile",
+    preview: menuArt.person,
+  },
+  {
+    id: "sage",
+    group: "Familiars",
+    label: "Sage",
+    description: "Weaver",
+    initials: "Sa",
+    actionLabel: "View profile",
+    preview: menuArt.person,
+  },
+  {
+    id: "cody",
+    group: "Familiars",
+    label: "Cody",
+    description: "Builder",
+    initials: "Co",
+    actionLabel: "View profile",
+    preview: menuArt.person,
+  },
+];
+
+export function CommandMenuExample() {
+  const [open, setOpen] = useState(true);
+  const [ran, setRan] = useState<string | undefined>();
+  if (!open)
+    return (
+      <div className="grid w-full max-w-3xl place-items-center gap-3 rounded-lg border border-border bg-popover p-10 text-sm text-muted-foreground">
+        Menu closed.
+        <Button onClick={() => setOpen(true)}>Open it again</Button>
+      </div>
+    );
+  return (
+    <CommandMenu
+      className="max-w-3xl"
+      items={menuCommands}
+      status={ran}
+      onQueryChange={() => setRan(undefined)}
+      onRun={(item) =>
+        setRan(`Ran · ${(item.actionLabel ?? item.label).toLowerCase()}`)
+      }
+      onClose={() => {
+        setOpen(false);
+        setRan(undefined);
+      }}
+    />
   );
 }

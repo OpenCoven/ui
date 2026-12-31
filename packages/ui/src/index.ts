@@ -5,6 +5,7 @@ export * from "./blocks/run-rail";
 export * from "./blocks/session-header";
 export * from "./blocks/transcript-turn";
 export * from "./blocks/assistant-panel";
+export * from "./blocks/command-menu";
 export * from "./blocks/upload-panel";
 
 export * from "./components/activity-item";

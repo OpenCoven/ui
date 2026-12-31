@@ -59,6 +59,7 @@ import {
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DropzoneExample,
+  CommandMenuExample,
   ParticleSelectExample,
   AnswerLedgerExample,
   AssistantPanelExample,
@@ -740,6 +741,15 @@ function useSpecimens() {
           "A question, the sources it may be answered from, and the answer with its evidence.",
         states: "empty, ready, no sources, working, answered, accepted",
         preview: <AssistantPanelExample />,
+      },
+      {
+        id: "command-menu",
+        title: "Command menu",
+        group: "Blocks",
+        description:
+          "Search and run commands by keyboard, with a preview of what each one does.",
+        states: "all, filtered, no match, ran, closed",
+        preview: <CommandMenuExample />,
       },
       {
         id: "notification-panel",

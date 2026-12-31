@@ -1357,6 +1357,34 @@
         ],
         "answers": "host-supplied"
       }
+    },
+    {
+      "name": "command-menu",
+      "type": "registry:block",
+      "title": "Command menu",
+      "description": "A search field over grouped commands, driven by the keyboard, with a preview that says what the active command does and where its figures come from.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/icon-provider",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/command-menu.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/command-menu.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "all",
+          "filtered",
+          "no match",
+          "ran"
+        ],
+        "commands": "host-supplied"
+      }
     }
   ]
 }

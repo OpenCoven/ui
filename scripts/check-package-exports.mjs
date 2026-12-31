@@ -56,6 +56,7 @@ const requiredExports = [
   "AnswerLedger",
   "SourceConfluence",
   "ParticleSelect",
+  "CommandMenu",
   "ConnectionStatus",
   "CommandReceipt",
   "ToolClassBadge",
