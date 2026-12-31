@@ -128,7 +128,7 @@ const lineTone: Record<BoundaryMapTone, string> = {
 const eyebrow = "text-[0.6875rem] font-semibold tracking-[0.12em] uppercase";
 const nodeGrid = "grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]";
 const focusRing =
-  "outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 // Forced colours drop backgrounds, so the selected part gets an outline.
 const pressedOutline =
   "forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:-outline-offset-4 forced-colors:aria-pressed:outline-[Highlight]";
@@ -136,6 +136,34 @@ const pressedOutline =
 const labelClearance = 12;
 
 const half = (value: number) => Math.round(value * 2) / 2;
+
+type Box = { left: number; top: number; right: number; bottom: number };
+
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** Whether the segment passes through the box (Liang-Barsky clipping). */
+function crosses(line: Line, box: Box) {
+  const dx = line.x2 - line.x1;
+  const dy = line.y2 - line.y1;
+  let enter = 0;
+  let leave = 1;
+  for (const [step, room] of [
+    [-dx, line.x1 - box.left],
+    [dx, box.right - line.x1],
+    [-dy, line.y1 - box.top],
+    [dy, box.bottom - line.y1],
+  ] as const) {
+    if (step === 0) {
+      if (room <= 0) return false;
+    } else if (step < 0) {
+      enter = Math.max(enter, room / step);
+    } else {
+      leave = Math.min(leave, room / step);
+    }
+  }
+  return enter < leave;
+}
 
 function BoundaryMap({
   label,
@@ -265,6 +293,45 @@ function BoundaryMap({
           : [startPoint, endPoint];
         next[id!] = { x1: first.x, y1: first.y, x2: second.x, y2: second.y };
       }
+      // A line or label that would sit on another node, or a label on another
+      // label, also sends every link back to the list.
+      if (next) {
+        const boxes = new Map<string, Box>();
+        for (const [key, element] of parts.current) {
+          if (!key.startsWith("node:")) continue;
+          const box = element.getBoundingClientRect();
+          boxes.set(key.slice(5), {
+            left: box.left - left,
+            top: box.top - top,
+            right: box.right - left,
+            bottom: box.bottom - top,
+          });
+        }
+        const labels: Box[] = [];
+        for (const [id, from, to] of ends) {
+          const line: Line = next[id!]!;
+          const text = parts.current.get(`link:${id}`)!.getBoundingClientRect();
+          const x = (line.x1 + line.x2) / 2;
+          const y = (line.y1 + line.y2) / 2;
+          const tag: Box = {
+            left: x - text.width / 2,
+            top: y - text.height / 2,
+            right: x + text.width / 2,
+            bottom: y + text.height / 2,
+          };
+          let clear = !labels.some((other) => overlaps(tag, other));
+          for (const [node, box] of boxes) {
+            if (!clear) break;
+            if (node === from || node === to) continue;
+            clear = !overlaps(tag, box) && !crosses(line, box);
+          }
+          if (!clear) {
+            next = null;
+            break;
+          }
+          labels.push(tag);
+        }
+      }
       const serialized = JSON.stringify(next);
       // Committed before the browser paints, so the list never flashes.
       flushSync(() =>
@@ -383,7 +450,15 @@ function BoundaryMap({
       )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.key === "Escape" && active !== null) select(null);
+        if (
+          event.key === "Escape" &&
+          active !== null &&
+          !event.defaultPrevented
+        ) {
+          // Marked handled so a host does not also act on the same press.
+          event.preventDefault();
+          select(null);
+        }
       }}
       {...props}
     >

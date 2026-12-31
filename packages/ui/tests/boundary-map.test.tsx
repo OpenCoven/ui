@@ -169,6 +169,78 @@ it("draws links on the map once each has room between its nodes", () => {
   expect(document.querySelector('[data-slot="boundary-map-lines"]')).toBeNull();
 });
 
+function measured() {
+  const observed = { resize: () => {} };
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        observed.resize = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  return observed;
+}
+const place = (element: HTMLElement, box: DOMRect) =>
+  vi.spyOn(element, "getBoundingClientRect").mockReturnValue(box);
+
+it("lists links again when a line would run through another node", () => {
+  const observed = measured();
+  render(map());
+  place(slot("stage"), new DOMRect(0, 0, 900, 300));
+  place(part(/^Agent/), new DOMRect(20, 50, 180, 60));
+  place(part(/^Workspace/), new DOMRect(700, 50, 180, 60));
+  const disk = place(part(/Disk/), new DOMRect(20, 200, 180, 60));
+  place(part(/Everything else/), new DOMRect(700, 200, 180, 60));
+  place(part(/^Mount/), new DOMRect(0, 0, 80, 24));
+
+  act(() => observed.resize());
+  expect(slot("stage")).toHaveAttribute("data-links", "drawn");
+
+  // Three in a row: the line from Agent to Workspace runs through Disk.
+  disk.mockReturnValue(new DOMRect(260, 50, 60, 60));
+  act(() => observed.resize());
+  expect(slot("stage")).toHaveAttribute("data-links", "listed");
+  expect(document.querySelector('[data-slot="boundary-map-lines"]')).toBeNull();
+
+  // The label alone on a node is enough, even when the line misses it.
+  disk.mockReturnValue(new DOMRect(420, 90, 60, 60));
+  act(() => observed.resize());
+  expect(slot("stage")).toHaveAttribute("data-links", "listed");
+});
+
+it("lists links again when two labels would share a midpoint", () => {
+  const observed = measured();
+  render(
+    map({
+      links: [
+        ...links,
+        { id: "copy", from: "workspace", to: "agent", label: "Copy" },
+      ],
+    }),
+  );
+  place(slot("stage"), new DOMRect(0, 0, 900, 300));
+  place(part(/^Agent/), new DOMRect(20, 50, 180, 60));
+  place(part(/^Workspace/), new DOMRect(700, 50, 180, 60));
+  place(part(/Disk/), new DOMRect(20, 200, 180, 60));
+  place(part(/Everything else/), new DOMRect(700, 200, 180, 60));
+  place(part(/^Mount/), new DOMRect(0, 0, 80, 24));
+  place(part(/^Copy/), new DOMRect(0, 0, 60, 24));
+
+  act(() => observed.resize());
+  expect(slot("stage")).toHaveAttribute("data-links", "listed");
+});
+
+it("marks Escape as handled only when it clears a selection", () => {
+  render(map());
+  expect(fireEvent.keyDown(part(/Disk/), { key: "Escape" })).toBe(true);
+  fireEvent.click(part(/Disk/));
+  expect(fireEvent.keyDown(part(/Disk/), { key: "Escape" })).toBe(false);
+  expect(part(/Disk/)).toHaveAttribute("aria-pressed", "false");
+});
+
 it("ignores links to missing nodes, parent loops, and unplaced zones", () => {
   render(
     <BoundaryMap
