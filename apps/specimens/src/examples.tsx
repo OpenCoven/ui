@@ -39,6 +39,9 @@ import {
   Input,
   MetricDisplay,
   ModeSwitch,
+  NotificationItem,
+  NotificationPanel,
+  type NotificationPanelItem,
   PlanRow,
   Progress,
   RangeInput,
@@ -1187,5 +1190,233 @@ export function SummoningAltarExample() {
         label={`${wordCount} words, ${sources} ${sources === 1 ? "source" : "sources"}, ${tierLabel} familiar, ${working ? "working" : "not sent"}`}
       />
     </div>
+  );
+}
+
+export function NotificationItemExample() {
+  return (
+    <div className="w-full rounded-md border border-border bg-card">
+      <NotificationItem
+        initials="MC"
+        title={
+          <>
+            <strong>Maya Chen</strong> mentioned you in{" "}
+            <strong>Q1 pricing</strong>
+          </>
+        }
+        quote="Can you check the yearly numbers before we send this?"
+        evidence={[
+          { label: "src", value: "thread · Q1 pricing" },
+          { label: "scope", value: "yearly figures" },
+        ]}
+        time="4 min"
+        status={{ label: "Reply pending" }}
+        unread
+      />
+      <NotificationItem
+        className="border-t border-border"
+        initials="JF"
+        system
+        title={
+          <>
+            <strong>Juno Freight</strong> paid invoice <strong>INV-2043</strong>
+          </>
+        }
+        evidence={[
+          { label: "src", value: "payment processor" },
+          { label: "ref", value: "INV-2043" },
+        ]}
+        time="1 h"
+        status={{ label: "Reconciled", settled: true }}
+      />
+    </div>
+  );
+}
+
+type DemoNotification = NotificationPanelItem & {
+  day: "Today" | "Yesterday";
+  mention?: boolean;
+  request?: boolean;
+};
+
+const demoNotifications: DemoNotification[] = [
+  {
+    id: "maya",
+    day: "Today",
+    mention: true,
+    initials: "MC",
+    title: (
+      <>
+        <strong>Maya Chen</strong> mentioned you in <strong>Q1 pricing</strong>
+      </>
+    ),
+    quote: "Can you check the yearly numbers before we send this?",
+    evidence: [
+      { label: "src", value: "thread · Q1 pricing" },
+      { label: "scope", value: "yearly figures" },
+    ],
+    time: "4 min",
+    status: { label: "Reply pending" },
+    unread: true,
+  },
+  {
+    id: "kofi",
+    day: "Today",
+    request: true,
+    initials: "KM",
+    title: (
+      <>
+        <strong>Kofi Mensah</strong> asked to join <strong>Payments</strong>
+      </>
+    ),
+    evidence: [
+      { label: "src", value: "access request" },
+      { label: "scope", value: "Payments workspace" },
+    ],
+    time: "26 min",
+    status: { label: "Awaiting your decision" },
+  },
+  {
+    id: "juno",
+    day: "Today",
+    initials: "JF",
+    system: true,
+    title: (
+      <>
+        <strong>Juno Freight</strong> paid invoice <strong>INV-2043</strong>
+      </>
+    ),
+    evidence: [
+      { label: "src", value: "payment processor" },
+      { label: "ref", value: "INV-2043" },
+    ],
+    time: "1 h",
+    status: { label: "Reconciled", settled: true },
+    unread: true,
+  },
+  {
+    id: "sam",
+    day: "Yesterday",
+    mention: true,
+    initials: "SO",
+    title: (
+      <>
+        <strong>Sam Ortiz</strong> replied to you in{" "}
+        <strong>Client portal</strong>
+      </>
+    ),
+    quote: "Works on my phone now, thanks.",
+    evidence: [
+      { label: "src", value: "thread · Client portal" },
+      { label: "scope", value: "mobile fix" },
+    ],
+    time: "16:40",
+    status: { label: "Confirmed by Sam", settled: true },
+  },
+  {
+    id: "sign-in",
+    day: "Yesterday",
+    initials: "ID",
+    system: true,
+    title: (
+      <>
+        <strong>New sign-in</strong> from <strong>Chrome in Lisbon</strong>
+      </>
+    ),
+    evidence: [
+      { label: "src", value: "auth log" },
+      { label: "device", value: "Chrome" },
+      { label: "loc", value: "Lisbon" },
+    ],
+    time: "09:12",
+    status: { label: "Not yet reviewed" },
+  },
+];
+
+export function NotificationPanelExample() {
+  const [items, setItems] = useState(demoNotifications);
+  const [filter, setFilter] = useState("all");
+  const patch = (id: string, change: Partial<DemoNotification>) =>
+    setItems((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...change } : item)),
+    );
+
+  const unread = items.filter((item) => item.unread).length;
+  const open = items.filter((item) => !item.status?.settled).length;
+  const visible = items.filter((item) =>
+    filter === "unread"
+      ? item.unread
+      : filter === "mentions"
+        ? item.mention
+        : true,
+  );
+  const groups = (["Today", "Yesterday"] as const).map((day) => ({
+    id: day.toLowerCase(),
+    label: day,
+    items: visible
+      .filter((item) => item.day === day)
+      .map((item) => ({
+        id: item.id,
+        initials: item.initials,
+        system: item.system,
+        title: item.title,
+        quote: item.quote,
+        evidence: item.evidence,
+        time: item.time,
+        status: item.status,
+        unread: item.unread,
+        actions:
+          item.request && !item.status?.settled ? (
+            <>
+              <Button
+                density="compact"
+                variant="primary"
+                onClick={() =>
+                  patch(item.id, {
+                    unread: false,
+                    status: { label: "Access granted", settled: true },
+                  })
+                }
+              >
+                Let in
+              </Button>
+              <Button
+                density="compact"
+                onClick={() =>
+                  patch(item.id, {
+                    unread: false,
+                    status: { label: "Declined", settled: true },
+                  })
+                }
+              >
+                Decline
+              </Button>
+            </>
+          ) : undefined,
+      })),
+  }));
+
+  return (
+    <NotificationPanel
+      className="max-w-md"
+      listClassName="max-h-96"
+      title={unread > 0 ? `${unread} new notices` : "No new notices"}
+      summary={`${items.length} total · ${unread} unread · ${open} awaiting you`}
+      groups={groups}
+      filters={[
+        { value: "all", label: "All" },
+        { value: "unread", label: "Unread", count: unread },
+        { value: "mentions", label: "Mentions" },
+      ]}
+      filter={filter}
+      onFilterChange={setFilter}
+      onOpenItem={(id) => patch(id, { unread: false })}
+      onMarkAllRead={() =>
+        setItems((current) =>
+          current.map((item) => ({ ...item, unread: false })),
+        )
+      }
+      empty="All caught up. Nothing is waiting on you."
+    />
   );
 }

@@ -51,16 +51,18 @@ available on visual roots unless noted.
 | `connection-status`  | Show one integration and its authority               | name, kind, state, authority, version, detail, action                        | connected, pending, degraded, disconnected, unavailable                   |
 | `command-receipt`    | Record one invocation as evidence                    | channel, pre-redacted `displayCommand`, status, receipt, duration, exit code | accepted, running, succeeded, failed, blocked, unknown, recovery-required |
 | `summoning-altar`    | Draw a request before it is sent                     | `words` 0 to 1, `sources`, `tier` 1 to 3, `working`, optional `label`        | empty, drafted, sourced, working                                          |
+| `notification-item`  | Show one notification with its evidence              | title, initials, quote, evidence pairs, time, status, actions, `onOpen`      | unread, read, open, settled                                               |
 
 ## Blocks
 
-| Item                | Typed inputs                                                             | Required examples                            | Composition rules                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `composer`          | controlled draft/mode, attachments, send/stop callbacks, model, density  | empty, populated, running, disabled          | Composes public Textarea, Attachment Chip, Mode Switch, and Send Control. No routing or request logic.               |
-| `run-rail`          | metrics, activity, context, budget, density                              | populated, loading, empty, error, restricted | Composes public operational components. Consumers own streaming and fetching.                                        |
-| `transcript-turn`   | familiar identity, model/time provenance, response, utilities, artifacts | streaming, complete, with artifacts          | Editorial response typography is separate from utility metadata.                                                     |
-| `session-header`    | task title, branch, execution status, optional budget                    | pending, active, complete, blocked           | One-line session contract; consumers own navigation.                                                                 |
-| `developer-surface` | project, branch, connections, activity, optional aside                   | populated, empty, with guidance              | Composes `connection-status` and `command-receipt`; discovers and mutates nothing; authority is supplied by the host |
+| Item                 | Typed inputs                                                             | Required examples                            | Composition rules                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `composer`           | controlled draft/mode, attachments, send/stop callbacks, model, density  | empty, populated, running, disabled          | Composes public Textarea, Attachment Chip, Mode Switch, and Send Control. No routing or request logic.               |
+| `run-rail`           | metrics, activity, context, budget, density                              | populated, loading, empty, error, restricted | Composes public operational components. Consumers own streaming and fetching.                                        |
+| `transcript-turn`    | familiar identity, model/time provenance, response, utilities, artifacts | streaming, complete, with artifacts          | Editorial response typography is separate from utility metadata.                                                     |
+| `session-header`     | task title, branch, execution status, optional budget                    | pending, active, complete, blocked           | One-line session contract; consumers own navigation.                                                                 |
+| `developer-surface`  | project, branch, connections, activity, optional aside                   | populated, empty, with guidance              | Composes `connection-status` and `command-receipt`; discovers and mutates nothing; authority is supplied by the host |
+| `notification-panel` | title, summary, groups, filters, open and mark-all-read callbacks        | populated, filtered, all read, empty         | Composes `notification-item`, `tabs` and `button`; the host filters the data and decides where the panel opens       |
 
 ## Composition examples
 

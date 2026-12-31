@@ -48,6 +48,8 @@ const requiredExports = [
   "TranscriptTurn",
   "SessionHeader",
   "DeveloperSurface",
+  "NotificationPanel",
+  "NotificationItem",
   "ConnectionStatus",
   "CommandReceipt",
   "ToolClassBadge",

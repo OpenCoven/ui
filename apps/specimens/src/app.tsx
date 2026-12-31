@@ -61,6 +61,8 @@ import {
   ButtonExample,
   CommandReceiptExample,
   ConnectionStatusExample,
+  NotificationItemExample,
+  NotificationPanelExample,
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DisclosureExample,
@@ -449,6 +451,15 @@ function useSpecimens() {
         preview: <CommandReceiptExample />,
       },
       {
+        id: "notification-item",
+        title: "Notification item",
+        group: "Run rail",
+        description:
+          "One notification as a claim with its evidence: what happened, where from, and whether it is settled.",
+        states: "unread, read, open, settled",
+        preview: <NotificationItemExample />,
+      },
+      {
         id: "browser-window",
         title: "Browser window",
         group: "Run rail",
@@ -676,6 +687,15 @@ function useSpecimens() {
           "A project's integrations and recent invocations on one surface.",
         states: "populated, empty, with guidance",
         preview: <DeveloperSurfaceExample />,
+      },
+      {
+        id: "notification-panel",
+        title: "Notification panel",
+        group: "Blocks",
+        description:
+          "Notifications grouped by day, narrowed by tabs, with decisions taken in place.",
+        states: "populated, filtered, all read, empty",
+        preview: <NotificationPanelExample />,
       },
       {
         id: "fan-hover",

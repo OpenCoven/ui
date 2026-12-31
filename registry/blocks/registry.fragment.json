@@ -110,6 +110,25 @@
         "authority": "presentation-only",
         "stableItemIds": true
       }
+    },
+    {
+      "name": "notification-panel",
+      "type": "registry:block",
+      "title": "Notification panel",
+      "description": "A grouped, filterable list of notifications with a headline count and a mark-all-read action. The host owns the data and where the panel opens.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["notification-item", "button", "tabs", "cn"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/notification-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/notification-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["populated", "filtered", "all read", "empty"],
+        "data": "host-supplied"
+      }
     }
   ]
 }
