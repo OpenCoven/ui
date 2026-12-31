@@ -68,6 +68,11 @@ import {
   DropzoneExample,
   ParticleSelectExample,
   FoldSendExample,
+  FuseButtonExample,
+  VoicePillExample,
+  RubberSegmentExample,
+  TrimRangeExample,
+  SwipeToastExample,
   HoldSealExample,
   MoonProgressExample,
   SessionThreadExample,
@@ -810,6 +815,51 @@ function useSpecimens() {
           "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
         states: "running, ended, connected, away",
         preview: <SessionThreadExample />,
+      },
+      {
+        id: "fuse-button",
+        title: "Fuse button",
+        group: "Run rail",
+        description:
+          "A button that acts at once, then offers undo for as long as its candle burns.",
+        states: "ready, burning, spent, disabled",
+        preview: <FuseButtonExample />,
+      },
+      {
+        id: "voice-pill",
+        title: "Voice pill",
+        group: "Composer",
+        description:
+          "A microphone button that opens into a thread plucked by your voice. Tap, or hold to talk, and slide away to cancel.",
+        states: "idle, opening, listening, cancelling, failed, disabled",
+        preview: <VoicePillExample />,
+      },
+      {
+        id: "rubber-segment",
+        title: "Rubber segment",
+        group: "Composer",
+        description:
+          "A choice whose thumb stretches and thins like warm wax as it moves, and can be dragged or thrown.",
+        states: "selected, travelling, held, disabled",
+        preview: <RubberSegmentExample />,
+      },
+      {
+        id: "trim-range",
+        title: "Trim range",
+        group: "Composer",
+        description:
+          "Trims a recording between two half moons, with the kept part played back on request.",
+        states: "still, dragging, playing, disabled",
+        preview: <TrimRangeExample />,
+      },
+      {
+        id: "swipe-toast",
+        title: "Swipe toast",
+        group: "Run rail",
+        description:
+          "Brief notes that stack, wait while you read, and are pulled off their thread to dismiss.",
+        states: "done, waiting, failed, stacked, expanded, swiping",
+        preview: <SwipeToastExample />,
       },
       {
         id: "letter-page",

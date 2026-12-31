@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 49;
+const total = 54;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -414,8 +414,8 @@ describe("catalog navigation", () => {
     );
     for (const [name, count] of [
       ["Get started", 1],
-      ["Composer", 9],
-      ["Run rail", 19],
+      ["Composer", 12],
+      ["Run rail", 21],
       ["Foundations", 9],
       ["Blocks", 8],
       ["Pages", 3],

@@ -30,6 +30,14 @@ import {
   Composer,
   DecisionPage,
   FoldSend,
+  FuseButton,
+  RubberSegment,
+  SwipeToast,
+  TrimRange,
+  type TrimRangeValue,
+  useSwipeToast,
+  VoicePill,
+  type VoicePillStop,
   HoldSeal,
   LetterPage,
   LostThreadPage,
@@ -1992,5 +2000,293 @@ export function LostThreadPageExample() {
         </Button>
       }
     />
+  );
+}
+
+export function FuseButtonExample() {
+  const [archived, setArchived] = useState(false);
+  return (
+    <div className="grid justify-items-center gap-6 pt-6">
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        <FuseButton
+          size="large"
+          onAct={() => setArchived(true)}
+          onUndo={() => setArchived(false)}
+        />
+        <FuseButton
+          label="Close session"
+          undoLabel="Keep open"
+          doneLabel="Closed"
+          undoHint="Press again, or press Escape, to keep it open."
+          undoFor={8000}
+          onAct={() => undefined}
+          onUndo={() => undefined}
+        />
+        <FuseButton
+          size="compact"
+          label="Mute"
+          doneLabel="Muted"
+          undoFor={3000}
+          onAct={() => undefined}
+          onUndo={() => undefined}
+        />
+        <FuseButton
+          label="Unavailable"
+          disabled
+          onAct={() => undefined}
+          onUndo={() => undefined}
+        />
+      </div>
+      <p className="m-0 text-sm text-muted-foreground">
+        {archived ? "Session 41 is archived." : "Session 41 is in your list."}
+      </p>
+    </div>
+  );
+}
+
+/** A made-up voice, so the page never has to ask for a microphone. */
+async function openExampleVoice() {
+  const context = new AudioContext();
+  await context.resume();
+  const voice = context.createOscillator();
+  const volume = context.createGain();
+  const output = context.createMediaStreamDestination();
+  voice.type = "sawtooth";
+  voice.frequency.value = 140;
+  volume.gain.value = 0;
+  let at = context.currentTime + 0.15;
+  for (let word = 0; word < 400; word += 1) {
+    const length = 0.09 + 0.13 * Math.abs(Math.sin(word * 2.3));
+    const loud = 0.12 + 0.5 * Math.abs(Math.sin(word * 1.7 + 0.6));
+    volume.gain.setTargetAtTime(loud, at, 0.02);
+    volume.gain.setTargetAtTime(0, at + length, 0.03);
+    at += length + (word % 5 === 4 ? 0.5 : 0.08);
+  }
+  voice.connect(volume).connect(output);
+  voice.start();
+  const track = output.stream.getAudioTracks()[0]!;
+  const stop = track.stop.bind(track);
+  track.stop = () => {
+    stop();
+    void context.close();
+  };
+  return output.stream;
+}
+
+const voiceOutcomes: Record<VoicePillStop["reason"], string> = {
+  finished: "Kept",
+  cancelled: "Thrown away after",
+  interrupted: "Interrupted after",
+};
+
+export function VoicePillExample() {
+  const [microphone, setMicrophone] = useState(false);
+  const [last, setLast] = useState<VoicePillStop>();
+  return (
+    <div className="grid justify-items-center gap-6">
+      <div className="flex items-center gap-6 ps-36">
+        <VoicePill
+          size="large"
+          openStream={microphone ? undefined : openExampleVoice}
+          onStart={() => setLast(undefined)}
+          onStop={setLast}
+        />
+      </div>
+      <p className="m-0 text-sm text-muted-foreground">
+        {last
+          ? `${voiceOutcomes[last.reason]} ${(last.duration / 1000).toFixed(1)} seconds.`
+          : "Tap to start and stop. Or hold to talk, and slide away to cancel."}
+      </p>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch checked={microphone} onCheckedChange={setMicrophone} />
+        Use my microphone
+      </label>
+      <div className="flex items-center gap-10 ps-36">
+        <VoicePill
+          label="Dictate without a microphone"
+          openStream={() => Promise.reject(new Error("Blocked"))}
+        />
+        <VoicePill label="Unavailable" disabled />
+      </div>
+    </div>
+  );
+}
+
+export function RubberSegmentExample() {
+  const [view, setView] = useState<"day" | "week" | "month" | "year">("week");
+  const [reader, setReader] = useState<"me" | "coven" | "everyone">("coven");
+  const [mode, setMode] = useState<"chat" | "plan">("chat");
+  return (
+    <div className="grid justify-items-center gap-6">
+      <RubberSegment
+        size="large"
+        aria-label="Range"
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week" },
+          { value: "month", label: "Month" },
+          { value: "year", label: "Year" },
+        ]}
+      />
+      <RubberSegment
+        aria-label="Who can read it"
+        equalWidth={false}
+        value={reader}
+        onValueChange={setReader}
+        options={[
+          { value: "me", label: "Me" },
+          { value: "coven", label: "My coven" },
+          { value: "everyone", label: "Everyone" },
+        ]}
+      />
+      <RubberSegment
+        size="compact"
+        aria-label="Mode"
+        value={mode}
+        onValueChange={setMode}
+        options={[
+          {
+            value: "chat",
+            label: (
+              <>
+                <MessageCircle aria-hidden="true" />
+                Chat
+              </>
+            ),
+          },
+          {
+            value: "plan",
+            label: (
+              <>
+                <ClipboardList aria-hidden="true" />
+                Plan
+              </>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+const melody = [220, 277.18, 329.63, 440, 369.99, 329.63, 277.18, 246.94];
+
+/** Eighteen seconds of a soft plucked tune, made here rather than fetched. */
+function exampleRecording() {
+  if (typeof AudioBuffer !== "function") return undefined;
+  const sampleRate = 12000;
+  const audio = new AudioBuffer({ length: sampleRate * 18, sampleRate });
+  const sound = audio.getChannelData(0);
+  const beat = 0.45;
+  for (let index = 0; index < sound.length; index += 1) {
+    const time = index / sampleRate;
+    const note = Math.floor(time / beat);
+    const since = time - note * beat;
+    const swell = 0.35 + 0.65 * Math.abs(Math.sin(note * 0.41 + 0.4));
+    const shape =
+      Math.min(1, since * 80) *
+      Math.min(1, (beat - since) * 40) *
+      Math.exp(-since * 5);
+    const turn = 2 * Math.PI * melody[note % melody.length]! * time;
+    sound[index] =
+      0.28 * swell * shape * (Math.sin(turn) + 0.25 * Math.sin(turn * 2));
+  }
+  return audio;
+}
+
+const examplePeaks = Array.from({ length: 240 }, (_, index) =>
+  Math.abs(Math.sin(index * 0.21) * Math.cos(index * 0.047 + 1)),
+);
+
+export function TrimRangeExample() {
+  const [audio] = useState(exampleRecording);
+  const [kept, setKept] = useState<TrimRangeValue>([3.6, 12.2]);
+  const [quiet, setQuiet] = useState<TrimRangeValue>([0, 42]);
+  return (
+    <div className="grid w-full justify-items-center gap-6">
+      <TrimRange
+        label="Trim the voice note"
+        audio={audio}
+        duration={18}
+        value={kept}
+        onValueChange={setKept}
+        minLength={1}
+      />
+      <TrimRange
+        label="Trim from loudness alone"
+        peaks={examplePeaks}
+        duration={64}
+        step={1}
+        minLength={5}
+        value={quiet}
+        onValueChange={setQuiet}
+      />
+    </div>
+  );
+}
+
+function ToastButtons() {
+  const toasts = useSwipeToast();
+  const [archived, setArchived] = useState(false);
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button
+          onClick={() => {
+            setArchived(true);
+            const id = toasts.add({
+              type: "done",
+              title: "Session 41 archived",
+              description: "Nothing was deleted.",
+              actionProps: {
+                children: "Undo",
+                onClick: () => {
+                  setArchived(false);
+                  toasts.close(id);
+                },
+              },
+            });
+          }}
+        >
+          Archive a session
+        </Button>
+        <Button
+          onClick={() =>
+            toasts.add({
+              type: "waiting",
+              title: "Sage is still reading",
+              description: "Two of eight files are left.",
+            })
+          }
+        >
+          Ask after Sage
+        </Button>
+        <Button
+          onClick={() =>
+            toasts.add({
+              type: "failed",
+              priority: "high",
+              title: "The preview did not load",
+              description: "The draft is safe. Try again from the page.",
+            })
+          }
+        >
+          Fail to load
+        </Button>
+      </div>
+      <p className="m-0 text-sm text-muted-foreground">
+        {archived ? "Session 41 is archived." : "Session 41 is in your list."}
+      </p>
+    </div>
+  );
+}
+
+export function SwipeToastExample() {
+  return (
+    <SwipeToast>
+      <ToastButtons />
+    </SwipeToast>
   );
 }

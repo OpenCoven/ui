@@ -1241,6 +1241,163 @@
       }
     },
     {
+      "name": "fuse-button",
+      "type": "registry:component",
+      "title": "Fuse button",
+      "description": "A button that acts at once, then offers undo for as long as its candle burns.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/fuse-button.tsx",
+          "type": "registry:component",
+          "target": "@components/fuse-button.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "burning",
+          "spent",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "voice-pill",
+      "type": "registry:component",
+      "title": "Voice pill",
+      "description": "A microphone button that opens into a thread plucked by your voice. Tap, or hold to talk, and slide away to cancel.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/voice-pill.tsx",
+          "type": "registry:component",
+          "target": "@components/voice-pill.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "idle",
+          "opening",
+          "listening",
+          "cancelling",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "rubber-segment",
+      "type": "registry:component",
+      "title": "Rubber segment",
+      "description": "A choice whose thumb stretches and thins like warm wax as it moves, and can be dragged or thrown.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@opencoven/segmented-control",
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/rubber-segment.tsx",
+          "type": "registry:component",
+          "target": "@components/rubber-segment.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "selected",
+          "travelling",
+          "held",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "trim-range",
+      "type": "registry:component",
+      "title": "Trim range",
+      "description": "Trims a recording between two half moons, with the kept part played back on request.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/trim-range.tsx",
+          "type": "registry:component",
+          "target": "@components/trim-range.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "still",
+          "dragging",
+          "playing",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "swipe-toast",
+      "type": "registry:component",
+      "title": "Swipe toast",
+      "description": "Brief notes that stack, wait while you read, and are pulled off their thread to dismiss.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/icon-provider",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/swipe-toast.tsx",
+          "type": "registry:component",
+          "target": "@components/swipe-toast.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "done",
+          "waiting",
+          "failed",
+          "stacked",
+          "expanded",
+          "swiping"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
