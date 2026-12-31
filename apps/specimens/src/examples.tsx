@@ -53,6 +53,7 @@ import {
   NotificationItem,
   NotificationPanel,
   type NotificationPanelItem,
+  ParticleSelect,
   PlanRow,
   Progress,
   RangeInput,
@@ -1779,5 +1780,43 @@ export function AssistantPanelExample() {
         />
       ) : null}
     </AssistantPanel>
+  );
+}
+
+const familiarChoices = [
+  { value: "nova", label: "Nova", detail: "supreme" },
+  { value: "sage", label: "Sage", detail: "weaver" },
+  { value: "cody", label: "Cody", detail: "builder" },
+  { value: "salem", label: "Salem", detail: "sentinel" },
+  { value: "lucian", label: "Lucian", detail: "muse" },
+  { value: "thoth", label: "Thoth", detail: "examiner", disabled: true },
+];
+
+export function ParticleSelectExample() {
+  const [familiar, setFamiliar] = useState<string | null>("nova");
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <ParticleSelect
+        label="Familiar"
+        items={familiarChoices}
+        value={familiar}
+        onValueChange={setFamiliar}
+        className="w-full"
+      />
+      <ParticleSelect
+        label="Familiar"
+        items={familiarChoices}
+        placeholder="No particles"
+        particles={false}
+        className="w-full"
+      />
+      <ParticleSelect
+        label="Familiar"
+        items={familiarChoices}
+        defaultValue="sage"
+        disabled
+        className="w-full"
+      />
+    </div>
   );
 }

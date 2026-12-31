@@ -27,6 +27,19 @@
           "target": "@lib/use-hydrated.ts"
         }
       ]
+    },
+    {
+      "name": "particle-burst",
+      "type": "registry:lib",
+      "title": "Particle burst",
+      "description": "Draws a short burst of squares on a canvas in its text colour. Does nothing under reduced motion.",
+      "files": [
+        {
+          "path": "../../packages/ui/src/lib/particle-burst.ts",
+          "type": "registry:lib",
+          "target": "@lib/particle-burst.ts"
+        }
+      ]
     }
   ]
 }

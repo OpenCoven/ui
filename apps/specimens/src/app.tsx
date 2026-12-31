@@ -66,6 +66,7 @@ import {
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DropzoneExample,
+  ParticleSelectExample,
   AnswerLedgerExample,
   AssistantPanelExample,
   SourceConfluenceExample,
@@ -346,6 +347,15 @@ function useSpecimens() {
         description: "Adjust a numeric value within a fixed range.",
         states: "default, focus, disabled",
         preview: <RangeInputExample />,
+      },
+      {
+        id: "particle-select",
+        title: "Particle select",
+        group: "Foundations",
+        description:
+          "Choose one option from a menu that assembles out of small squares.",
+        states: "closed, open, selected, disabled, particles off",
+        preview: <ParticleSelectExample />,
       },
       {
         id: "checkbox",
