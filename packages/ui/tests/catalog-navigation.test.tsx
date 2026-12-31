@@ -115,6 +115,8 @@ describe("catalog navigation", () => {
     expect(document.title).not.toMatch(/Session header|Mode switch/);
   });
 
+  // Renders all 30 pages in turn: about 1.5 s alone, but past the 5 s default
+  // when the machine or CI runner is busy. The limit is the test's, not a page's.
   it("gives every component a page with one full screen control", () => {
     const { container } = render(<App />);
     const ids = [
@@ -130,7 +132,7 @@ describe("catalog navigation", () => {
         screen.getAllByRole("button", { name: /^View .+ in full screen$/ }),
       ).toHaveLength(1);
     }
-  });
+  }, 20_000);
 
   it("leads each page with a trail back to its group and the library", () => {
     window.history.replaceState(null, "", "#plan-row");
@@ -518,6 +520,40 @@ describe("catalog navigation", () => {
         { name: "Message" },
       ),
     ).not.toHaveValue("A draft on this page");
+  });
+
+  it("moves focus to the new page's heading when a link is followed", () => {
+    window.history.replaceState(null, "", "#composer");
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+    const composer = screen.getByRole("heading", { level: 1 });
+    open("send-control");
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).not.toBe(composer);
+    expect(heading).toHaveFocus();
+  });
+
+  it("returns to the overview where the reader left it on Back", () => {
+    render(<App />);
+    document.documentElement.scrollTop = 640;
+    window.dispatchEvent(new Event("scroll"));
+    open("composer");
+    expect(document.documentElement.scrollTop).toBe(0);
+    act(() => {
+      window.history.replaceState(window.history.state, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(document.documentElement.scrollTop).toBe(640);
+  });
+
+  it("takes a collapsed rail out of the tab order", () => {
+    window.history.replaceState(null, "", "/lab");
+    const { container } = render(<App />);
+    const rail = container.querySelector('[data-slot="sidebar-container"]');
+    expect(rail).toHaveAttribute("inert");
+    fireEvent.click(screen.getAllByRole("button", { name: /sidebar/i })[0]!);
+    expect(rail).not.toHaveAttribute("inert");
   });
 
   it("lets a component fill the screen and hand it back", () => {

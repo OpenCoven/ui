@@ -454,8 +454,12 @@ function CardsBlock() {
 
 /* ------------------------------------------------------------------ Gallery */
 
+// The Lab picks its scene from the address, so decks here stay on Gallery
+// rather than following the Library's link to the Fan hover page.
+const galleryDecks = fanDecks.map((deck) => ({ ...deck, href: "#gallery" }));
+
 function GalleryBlock() {
-  return <FanHover label="Collections" items={fanDecks} />;
+  return <FanHover label="Collections" items={galleryDecks} />;
 }
 
 export {
