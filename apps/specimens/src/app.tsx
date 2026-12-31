@@ -59,6 +59,9 @@ import {
   BoundaryMapExample,
   BrowserWindowExample,
   ButtonExample,
+  CommandReceiptExample,
+  ConnectionStatusExample,
+  DeveloperSurfaceExample,
   DialogSurfaceExample,
   DisclosureExample,
   FanHoverExample,
@@ -418,6 +421,24 @@ function useSpecimens() {
         preview: <BoundaryMapExample />,
       },
       {
+        id: "connection-status",
+        title: "Connection status",
+        group: "Run rail",
+        description:
+          "One integration: whether it is reachable, and what it is allowed to do.",
+        states: "connected, pending, degraded, disconnected, unavailable",
+        preview: <ConnectionStatusExample />,
+      },
+      {
+        id: "command-receipt",
+        title: "Command receipt",
+        group: "Run rail",
+        description:
+          "One invocation as evidence: the command, how it ended, and its receipt.",
+        states: "accepted, running, succeeded, failed, blocked, unknown",
+        preview: <CommandReceiptExample />,
+      },
+      {
         id: "browser-window",
         title: "Browser window",
         group: "Run rail",
@@ -636,6 +657,15 @@ function useSpecimens() {
             budget={{ used: 0.41, limit: 5 }}
           />
         ),
+      },
+      {
+        id: "developer-surface",
+        title: "Developer surface",
+        group: "Blocks",
+        description:
+          "A project's integrations and recent invocations on one surface.",
+        states: "populated, empty, with guidance",
+        preview: <DeveloperSurfaceExample />,
       },
       {
         id: "fan-hover",

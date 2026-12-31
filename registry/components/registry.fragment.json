@@ -653,6 +653,61 @@
           "target": "@ui/list-row.tsx"
         }
       ]
+    },
+    {
+      "name": "connection-status",
+      "type": "registry:component",
+      "title": "Connection status",
+      "description": "Integration health and host-supplied authority state for SDK, CLI, daemon, runtime, and project sources.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/connection-status.tsx",
+          "type": "registry:component",
+          "target": "@components/connection-status.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "connected",
+          "pending",
+          "degraded",
+          "disconnected",
+          "unavailable"
+        ],
+        "authority": ["read-only", "proposal", "mutating", "local-authority"],
+        "authoritySource": "host-supplied"
+      }
+    },
+    {
+      "name": "command-receipt",
+      "type": "registry:component",
+      "title": "Command receipt",
+      "description": "Presentation-safe CLI, SDK, daemon, or runtime invocation evidence with explicit lifecycle state.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/command-receipt.tsx",
+          "type": "registry:component",
+          "target": "@components/command-receipt.tsx"
+        }
+      ],
+      "meta": {
+        "channels": ["cli", "sdk", "daemon", "runtime"],
+        "states": [
+          "accepted",
+          "running",
+          "succeeded",
+          "failed",
+          "blocked",
+          "unknown",
+          "recovery-required"
+        ],
+        "commandField": "displayCommand",
+        "protectedData": "pre-redacted-and-bounded"
+      }
     }
   ]
 }
