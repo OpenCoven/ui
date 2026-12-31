@@ -1024,6 +1024,56 @@
       }
     },
     {
+      "name": "source-confluence",
+      "type": "registry:component",
+      "title": "Source confluence",
+      "description": "A line drawing of sources meeting at a question: one line per source, dashed when it is off, moving only while it is being read.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/source-confluence.tsx",
+          "type": "registry:component",
+          "target": "@components/source-confluence.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "all on",
+          "some off",
+          "none on",
+          "working"
+        ]
+      }
+    },
+    {
+      "name": "answer-ledger",
+      "type": "registry:component",
+      "title": "Answer ledger",
+      "description": "An answer as one claim with what supports it, what was allowed to be read, and whether a person has accepted it.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/answer-ledger.tsx",
+          "type": "registry:component",
+          "target": "@components/answer-ledger.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "arriving",
+          "open",
+          "accepted",
+          "unsupported"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
@@ -1230,6 +1280,37 @@
           "refused"
         ],
         "upload": "host-supplied"
+      }
+    },
+    {
+      "name": "assistant-panel",
+      "type": "registry:block",
+      "title": "Assistant panel",
+      "description": "A question field, the sources the assistant may read, and a place for the answer. The host answers; the panel asks and shows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@opencoven/source-confluence",
+        "@opencoven/button",
+        "@opencoven/textarea",
+        "@opencoven/icon-provider",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/assistant-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/assistant-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "empty",
+          "ready",
+          "no sources",
+          "working",
+          "answered"
+        ],
+        "answers": "host-supplied"
       }
     }
   ]

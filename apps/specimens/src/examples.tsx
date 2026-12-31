@@ -1,6 +1,16 @@
+import {
+  BookOpen,
+  ClipboardList,
+  GitCommitHorizontal,
+  MessageCircle,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   ActivityItem,
+  AnswerLedger,
+  AssistantPanel,
+  type AssistantPanelSource,
+  SourceConfluence,
   AttachmentChip,
   Badge,
   BoundaryMap,
@@ -1557,5 +1567,217 @@ export function UploadPanelExample() {
         </Button>
       }
     />
+  );
+}
+
+const confluenceStates = [
+  { label: "All on", off: [] as string[], working: false },
+  { label: "Some off", off: ["tasks", "chat"], working: false },
+  { label: "None on", off: ["docs", "tasks", "code", "chat"], working: false },
+  { label: "Working", off: ["tasks"], working: true },
+];
+
+export function SourceConfluenceExample() {
+  return (
+    <div className="grid w-full gap-3 sm:grid-cols-2">
+      {confluenceStates.map((state) => (
+        <figure
+          key={state.label}
+          className="m-0 rounded-md border border-border bg-card p-2"
+        >
+          <SourceConfluence
+            className="h-28"
+            working={state.working}
+            sources={["docs", "tasks", "code", "chat"].map((id) => ({
+              id,
+              active: !state.off.includes(id),
+            }))}
+          />
+          <figcaption className="numeric pt-1 text-center text-[0.6875rem] text-muted-foreground">
+            {state.label}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+export function AnswerLedgerExample() {
+  const [accepted, setAccepted] = useState(false);
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <div className="rounded-md border border-border bg-card p-4">
+        <AnswerLedger
+          question="What is blocking the launch?"
+          claim="Two things: the payments review is unapproved, and the mobile portal fix has not shipped."
+          evidence={[
+            { source: "Tasks", detail: "PAY-88 · awaiting review" },
+            { source: "Code", detail: "PR #431 · open" },
+          ]}
+          scope="tasks, code · 2 of 4 sources"
+          status={{
+            label: accepted ? "Accepted by you" : "Not yet accepted",
+            settled: accepted,
+          }}
+          actions={
+            <Button
+              density="compact"
+              variant={accepted ? "outline" : "primary"}
+              onClick={() => setAccepted((current) => !current)}
+            >
+              {accepted ? "Undo" : "Accept"}
+            </Button>
+          }
+        />
+      </div>
+      <div className="rounded-md border border-border bg-card p-4">
+        <AnswerLedger
+          question="Who approved the budget?"
+          claim="Nothing in the sources you allowed says who approved it."
+          evidence={[]}
+          scope="docs · 1 of 4 sources"
+        />
+      </div>
+    </div>
+  );
+}
+
+const demoSources = [
+  { id: "docs", label: "Docs", icon: <BookOpen aria-hidden="true" /> },
+  { id: "tasks", label: "Tasks", icon: <ClipboardList aria-hidden="true" /> },
+  {
+    id: "code",
+    label: "Code",
+    icon: <GitCommitHorizontal aria-hidden="true" />,
+  },
+  { id: "chat", label: "Chat", icon: <MessageCircle aria-hidden="true" /> },
+];
+
+// Illustrative only: a host would answer from its own sources.
+const demoAnswers: Record<
+  string,
+  { claim: string; evidence: { source: string; detail: string }[] }
+> = {
+  "What changed this week?": {
+    claim:
+      "Pricing moved to annual-first, and the onboarding spec gained a consent step.",
+    evidence: [
+      { source: "Docs", detail: "Q1 pricing · rev 14" },
+      { source: "Chat", detail: "#launch · 3 threads" },
+      { source: "Tasks", detail: "ONB-212 closed" },
+    ],
+  },
+  "What is blocking the launch?": {
+    claim:
+      "Two things: the payments review is unapproved, and the mobile portal fix has not shipped.",
+    evidence: [
+      { source: "Tasks", detail: "PAY-88 · awaiting review" },
+      { source: "Code", detail: "PR #431 · open" },
+      { source: "Chat", detail: "#client-portal · Sam, yesterday" },
+    ],
+  },
+  "Draft a reply to the review": {
+    claim:
+      "A short reply thanking the reviewer and confirming the two requested changes.",
+    evidence: [
+      { source: "Code", detail: "PR #431 · 2 comments" },
+      { source: "Docs", detail: "review notes" },
+    ],
+  },
+};
+
+type DemoAnswer = {
+  question: string;
+  claim: string;
+  evidence: { source: string; detail: string }[];
+  scope: string;
+};
+
+export function AssistantPanelExample() {
+  const [value, setValue] = useState("");
+  const [off, setOff] = useState<string[]>([]);
+  const [answer, setAnswer] = useState<DemoAnswer | null>(null);
+  const [shown, setShown] = useState(0);
+  const [accepted, setAccepted] = useState(false);
+
+  const sources: AssistantPanelSource[] = demoSources.map((source) => ({
+    ...source,
+    active: !off.includes(source.id),
+  }));
+  const arriving = answer !== null && shown < answer.claim.length;
+
+  // Stands in for a streamed answer: nothing is asked of any model.
+  useEffect(() => {
+    if (!arriving) return;
+    const timer = window.setInterval(
+      () => setShown((current) => current + 3),
+      24,
+    );
+    return () => window.clearInterval(timer);
+  }, [arriving]);
+
+  const ask = (question: string) => {
+    const allowed = sources.filter((source) => source.active);
+    const known = demoAnswers[question];
+    setAnswer({
+      question,
+      claim:
+        known?.claim ??
+        "This demo has no answer for that. A host would answer from the sources you allowed.",
+      evidence: (known?.evidence ?? []).filter((entry) =>
+        allowed.some((source) => source.label === entry.source),
+      ),
+      scope: `${allowed.map((source) => source.label.toLowerCase()).join(", ")} · ${allowed.length} of ${sources.length} sources`,
+    });
+    setShown(0);
+    setAccepted(false);
+    setValue("");
+  };
+
+  return (
+    <AssistantPanel
+      className="max-w-xl"
+      title="What do you want to know?"
+      value={value}
+      onValueChange={setValue}
+      onAsk={ask}
+      working={arriving}
+      sources={sources}
+      onSourceToggle={(id, active) =>
+        setOff((current) =>
+          active ? current.filter((entry) => entry !== id) : [...current, id],
+        )
+      }
+      suggestions={Object.keys(demoAnswers)}
+    >
+      {answer ? (
+        <AnswerLedger
+          question={answer.question}
+          claim={answer.claim.slice(0, shown)}
+          pending={arriving}
+          evidence={answer.evidence}
+          scope={answer.scope}
+          status={{
+            label: accepted ? "Accepted by you" : "Not yet accepted",
+            settled: accepted,
+          }}
+          actions={
+            <>
+              <Button
+                density="compact"
+                variant={accepted ? "outline" : "primary"}
+                disabled={arriving}
+                onClick={() => setAccepted((current) => !current)}
+              >
+                {accepted ? "Undo" : "Accept"}
+              </Button>
+              <Button density="compact" onClick={() => setAnswer(null)}>
+                Dismiss
+              </Button>
+            </>
+          }
+        />
+      ) : null}
+    </AssistantPanel>
   );
 }
