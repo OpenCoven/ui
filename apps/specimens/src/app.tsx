@@ -65,10 +65,12 @@ import {
   NotificationPanelExample,
   DeveloperSurfaceExample,
   DialogSurfaceExample,
+  DropzoneExample,
   DisclosureExample,
   FanHoverExample,
   SimpleGraphExample,
   SummoningAltarExample,
+  UploadPanelExample,
   FilePickerButtonExample,
   CheckboxExample,
   RangeInputExample,
@@ -415,6 +417,15 @@ function useSpecimens() {
         preview: <FilePickerButtonExample />,
       },
       {
+        id: "dropzone",
+        title: "Dropzone",
+        group: "Composer",
+        description:
+          "A place to drop files or choose them, reachable by keyboard.",
+        states: "ready, dragging, disabled",
+        preview: <DropzoneExample />,
+      },
+      {
         id: "summoning-altar",
         title: "Summoning altar",
         group: "Composer",
@@ -687,6 +698,15 @@ function useSpecimens() {
           "A project's integrations and recent invocations on one surface.",
         states: "populated, empty, with guidance",
         preview: <DeveloperSurfaceExample />,
+      },
+      {
+        id: "upload-panel",
+        title: "Upload panel",
+        group: "Blocks",
+        description:
+          "A dropzone and the files it has taken, each with its evidence and state.",
+        states: "empty, uploading, stored, refused",
+        preview: <UploadPanelExample />,
       },
       {
         id: "notification-panel",

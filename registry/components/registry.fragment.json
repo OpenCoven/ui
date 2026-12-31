@@ -744,6 +744,23 @@
       "meta": {
         "states": ["unread", "read", "open", "settled"]
       }
+    },
+    {
+      "name": "dropzone",
+      "type": "registry:component",
+      "title": "Dropzone",
+      "description": "A place to drop files or choose them, with a keyboard-reachable file input and optional overall progress.",
+      "registryDependencies": ["cn", "coven-theme", "use-hydrated"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/dropzone.tsx",
+          "type": "registry:component",
+          "target": "@components/dropzone.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["ready", "dragging", "disabled"]
+      }
     }
   ]
 }
