@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 30;
+const total = 31;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -115,7 +115,7 @@ describe("catalog navigation", () => {
     expect(document.title).not.toMatch(/Session header|Mode switch/);
   });
 
-  // Renders all 30 pages in turn: about 1.5 s alone, but past the 5 s default
+  // Renders all 31 pages in turn: about 1.5 s alone, but past the 5 s default
   // when the machine or CI runner is busy. The limit is the test's, not a page's.
   it("gives every component a page with one full screen control", () => {
     const { container } = render(<App />);
@@ -327,7 +327,7 @@ describe("catalog navigation", () => {
     const linked: [string, string][] = [];
     for (const id of ids) {
       open(id);
-      // A class lookup: a role query on all 30 pages outruns the time limit.
+      // A class lookup: a role query on all 31 pages outruns the time limit.
       const link = container.querySelector("a.specimen-lab-link");
       if (link) {
         expect(link).toHaveTextContent("Open in Lab");
@@ -405,7 +405,7 @@ describe("catalog navigation", () => {
     for (const [name, count] of [
       ["Get started", 1],
       ["Composer", 5],
-      ["Run rail", 12],
+      ["Run rail", 13],
       ["Foundations", 8],
       ["Blocks", 4],
       ["Showcase", 1],
