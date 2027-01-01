@@ -13,6 +13,7 @@ export * from "./components/context-meter";
 export * from "./components/empty-state";
 export * from "./components/error-state";
 export * from "./components/failure-surface";
+export * from "./components/recovery-card";
 export * from "./components/familiar-profile-card";
 export * from "./components/metric-display";
 export * from "./components/mode-switch";

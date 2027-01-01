@@ -32,6 +32,15 @@ import {
   EmptyState,
   ErrorState,
   FailureSurface,
+  RecoveryCard,
+  RecoveryCardActions,
+  RecoveryCardDescription,
+  RecoveryCardDetails,
+  RecoveryCardDetailsTrigger,
+  RecoveryCardDismiss,
+  RecoveryCardFact,
+  RecoveryCardHeader,
+  RecoveryCardTitle,
   FamiliarProfileCard,
   Input,
   MetricDisplay,
@@ -783,6 +792,120 @@ export function FailureSurfaceExample() {
       output="AssertionError: expected 3 cells, got 4"
       actions={[{ label: "Retry demo", onSelect: () => setRetried(true) }]}
     />
+  );
+}
+
+export function RecoveryCardExample() {
+  const [note, setNote] = useState("");
+  return (
+    <div className="grid w-full gap-4">
+      <RecoveryCard tone="attention">
+        <RecoveryCardHeader>
+          <RecoveryCardTitle>Codex can’t change files here</RecoveryCardTitle>
+          <RecoveryCardDescription>
+            Codex is set to read only. Change its sandbox setting and retry, or
+            continue without this command.
+          </RecoveryCardDescription>
+        </RecoveryCardHeader>
+        <RecoveryCardDismiss onClick={() => setNote("Demo: dismissed.")} />
+        <RecoveryCardActions>
+          <Button
+            variant="primary"
+            density="compact"
+            onClick={() => setNote("Demo: setting opened. Nothing changed.")}
+          >
+            Change setting
+          </Button>
+          <Button
+            variant="ghost"
+            density="compact"
+            onClick={() => setNote("Demo: no command was run.")}
+          >
+            Continue without it
+          </Button>
+          <RecoveryCardDetailsTrigger />
+        </RecoveryCardActions>
+        <RecoveryCardDetails>
+          <RecoveryCardFact label="Setting">sandbox_mode</RecoveryCardFact>
+          <RecoveryCardFact label="File">
+            <code>~/.codex/config.toml</code>
+          </RecoveryCardFact>
+        </RecoveryCardDetails>
+      </RecoveryCard>
+      <RecoveryCard tone="failure" defaultOpen>
+        <RecoveryCardHeader>
+          <RecoveryCardTitle>
+            The reply stopped before it finished
+          </RecoveryCardTitle>
+          <RecoveryCardDescription>
+            Your message is ready to send again.
+          </RecoveryCardDescription>
+        </RecoveryCardHeader>
+        <RecoveryCardActions>
+          <Button
+            variant="primary"
+            density="compact"
+            onClick={() => setNote("Demo: nothing was sent.")}
+          >
+            Try again
+          </Button>
+          <RecoveryCardDetailsTrigger />
+        </RecoveryCardActions>
+        <RecoveryCardDetails>
+          <RecoveryCardFact label="Runtime">Codex</RecoveryCardFact>
+          <RecoveryCardFact label="Exit code">
+            <span className="numeric">1</span>
+          </RecoveryCardFact>
+        </RecoveryCardDetails>
+      </RecoveryCard>
+      <RecoveryCard tone="attention">
+        <RecoveryCardHeader>
+          <RecoveryCardTitle>
+            Nova needs permission to change files in
+            design-system-documentation-and-examples
+          </RecoveryCardTitle>
+          <RecoveryCardDescription>
+            Nova can read this project but can’t change it. Give access to try
+            the same message again, or open Projects to choose another folder.
+          </RecoveryCardDescription>
+        </RecoveryCardHeader>
+        <RecoveryCardDismiss onClick={() => setNote("Demo: dismissed.")} />
+        <RecoveryCardActions>
+          <Button
+            variant="primary"
+            density="compact"
+            onClick={() => setNote("Demo: no access was given.")}
+          >
+            Give access and try again
+          </Button>
+          <Button
+            variant="ghost"
+            density="compact"
+            onClick={() => setNote("Demo: no message was sent.")}
+          >
+            Try again without changes
+          </Button>
+          <Button
+            variant="ghost"
+            density="compact"
+            onClick={() => setNote("Demo: Projects would open here.")}
+          >
+            Open Projects
+          </Button>
+        </RecoveryCardActions>
+      </RecoveryCard>
+      <RecoveryCard tone="failure">
+        <RecoveryCardHeader>
+          <RecoveryCardTitle>This chat was deleted</RecoveryCardTitle>
+          <RecoveryCardDescription>
+            Start a new chat to carry on.
+          </RecoveryCardDescription>
+        </RecoveryCardHeader>
+      </RecoveryCard>
+      <p role="status" className="min-h-5 text-xs text-muted-foreground">
+        {note}
+      </p>
+    </div>
   );
 }
 

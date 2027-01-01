@@ -36,6 +36,7 @@ const requiredExports = [
   "FamiliarProfileCard",
   "BoundaryMap",
   "BrowserWindow",
+  "RecoveryCard",
   "FanHover",
   "SimpleGraph",
   "Switch",

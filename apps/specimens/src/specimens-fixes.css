@@ -82,7 +82,9 @@
   }
 
   .specimen-stage
-    :is([data-slot="button"], [data-slot="dropdown-menu-trigger"]) {
+    :is([data-slot="button"], [data-slot="dropdown-menu-trigger"]):not(
+      /* Sets its own touch sizes. */ [data-slot="recovery-card"] *
+    ) {
     height: auto;
     min-height: var(--density-control);
     white-space: normal;
@@ -99,6 +101,11 @@
   .specimen-documentation * {
     min-width: 0;
     max-width: 100%;
+  }
+
+  /* Its margins reach past its column, so the cap would shrink its touch size. */
+  .specimen-stage [data-slot="recovery-card-dismiss"] {
+    max-width: none;
   }
 
   .specimen-stage :where(p, span, strong, small, code),

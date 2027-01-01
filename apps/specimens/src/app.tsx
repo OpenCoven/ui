@@ -71,6 +71,7 @@ import {
   SegmentedControlExample,
   CompletionPaletteExample,
   FailureSurfaceExample,
+  RecoveryCardExample,
   FamiliarProfileCardExample,
   SendControlExample,
 } from "./examples";
@@ -544,6 +545,15 @@ function useSpecimens() {
           "A durable failure receipt with quiet output and explicit next moves.",
         states: "failed, retried",
         preview: <FailureSurfaceExample />,
+      },
+      {
+        id: "recovery-card",
+        title: "Recovery card",
+        group: "Run rail",
+        description:
+          "What stopped and the ways on: one main action, quiet alternatives, and details on request.",
+        states: "attention, failure, details open, long text, no actions",
+        preview: <RecoveryCardExample />,
       },
       {
         id: "context-meter",
