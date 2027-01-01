@@ -283,7 +283,13 @@ function SimpleGraph({
       Home: 0,
       End: last,
     }[event.key];
-    if (event.key === "Escape") select(null, false);
+    if (event.key === "Escape") {
+      // Only claim Escape when there is a selection to clear.
+      if (active === null || event.defaultPrevented) return;
+      event.preventDefault();
+      select(null, false);
+      return;
+    }
     if (target === undefined) return;
     event.preventDefault();
     select(null, true, Math.max(0, Math.min(last, target)));

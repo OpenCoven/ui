@@ -8,7 +8,11 @@ const pages = [
   {
     url: "studio.example/projects",
     title: "Projects",
-    content: <p>Project list</p>,
+    content: (
+      <p>
+        Project list <button type="button">Open project</button>
+      </p>
+    ),
   },
   { url: "studio.example/settings" },
 ];
@@ -115,10 +119,60 @@ it("advances on a timer until paused, hovered, or focused", () => {
   tick();
   expect(onPageChange).toHaveBeenLastCalledWith(0);
 
+  // Focus on the toolbar, such as the Resume button itself, keeps playing.
   const reload = screen.getByRole("button", { name: "Reload preview" });
   act(() => reload.focus());
   tick();
-  expect(onPageChange).toHaveBeenCalledTimes(3);
+  expect(onPageChange).toHaveBeenLastCalledWith(1);
+  expect(onPageChange).toHaveBeenCalledTimes(4);
+
+  // Focus inside the page holds it still.
+  const inside = screen.getByRole("button", { name: "Open project" });
+  act(() => inside.focus());
+  tick();
+  expect(onPageChange).toHaveBeenCalledTimes(4);
+});
+
+it("keeps playing after Resume even though the button still has focus", () => {
+  vi.useFakeTimers();
+  const onPageChange = vi.fn();
+  render(
+    <BrowserWindow pages={pages} interval={2000} onPageChange={onPageChange} />,
+  );
+  const pause = screen.getByRole("button", { name: "Pause autoplay" });
+  act(() => pause.focus());
+  fireEvent.click(pause);
+  fireEvent.click(screen.getByRole("button", { name: "Resume autoplay" }));
+  act(() => vi.advanceTimersByTime(2000));
+  expect(onPageChange).toHaveBeenLastCalledWith(1);
+});
+
+it("keeps its off-screen pause when a consumer passes a ref", () => {
+  const observe = vi.fn();
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe = observe;
+      disconnect() {}
+    },
+  );
+  try {
+    const ref = { current: null as HTMLDivElement | null };
+    render(<BrowserWindow ref={ref} pages={pages} />);
+    const frame = screen.getByRole("group", { name: "Browser preview" });
+    expect(ref.current).toBe(frame);
+    expect(observe).toHaveBeenCalledWith(frame);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("offers paging at every width, even without tabs or autoplay", () => {
+  render(<BrowserWindow pages={pages} autoplay={false} />);
+  const next = screen.getByRole("button", { name: "Next page" });
+  expect(next.parentElement).not.toHaveClass("hidden");
+  fireEvent.click(next);
+  expect(screen.getByText("studio.example/projects")).toBeVisible();
 });
 
 it("holds still and hides the pause control when motion is reduced", () => {

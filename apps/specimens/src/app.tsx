@@ -25,7 +25,14 @@ import {
   type ComposerMode,
 } from "@opencoven/ui";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { AppSidebar } from "./app-sidebar";
 import { ComposerDemo, RunRailDemo } from "./block-demos";
@@ -49,6 +56,7 @@ import { CopyName } from "./copy-name";
 import { Lab } from "./lab";
 import { labScenes, labSets } from "./lab-scenes";
 import {
+  BoundaryMapExample,
   BrowserWindowExample,
   ButtonExample,
   DialogSurfaceExample,
@@ -402,6 +410,15 @@ function useSpecimens() {
         preview: <FilePickerButtonExample />,
       },
       {
+        id: "boundary-map",
+        title: "Boundary map",
+        group: "Run rail",
+        description:
+          "What sits inside a boundary, what crosses it, and what stays out of reach.",
+        states: "overview, selected, links drawn, links listed",
+        preview: <BoundaryMapExample />,
+      },
+      {
         id: "browser-window",
         title: "Browser window",
         group: "Run rail",
@@ -693,15 +710,41 @@ function Overview({ specimens }: { specimens: Specimen[] }) {
 /** The fragment names the page: one component, or the overview. */
 function useLocationHash(enabled: boolean) {
   const [hash, setHash] = useState(() => window.location.hash.slice(1));
+  // Back and Forward return to where the reader was; links open at the top.
+  const traversing = useRef(false);
+  const positions = useRef(new Map<string, number>());
 
   useEffect(() => {
     if (!enabled) return;
-    const onHashChange = () => setHash(window.location.hash.slice(1));
+    let current = window.location.hash.slice(1);
+    const onScroll = () => {
+      positions.current.set(current, document.documentElement.scrollTop);
+    };
+    const onPopState = () => {
+      traversing.current = true;
+    };
+    const onHashChange = () => {
+      current = window.location.hash.slice(1);
+      setHash(current);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, [enabled]);
 
-  return hash;
+  /** Where to scroll for the page just opened: a saved place, or the top. */
+  const takeScroll = useCallback((id: string) => {
+    const saved = traversing.current ? positions.current.get(id) : undefined;
+    traversing.current = false;
+    return saved ?? 0;
+  }, []);
+
+  return { hash, takeScroll };
 }
 
 function App() {
@@ -737,7 +780,8 @@ function App() {
     title: group,
     items: matches.filter((specimen) => specimen.group === group),
   }));
-  const hash = useLocationHash(!isLab);
+  const { hash, takeScroll } = useLocationHash(!isLab);
+  const firstPage = useRef(true);
   const pageIndex = isLab
     ? -1
     : ordered.findIndex((specimen) => specimen.id === hash);
@@ -811,13 +855,27 @@ function App() {
         `${window.location.pathname}${window.location.search}`,
       );
     }
+    const first = firstPage.current;
+    firstPage.current = false;
     if (isGroupLink) {
       document.getElementById(hash)?.scrollIntoView?.({ block: "start" });
-    } else {
-      // Each page opens at its top, as a new document would.
-      document.documentElement.scrollTop = 0;
+      return;
     }
-  }, [hash, isGroupLink, isKnownHash, isLab]);
+    // Each page opens at its top, as a new document would, unless the
+    // reader came back with Back or Forward.
+    const top = takeScroll(hash);
+    document.documentElement.scrollTop = top;
+    // The followed link has gone with the old page, so focus moves to the
+    // new page's heading. A first visit only does this when the address
+    // names a page.
+    if (first && !hash) return;
+    const heading = mainRef.current?.querySelector<HTMLElement>(
+      ".specimen-main__inner h1",
+    );
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, [hash, isGroupLink, isKnownHash, isLab, takeScroll]);
 
   useEffect(() => {
     if (!pageTitle) return;

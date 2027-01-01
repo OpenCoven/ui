@@ -217,6 +217,17 @@ describe("specimen source and scenes", () => {
     expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
   });
 
+  it("keeps the Gallery's decks pointing at the Gallery scene", async () => {
+    const user = userEvent.setup();
+    render(<Lab density="compact" />);
+    await user.click(screen.getByRole("button", { name: "Previous scene" }));
+    const decks = within(
+      screen.getByRole("list", { name: "Collections" }),
+    ).getAllByRole("link");
+    expect(decks.length).toBeGreaterThan(0);
+    for (const deck of decks) expect(deck).toHaveAttribute("href", "#gallery");
+  });
+
   // The audit walks about a thousand nodes and took most of the carousel
   // test's time, which timed out on CI at the 5s default. It runs alone
   // with its own limit so a slow runner cannot fail the scene checks.
