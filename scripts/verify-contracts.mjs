@@ -203,10 +203,9 @@ const assertions = [
   ],
   [
     "install snippets derive valid registry and package paths",
-    specimenApp.includes('new Set<SpecimenGroup>(["Blocks", "Pages"])') &&
-      specimenApp.includes(
-        'blockGroups.has(specimen.group) ? "blocks" : "components"',
-      ) &&
+    specimenApp.includes(
+      'sourcePath?.includes("/blocks/") ? "blocks" : "components"',
+    ) &&
       specimenApp.includes(
         "const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;",
       ) &&
@@ -263,9 +262,7 @@ const assertions = [
   ],
   [
     "the rail lists the grouped component inventory at every width",
-    /surface === "lab" \? "Block navigation" : "Component navigation"/.test(
-      appSidebar,
-    ) &&
+    appSidebar.includes("aria-label={`${capitalized(noun)} navigation`}") &&
       appSidebar.includes("<SidebarMenu aria-label={title}>") &&
       appSidebar.includes("onClick={closeMobile}"),
   ],

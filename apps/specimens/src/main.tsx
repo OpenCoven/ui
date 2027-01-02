@@ -7,6 +7,7 @@ import "./fonts.css";
 import "./specimens.css";
 import "./specimens-fixes.css";
 import "./lab.css";
+import "./layouts.css";
 import { App } from "./app";
 
 const root = document.getElementById("root");

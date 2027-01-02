@@ -235,6 +235,24 @@
       "meta": {
         "states": ["default", "with path"]
       }
+    },
+    {
+      "name": "app-frame",
+      "type": "registry:block",
+      "title": "App frame",
+      "description": "A window with panels that resize, fold away, and become drawers when the window itself is narrow.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["pane-split", "button", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/blocks/app-frame.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/app-frame.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["open", "collapsed", "icons", "drawer", "resizing"]
+      }
     }
   ]
 }

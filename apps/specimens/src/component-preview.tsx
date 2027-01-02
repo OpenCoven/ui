@@ -35,10 +35,13 @@ function ComponentPreview({
   title,
   filename,
   meta,
+  stageClassName = "specimen-stage",
 }: {
   children: ReactNode;
   /** Sits beside the view tabs: the item's name, a copy action, and so on. */
   meta?: ReactNode;
+  /** What holds the live example: a component floats, a layout fills. */
+  stageClassName?: string;
   source: string | undefined;
   title: string;
   filename: string;
@@ -105,7 +108,7 @@ function ComponentPreview({
             aria-hidden={sourceOpen || undefined}
             inert={sourceOpen}
           >
-            <div className="specimen-stage">{children}</div>
+            <div className={stageClassName}>{children}</div>
           </TabsContent>
           <TabsContent value="source" className="specimen-source-overlay">
             {source ? (

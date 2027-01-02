@@ -63,7 +63,8 @@ pnpm dev
 ```
 
 The specimen app opens at `http://127.0.0.1:5173/`. Its assembled lab is at
-`http://127.0.0.1:5173/lab`.
+`http://127.0.0.1:5173/lab`. Whole windows to start from are at
+`http://127.0.0.1:5173/layouts`.
 
 The catalog retains the original `index.html` proportions: a 248px component
 sidebar, flexible main column, and 216px context rail within a 1680px shell.
@@ -134,6 +135,14 @@ fills the window in place, so its state is kept; Escape or the same button
 returns to the page. Only the active scene scrolls when space is limited or text
 is enlarged; the page and navigation stay fixed. Demo actions are local and
 do not send agent requests.
+
+Layouts lists fourteen application windows in three sets: sidebars, side
+panels, and workbenches, which include the Psyche Build and Noesis windows. All
+of them are built from `app-frame`, `nav-tree`, and `pane-split`. Each has its
+own address, such as `/layouts#inspector`, a preview at three widths, a loading
+state, and source to copy. The overview draws the live layouts small, so its
+pictures cannot fall behind the code. To add one, put a file in
+`apps/specimens/src/layouts/` and list it in that folder's `index.ts`.
 
 The monochrome crown/lotus mark in `public/opencoven-mark.svg` is vendored
 unchanged from `OpenCoven/brand`'s `web/assets/mark.svg`, pinned to commit

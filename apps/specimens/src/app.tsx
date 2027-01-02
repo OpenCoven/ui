@@ -34,7 +34,7 @@ import {
   useState,
 } from "react";
 
-import { AppSidebar } from "./app-sidebar";
+import { AppSidebar, type Surface } from "./app-sidebar";
 import { ComposerDemo, RunRailDemo } from "./block-demos";
 import { repository } from "./catalog";
 import { CodeSnippet } from "./code-snippet";
@@ -55,7 +55,13 @@ import {
 import { CopyName } from "./copy-name";
 import { Lab } from "./lab";
 import { labScenes, labSets } from "./lab-scenes";
+import { LayoutMiniature, LayoutPage } from "./layout-page";
+import { type LayoutGroup, layouts } from "./layouts";
 import {
+  AppFrameExample,
+  NavTreeExample,
+  PaneSplitExample,
+  SkeletonExample,
   BoundaryMapExample,
   BrowserWindowExample,
   ButtonExample,
@@ -118,7 +124,14 @@ function GitHubMark() {
 
 type Scheme = "light" | "dark";
 type SpecimenGroup =
-  "Composer" | "Run rail" | "Foundations" | "Blocks" | "Pages" | "Showcase";
+  | "Composer"
+  | "Run rail"
+  | "Foundations"
+  | "Frame"
+  | "Blocks"
+  | "Pages"
+  | "Showcase"
+  | LayoutGroup;
 
 type Specimen = {
   id: string;
@@ -141,12 +154,14 @@ const groupOrder: SpecimenGroup[] = [
   "Composer",
   "Run rail",
   "Foundations",
+  "Frame",
   "Blocks",
   "Pages",
   "Showcase",
+  "Sidebars",
+  "Side panels",
+  "Workbenches",
 ];
-// Pages are blocks too: they ship from the same directory.
-const blockGroups = new Set<SpecimenGroup>(["Blocks", "Pages"]);
 const componentSources = import.meta.glob<string>(
   "../../../packages/ui/src/{components,components/ui,blocks}/*.tsx",
   { query: "?raw", import: "default", eager: true },
@@ -166,6 +181,11 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
       id: "group-foundations",
       description: "Shared actions and settings controls.",
     },
+    Frame: {
+      id: "group-frame",
+      description:
+        "The window, its panels, and the way around. Layouts are made of these.",
+    },
     Blocks: {
       id: "group-blocks",
       description: "Public components assembled into reusable agent workflows.",
@@ -178,6 +198,19 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
       id: "group-showcase",
       description:
         "Expressive galleries for profiles and launch pages, not working views.",
+    },
+    Sidebars: {
+      id: "group-sidebars",
+      description: "One way around, and one page.",
+    },
+    "Side panels": {
+      id: "group-side-panels",
+      description:
+        "Something more beside the page: a list, a file, the details.",
+    },
+    Workbenches: {
+      id: "group-workbenches",
+      description: "The windows our own tools live in.",
     },
   };
 
@@ -221,12 +254,12 @@ function SpecimenPage({
   previous: Specimen | undefined;
   next: Specimen | undefined;
 }) {
-  const sourceKind = blockGroups.has(specimen.group) ? "blocks" : "components";
   // The file says where it lives; its group in the rail does not.
   const [sourcePath, source] =
     Object.entries(componentSources).find(([path]) =>
       path.endsWith(`/${specimen.id}.tsx`),
     ) ?? [];
+  const sourceKind = sourcePath?.includes("/blocks/") ? "blocks" : "components";
   const headingId = `${specimen.id}-title`;
   const exportName = specimen.id
     .split("-")
@@ -717,6 +750,41 @@ function useSpecimens() {
         ),
       },
       {
+        id: "app-frame",
+        title: "App frame",
+        group: "Frame",
+        description:
+          "A window with panels that resize, fold away, and become drawers when the window itself is narrow.",
+        states: "open, collapsed, icons, drawer, resizing",
+        preview: <AppFrameExample />,
+      },
+      {
+        id: "nav-tree",
+        title: "Nav tree",
+        group: "Frame",
+        description:
+          "Groups, pages and pages within pages, with a line that reaches down to the open one.",
+        states: "open, folded, current, disabled, loading",
+        preview: <NavTreeExample />,
+      },
+      {
+        id: "pane-split",
+        title: "Pane split",
+        group: "Frame",
+        description:
+          "Two panes with a divider to drag, or to move with the arrow keys. A narrow row stacks.",
+        states: "row, column, stacked, resizing",
+        preview: <PaneSplitExample />,
+      },
+      {
+        id: "skeleton",
+        title: "Skeleton",
+        group: "Foundations",
+        description: "The shape of something still on its way.",
+        states: "default, strong, still",
+        preview: <SkeletonExample />,
+      },
+      {
         id: "composer",
         title: "Composer block",
         group: "Blocks",
@@ -989,19 +1057,22 @@ type Entry = {
   description: string;
 };
 
-/** Every page of a surface, by group. The Library and the Lab share it. */
+/** Every page of a surface, by group. All three surfaces share it. */
 function Overview({
   id,
   title,
   summary,
   noun,
   entries,
+  drawing,
 }: {
   id: string;
   title: string;
   summary: string;
   noun: string;
   entries: ReadonlyArray<Entry>;
+  /** A picture for each entry, where a picture says more than its name. */
+  drawing?: (id: string) => ReactNode;
 }) {
   return (
     <>
@@ -1023,13 +1094,27 @@ function Overview({
                   <p className="catalog-group__summary">{detail.description}</p>
                 </div>
               </header>
-              <ul className="specimen-grid" aria-label={`${group} ${noun}s`}>
+              <ul
+                className="specimen-grid"
+                data-drawn={drawing ? "" : undefined}
+                aria-label={`${group} ${noun}s`}
+              >
                 {members.map((entry) => (
                   <li key={entry.id}>
-                    <a className="specimen-tile" href={`#${entry.id}`}>
-                      <strong>{entry.title}</strong>
-                      <span>{entry.description}</span>
-                    </a>
+                    {drawing ? (
+                      <div className="specimen-tile specimen-tile--drawn">
+                        {drawing(entry.id)}
+                        <a href={`#${entry.id}`}>
+                          <strong>{entry.title}</strong>
+                          <span>{entry.description}</span>
+                        </a>
+                      </div>
+                    ) : (
+                      <a className="specimen-tile" href={`#${entry.id}`}>
+                        <strong>{entry.title}</strong>
+                        <span>{entry.description}</span>
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1048,6 +1133,8 @@ const labEntries = labScenes.map((scene) => ({
   description: scene.subtitle,
   states: "",
 }));
+
+const layoutEntries = layouts.map((layout) => ({ ...layout, states: "" }));
 
 /** The fragment names the page: one component, or the overview. */
 function useLocationHash() {
@@ -1097,7 +1184,13 @@ function App() {
   const topbarRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
-  const isLab = normalizedPath === "/lab";
+  const surface: Surface =
+    normalizedPath === "/lab"
+      ? "lab"
+      : normalizedPath === "/layouts"
+        ? "layouts"
+        : "library";
+  const isLab = surface === "lab";
   const specimens = useSpecimens();
   // Pages follow the order of the side rail.
   const ordered = useMemo(
@@ -1107,9 +1200,11 @@ function App() {
       ),
     [specimens],
   );
-  const entries: ReadonlyArray<Entry & { states: string }> = isLab
-    ? labEntries
-    : ordered;
+  const entries: ReadonlyArray<Entry & { states: string }> = {
+    library: ordered,
+    lab: labEntries,
+    layouts: layoutEntries,
+  }[surface];
   const normalizedQuery = query.trim().toLowerCase();
   const matches = useMemo(
     () =>
@@ -1126,11 +1221,14 @@ function App() {
   }));
   const { hash, takeScroll } = useLocationHash();
   const firstPage = useRef(true);
-  const overviewId = isLab ? "lab-overview" : "library-overview";
+  const overviewId = `${surface}-overview`;
   const scene = isLab ? labScenes.find(({ id }) => id === hash) : undefined;
-  const pageIndex = isLab
-    ? -1
-    : ordered.findIndex((specimen) => specimen.id === hash);
+  const layout =
+    surface === "layouts" ? layouts.find(({ id }) => id === hash) : undefined;
+  const pageIndex =
+    surface === "library"
+      ? ordered.findIndex((specimen) => specimen.id === hash)
+      : -1;
   const page = ordered[pageIndex];
   const isGroupLink = groupOrder.some(
     (group) =>
@@ -1138,8 +1236,11 @@ function App() {
       entries.some((entry) => entry.group === group),
   );
   const isKnownHash =
-    !hash || Boolean(page ?? scene) || isGroupLink || hash === overviewId;
-  const pageTitle = (page ?? scene)?.title;
+    !hash ||
+    Boolean(page ?? scene ?? layout) ||
+    isGroupLink ||
+    hash === overviewId;
+  const pageTitle = (page ?? scene ?? layout)?.title;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", scheme === "dark");
@@ -1254,8 +1355,8 @@ function App() {
           groups={sidebarGroups}
           total={entries.length}
           resultCount={matches.length}
-          activeId={(page ?? scene)?.id ?? overviewId}
-          surface={isLab ? "lab" : "library"}
+          activeId={(page ?? scene ?? layout)?.id ?? overviewId}
+          surface={surface}
           query={query}
           onQueryChange={setQuery}
           searchRef={searchRef}
@@ -1272,7 +1373,11 @@ function App() {
                 <SidebarTrigger className="sidebar-control" />
                 <Separator orientation="vertical" />
                 <span className="specimen-topbar__title">
-                  {isLab ? "Lab" : "Library"}
+                  {
+                    { library: "Library", lab: "Lab", layouts: "Layouts" }[
+                      surface
+                    ]
+                  }
                 </span>
               </div>
               <div className="specimen-topbar__actions">
@@ -1325,6 +1430,27 @@ function App() {
                 summary={`${labScenes.length} working blocks in ${labSets.length} sets, assembled from the library. Open one and use it.`}
                 noun="block"
                 entries={labEntries}
+              />
+            ) : layout ? (
+              <LayoutPage
+                key={layout.id}
+                layoutId={layout.id}
+                breadcrumb={
+                  <Trail
+                    home={{ href: "#layouts-overview", title: "Layouts" }}
+                    group={layout.group}
+                    title={layout.title}
+                  />
+                }
+              />
+            ) : surface === "layouts" ? (
+              <Overview
+                id="layouts-overview"
+                title="Layouts"
+                summary={`${layouts.length} windows to start from, all built from one frame. Open one, change its width, and copy it.`}
+                noun="layout"
+                entries={layoutEntries}
+                drawing={(id) => <LayoutMiniature id={id} />}
               />
             ) : page ? (
               // One page at a time: the key gives each component a fresh start.
