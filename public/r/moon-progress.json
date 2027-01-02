@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "moon-progress",
+  "title": "Moon progress",
+  "description": "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+  "registryDependencies": [
+    "@opencoven/motion-tools",
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/moon-progress.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { prefersStillness, tween } from \"@/lib/motion-tools\";\nimport { cn } from \"@/lib/utils\";\n\ntype MoonProgressProps = Omit<\n  React.ComponentPropsWithoutRef<\"svg\">,\n  \"children\" | \"viewBox\" | \"role\" | \"aria-label\"\n> & {\n  /** What is under way. */\n  label: string;\n  /** From 0 (new) to 1 (full). Left out, the moon keeps turning. */\n  value?: number;\n  /** Words for the value, such as \"3 of 8 files\". */\n  valueText?: string;\n};\n\nconst radius = 28;\nconst cycle = 3600;\nconst round = (value: number) => Math.round(value * 100) / 100;\n\n/** The lit part: the outer limb down one side, back along the terminator. */\nfunction lit(amount: number) {\n  const width = round(Math.abs(1 - 2 * amount) * radius);\n  return `M32 4A${radius} ${radius} 0 0 1 32 60A${width} ${radius} 0 0 ${amount > 0.5 ? 1 : 0} 32 4Z`;\n}\n\nfunction MoonProgress({\n  label,\n  value,\n  valueText,\n  className,\n  ...props\n}: MoonProgressProps) {\n  const clip = React.useId();\n  const turning = value === undefined;\n  const target = Math.max(0, Math.min(1, Number.isFinite(value) ? value! : 0));\n  // 0 new, 1 full, 2 new again.\n  const [phase, setPhase] = React.useState(turning ? 0.5 : target);\n  const from = React.useRef(phase);\n\n  React.useEffect(() => {\n    let stop = () => {};\n    const show = (next: number) => {\n      from.current = next;\n      setPhase(next);\n    };\n    if (prefersStillness()) {\n      stop = tween(1, () => show(turning ? 0.5 : target));\n    } else if (turning) {\n      const begin = from.current;\n      const turn = () => {\n        stop = tween(cycle, (progress) => {\n          show((begin + progress * 2) % 2);\n          if (progress === 1) turn();\n        });\n      };\n      turn();\n    } else {\n      // Leave a turning moon from the lit amount it shows, not its phase.\n      const begin = from.current > 1 ? 2 - from.current : from.current;\n      stop = tween(420, (progress) =>\n        show(begin + (target - begin) * (1 - (1 - progress) ** 3)),\n      );\n    }\n    return () => stop();\n  }, [target, turning]);\n\n  const waning = phase > 1;\n  const path = lit(waning ? 2 - phase : phase);\n\n  return (\n    <svg\n      {...props}\n      data-slot=\"moon-progress\"\n      data-state={turning ? \"turning\" : target === 1 ? \"full\" : \"waxing\"}\n      viewBox=\"0 0 64 64\"\n      role=\"progressbar\"\n      aria-label={label}\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={turning ? undefined : Math.round(target * 100)}\n      aria-valuetext={valueText}\n      className={cn(\"block size-16 shrink-0\", className)}\n    >\n      <defs>\n        <clipPath id={clip}>\n          <path d={path} />\n        </clipPath>\n      </defs>\n      <circle\n        cx={32}\n        cy={32}\n        r={radius}\n        className=\"fill-muted stroke-[var(--oc-border-strong)] stroke-1\"\n      />\n      <g transform={waning ? \"matrix(-1 0 0 1 64 0)\" : undefined}>\n        <path d={path} className=\"fill-foreground\" />\n        {/* The seas, seen only where the light falls. */}\n        <g clipPath={`url(#${clip})`} className=\"fill-background opacity-20\">\n          <circle cx={40} cy={21} r={6.5} />\n          <circle cx={47} cy={33} r={3.5} />\n          <circle cx={36} cy={42} r={7.5} />\n          <circle cx={22} cy={27} r={5} />\n          <circle cx={21} cy={43} r={3} />\n        </g>\n      </g>\n    </svg>\n  );\n}\n\nexport { MoonProgress, type MoonProgressProps };\n",
+      "type": "registry:component",
+      "target": "@components/moon-progress.tsx"
+    }
+  ],
+  "meta": {
+    "states": [
+      "waxing",
+      "full",
+      "turning"
+    ]
+  },
+  "type": "registry:component"
+}

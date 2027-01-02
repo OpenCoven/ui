@@ -59,10 +59,39 @@ import {
   BoundaryMapExample,
   BrowserWindowExample,
   ButtonExample,
+  CommandReceiptExample,
+  ConnectionStatusExample,
+  NotificationItemExample,
+  NotificationPanelExample,
+  DeveloperSurfaceExample,
   DialogSurfaceExample,
+  DropzoneExample,
+  ParticleSelectExample,
+  FoldSendExample,
+  FuseButtonExample,
+  VoicePillExample,
+  RubberSegmentExample,
+  TrimRangeExample,
+  SwipeToastExample,
+  ActivityRibbonExample,
+  RewriteDiffExample,
+  SourceStackExample,
+  FamiliarRelayExample,
+  ContextDialExample,
+  HoldSealExample,
+  MoonProgressExample,
+  SessionThreadExample,
+  LetterPageExample,
+  DecisionPageExample,
+  LostThreadPageExample,
+  AnswerLedgerExample,
+  AssistantPanelExample,
+  SourceConfluenceExample,
   DisclosureExample,
   FanHoverExample,
   SimpleGraphExample,
+  SummoningAltarExample,
+  UploadPanelExample,
   FilePickerButtonExample,
   CheckboxExample,
   RangeInputExample,
@@ -89,7 +118,7 @@ function GitHubMark() {
 
 type Scheme = "light" | "dark";
 type SpecimenGroup =
-  "Composer" | "Run rail" | "Foundations" | "Blocks" | "Showcase";
+  "Composer" | "Run rail" | "Foundations" | "Blocks" | "Pages" | "Showcase";
 
 type Specimen = {
   id: string;
@@ -113,8 +142,11 @@ const groupOrder: SpecimenGroup[] = [
   "Run rail",
   "Foundations",
   "Blocks",
+  "Pages",
   "Showcase",
 ];
+// Pages are blocks too: they ship from the same directory.
+const blockGroups = new Set<SpecimenGroup>(["Blocks", "Pages"]);
 const componentSources = import.meta.glob<string>(
   "../../../packages/ui/src/{components,components/ui,blocks}/*.tsx",
   { query: "?raw", import: "default", eager: true },
@@ -138,12 +170,47 @@ const groupDetails: Record<SpecimenGroup, { id: string; description: string }> =
       id: "group-blocks",
       description: "Public components assembled into reusable agent workflows.",
     },
+    Pages: {
+      id: "group-pages",
+      description: "Whole pages to start from. The words and data are yours.",
+    },
     Showcase: {
       id: "group-showcase",
       description:
         "Expressive galleries for profiles and launch pages, not working views.",
     },
   };
+
+/** Where a page sits: its surface, its group, then itself. */
+function Trail({
+  home,
+  group,
+  title,
+}: {
+  home: { href: string; title: string };
+  group: SpecimenGroup;
+  title: string;
+}) {
+  return (
+    <Breadcrumb className="specimen-breadcrumb">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href={home.href}>{home.title}</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href={`#${groupDetails[group].id}`}>
+            {group}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>{title}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
 
 function SpecimenPage({
   specimen,
@@ -154,22 +221,23 @@ function SpecimenPage({
   previous: Specimen | undefined;
   next: Specimen | undefined;
 }) {
-  const sourceKind = specimen.group === "Blocks" ? "blocks" : "components";
-  const sourceDirectory =
-    specimen.group === "Foundations" ? "components/ui" : sourceKind;
+  const sourceKind = blockGroups.has(specimen.group) ? "blocks" : "components";
+  // The file says where it lives; its group in the rail does not.
+  const [sourcePath, source] =
+    Object.entries(componentSources).find(([path]) =>
+      path.endsWith(`/${specimen.id}.tsx`),
+    ) ?? [];
   const headingId = `${specimen.id}-title`;
   const exportName = specimen.id
     .split("-")
     .map((part) => part[0]?.toUpperCase() + part.slice(1))
     .join("");
   const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;
-  const packagePath = `@opencoven/ui/${sourceDirectory}/${specimen.id}`;
+  const packagePath = sourcePath
+    ?.replace(/^.*\/packages\/ui\/src/, "@opencoven/ui")
+    .replace(/\.tsx$/, "");
   const importCode = `import { ${exportName} } from "${packagePath}";`;
   const labScene = labScenes.find((scene) => scene.source === specimen.id);
-  const source =
-    componentSources[
-      `../../../packages/ui/src/${sourceDirectory}/${specimen.id}.tsx`
-    ];
 
   return (
     <article
@@ -180,29 +248,21 @@ function SpecimenPage({
       tabIndex={-1}
     >
       <header className="specimen-card__header">
-        <Breadcrumb className="specimen-breadcrumb">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="#library-overview">Library</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href={`#${groupDetails[specimen.group].id}`}>
-                {specimen.group}
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{specimen.title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Trail
+          home={{ href: "#library-overview", title: "Library" }}
+          group={specimen.group}
+          title={specimen.title}
+        />
         <div className="specimen-card__meta">
           <h1 className="specimen-card__title" id={headingId}>
             {specimen.title}
           </h1>
           <span className="specimen-card__kind numeric">
-            {sourceKind === "blocks" ? "Block" : "Component"}
+            {specimen.group === "Pages"
+              ? "Page"
+              : sourceKind === "blocks"
+                ? "Block"
+                : "Component"}
           </span>
         </div>
         <p className="specimen-card__description">{specimen.description}</p>
@@ -338,6 +398,15 @@ function useSpecimens() {
         preview: <RangeInputExample />,
       },
       {
+        id: "particle-select",
+        title: "Particle select",
+        group: "Foundations",
+        description:
+          "Choose one option from a menu that assembles out of small squares.",
+        states: "closed, open, selected, disabled, particles off",
+        preview: <ParticleSelectExample />,
+      },
+      {
         id: "checkbox",
         title: "Checkbox",
         group: "Foundations",
@@ -410,6 +479,33 @@ function useSpecimens() {
         preview: <FilePickerButtonExample />,
       },
       {
+        id: "dropzone",
+        title: "Dropzone",
+        group: "Composer",
+        description:
+          "A place to drop files or choose them, reachable by keyboard.",
+        states: "ready, dragging, disabled",
+        preview: <DropzoneExample />,
+      },
+      {
+        id: "source-confluence",
+        title: "Source confluence",
+        group: "Composer",
+        description:
+          "Lines from each source the assistant may read, meeting at the question.",
+        states: "all on, some off, none on, working",
+        preview: <SourceConfluenceExample />,
+      },
+      {
+        id: "summoning-altar",
+        title: "Summoning altar",
+        group: "Composer",
+        description:
+          "A request drawn before it is sent: its words, its sources, and the familiar it calls.",
+        states: "empty, drafted, sourced, working",
+        preview: <SummoningAltarExample />,
+      },
+      {
         id: "boundary-map",
         title: "Boundary map",
         group: "Run rail",
@@ -417,6 +513,42 @@ function useSpecimens() {
           "What sits inside a boundary, what crosses it, and what stays out of reach.",
         states: "overview, selected, links drawn, links listed",
         preview: <BoundaryMapExample />,
+      },
+      {
+        id: "connection-status",
+        title: "Connection status",
+        group: "Run rail",
+        description:
+          "One integration: whether it is reachable, and what it is allowed to do.",
+        states: "connected, pending, degraded, disconnected, unavailable",
+        preview: <ConnectionStatusExample />,
+      },
+      {
+        id: "command-receipt",
+        title: "Command receipt",
+        group: "Run rail",
+        description:
+          "One invocation as evidence: the command, how it ended, and its receipt.",
+        states: "accepted, running, succeeded, failed, blocked, unknown",
+        preview: <CommandReceiptExample />,
+      },
+      {
+        id: "notification-item",
+        title: "Notification item",
+        group: "Run rail",
+        description:
+          "One notification as a claim with its evidence: what happened, where from, and whether it is settled.",
+        states: "unread, read, open, settled",
+        preview: <NotificationItemExample />,
+      },
+      {
+        id: "answer-ledger",
+        title: "Answer ledger",
+        group: "Run rail",
+        description:
+          "An answer as a claim with its evidence, its scope, and whether it was accepted.",
+        states: "arriving, open, accepted, unsupported",
+        preview: <AnswerLedgerExample />,
       },
       {
         id: "browser-window",
@@ -648,6 +780,195 @@ function useSpecimens() {
         ),
       },
       {
+        id: "developer-surface",
+        title: "Developer surface",
+        group: "Blocks",
+        description:
+          "A project's integrations and recent invocations on one surface.",
+        states: "populated, empty, with guidance",
+        preview: <DeveloperSurfaceExample />,
+      },
+      {
+        id: "upload-panel",
+        title: "Upload panel",
+        group: "Blocks",
+        description:
+          "A dropzone and the files it has taken, each with its evidence and state.",
+        states: "empty, uploading, stored, refused",
+        preview: <UploadPanelExample />,
+      },
+      {
+        id: "assistant-panel",
+        title: "Assistant panel",
+        group: "Blocks",
+        description:
+          "A question, the sources it may be answered from, and the answer with its evidence.",
+        states: "empty, ready, no sources, working, answered, accepted",
+        preview: <AssistantPanelExample />,
+      },
+      {
+        id: "notification-panel",
+        title: "Notification panel",
+        group: "Blocks",
+        description:
+          "Notifications grouped by day, narrowed by tabs, with decisions taken in place.",
+        states: "populated, filtered, all read, empty",
+        preview: <NotificationPanelExample />,
+      },
+      {
+        id: "fold-send",
+        title: "Fold send",
+        group: "Composer",
+        description:
+          "A send button whose letter folds into a dart, waits for the answer, and flies once the message is received.",
+        states: "ready, folding, waiting, flying, sent, failed, disabled",
+        preview: <FoldSendExample />,
+      },
+      {
+        id: "hold-seal",
+        title: "Hold seal",
+        group: "Run rail",
+        description:
+          "An approval pressed and held until it seals in wax, with a second press for anyone who cannot hold.",
+        states: "open, holding, armed, sealed, disabled",
+        preview: <HoldSealExample />,
+      },
+      {
+        id: "moon-progress",
+        title: "Moon progress",
+        group: "Run rail",
+        description:
+          "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+        states: "waxing, full, turning",
+        preview: <MoonProgressExample />,
+      },
+      {
+        id: "session-thread",
+        title: "Session thread",
+        group: "Run rail",
+        description:
+          "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
+        states: "running, ended, connected, away",
+        preview: <SessionThreadExample />,
+      },
+      {
+        id: "fuse-button",
+        title: "Fuse button",
+        group: "Run rail",
+        description:
+          "A button that acts at once, then offers undo for as long as its candle burns.",
+        states: "ready, burning, spent, disabled",
+        preview: <FuseButtonExample />,
+      },
+      {
+        id: "voice-pill",
+        title: "Voice pill",
+        group: "Composer",
+        description:
+          "A microphone button that opens into a thread plucked by your voice. Tap, or hold to talk, and slide away to cancel.",
+        states: "idle, opening, listening, cancelling, failed, disabled",
+        preview: <VoicePillExample />,
+      },
+      {
+        id: "rubber-segment",
+        title: "Rubber segment",
+        group: "Composer",
+        description:
+          "A choice whose thumb stretches and thins like warm wax as it moves, and can be dragged or thrown.",
+        states: "selected, travelling, held, disabled",
+        preview: <RubberSegmentExample />,
+      },
+      {
+        id: "trim-range",
+        title: "Trim range",
+        group: "Composer",
+        description:
+          "Trims a recording between two half moons, with the kept part played back on request.",
+        states: "still, dragging, playing, disabled",
+        preview: <TrimRangeExample />,
+      },
+      {
+        id: "swipe-toast",
+        title: "Swipe toast",
+        group: "Run rail",
+        description:
+          "Brief notes that stack, wait while you read, and are pulled off their thread to dismiss.",
+        states: "done, waiting, failed, stacked, expanded, swiping",
+        preview: <SwipeToastExample />,
+      },
+      {
+        id: "activity-ribbon",
+        title: "Activity ribbon",
+        group: "Run rail",
+        description:
+          "Activity over time as a ribbon that widens where work was done, read by drawing it through a ring.",
+        states: "latest, kept, peeking, empty",
+        preview: <ActivityRibbonExample />,
+      },
+      {
+        id: "rewrite-diff",
+        title: "Rewrite diff",
+        group: "Run rail",
+        description:
+          "A suggested rewrite marked up like a manuscript, and decided one edit at a time.",
+        states: "open, accepted, kept, reviewed, unchanged",
+        preview: <RewriteDiffExample />,
+      },
+      {
+        id: "source-stack",
+        title: "Source stack",
+        group: "Run rail",
+        description:
+          "The sources behind an answer as a pile of leaves, saying which were cited, only read, or never opened.",
+        states: "closed, open, highlighted, empty",
+        preview: <SourceStackExample />,
+      },
+      {
+        id: "familiar-relay",
+        title: "Familiar relay",
+        group: "Composer",
+        description:
+          "Hands work to one familiar along a thread that is whole only once they have it.",
+        states: "open, chosen, sending, received, failed, unavailable",
+        preview: <FamiliarRelayExample />,
+      },
+      {
+        id: "context-dial",
+        title: "Context dial",
+        group: "Run rail",
+        description:
+          "What is filling the context window, engraved around a dial and read one part at a time.",
+        states: "closed, open, reading, tight, over",
+        preview: <ContextDialExample />,
+      },
+      {
+        id: "letter-page",
+        title: "Letter page",
+        group: "Pages",
+        description:
+          "A page for writing to one familiar: a ruled letter, what goes with it, and a send button that folds it.",
+        states: "empty, drafted, sending, sent, failed",
+        preview: <LetterPageExample />,
+      },
+      {
+        id: "decision-page",
+        title: "Decision page",
+        group: "Pages",
+        description:
+          "A page for one approval: the claim and its evidence, how the work was done, then the seal.",
+        states: "open, approved",
+        preview: <DecisionPageExample />,
+      },
+      {
+        id: "lost-thread-page",
+        title: "Lost thread page",
+        group: "Pages",
+        description:
+          "A not-found page where the thread comes in, loops, and stops short.",
+        states: "default, with path",
+        preview: <LostThreadPageExample />,
+      },
+      {
         id: "fan-hover",
         title: "Fan hover",
         group: "Showcase",
@@ -661,25 +982,40 @@ function useSpecimens() {
   );
 }
 
-function Overview({ specimens }: { specimens: Specimen[] }) {
+type Entry = {
+  id: string;
+  title: string;
+  group: SpecimenGroup;
+  description: string;
+};
+
+/** Every page of a surface, by group. The Library and the Lab share it. */
+function Overview({
+  id,
+  title,
+  summary,
+  noun,
+  entries,
+}: {
+  id: string;
+  title: string;
+  summary: string;
+  noun: string;
+  entries: ReadonlyArray<Entry>;
+}) {
   return (
     <>
-      <header className="specimen-hero" id="library-overview" tabIndex={-1}>
+      <header className="specimen-hero" id={id} tabIndex={-1}>
         <div className="specimen-hero__copy">
-          <h1>Component library</h1>
-          <p>
-            {`${specimens.length} components and blocks, one page each. Preview, inspect, and reuse.`}
-          </p>
+          <h1>{title}</h1>
+          <p>{summary}</p>
         </div>
       </header>
-      <div
-        className="catalog"
-        id="component-catalog"
-        aria-label="Component catalog"
-      >
+      <div className="catalog" id={`${noun}-catalog`}>
         {groupOrder.map((group) => {
           const detail = groupDetails[group];
-          return (
+          const members = entries.filter((entry) => entry.group === group);
+          return members.length ? (
             <section className="catalog-group" id={detail.id} key={group}>
               <header className="catalog-group__header">
                 <div>
@@ -687,35 +1023,40 @@ function Overview({ specimens }: { specimens: Specimen[] }) {
                   <p className="catalog-group__summary">{detail.description}</p>
                 </div>
               </header>
-              <ul className="specimen-grid" aria-label={`${group} components`}>
-                {specimens
-                  .filter((specimen) => specimen.group === group)
-                  .map((specimen) => (
-                    <li key={specimen.id}>
-                      <a className="specimen-tile" href={`#${specimen.id}`}>
-                        <strong>{specimen.title}</strong>
-                        <span>{specimen.description}</span>
-                      </a>
-                    </li>
-                  ))}
+              <ul className="specimen-grid" aria-label={`${group} ${noun}s`}>
+                {members.map((entry) => (
+                  <li key={entry.id}>
+                    <a className="specimen-tile" href={`#${entry.id}`}>
+                      <strong>{entry.title}</strong>
+                      <span>{entry.description}</span>
+                    </a>
+                  </li>
+                ))}
               </ul>
             </section>
-          );
+          ) : null;
         })}
       </div>
     </>
   );
 }
 
+const labEntries = labScenes.map((scene) => ({
+  id: scene.id,
+  title: scene.title,
+  group: scene.set,
+  description: scene.subtitle,
+  states: "",
+}));
+
 /** The fragment names the page: one component, or the overview. */
-function useLocationHash(enabled: boolean) {
+function useLocationHash() {
   const [hash, setHash] = useState(() => window.location.hash.slice(1));
   // Back and Forward return to where the reader was; links open at the top.
   const traversing = useRef(false);
   const positions = useRef(new Map<string, number>());
 
   useEffect(() => {
-    if (!enabled) return;
     let current = window.location.hash.slice(1);
     const onScroll = () => {
       positions.current.set(current, document.documentElement.scrollTop);
@@ -735,7 +1076,7 @@ function useLocationHash(enabled: boolean) {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("hashchange", onHashChange);
     };
-  }, [enabled]);
+  }, []);
 
   /** Where to scroll for the page just opened: a saved place, or the top. */
   const takeScroll = useCallback((id: string) => {
@@ -766,32 +1107,39 @@ function App() {
       ),
     [specimens],
   );
+  const entries: ReadonlyArray<Entry & { states: string }> = isLab
+    ? labEntries
+    : ordered;
   const normalizedQuery = query.trim().toLowerCase();
   const matches = useMemo(
     () =>
-      ordered.filter((specimen) =>
+      entries.filter((specimen) =>
         `${specimen.title} ${specimen.group} ${specimen.description} ${specimen.states}`
           .toLowerCase()
           .includes(normalizedQuery),
       ),
-    [normalizedQuery, ordered],
+    [normalizedQuery, entries],
   );
   const sidebarGroups = groupOrder.map((group) => ({
     title: group,
     items: matches.filter((specimen) => specimen.group === group),
   }));
-  const { hash, takeScroll } = useLocationHash(!isLab);
+  const { hash, takeScroll } = useLocationHash();
   const firstPage = useRef(true);
+  const overviewId = isLab ? "lab-overview" : "library-overview";
+  const scene = isLab ? labScenes.find(({ id }) => id === hash) : undefined;
   const pageIndex = isLab
     ? -1
     : ordered.findIndex((specimen) => specimen.id === hash);
   const page = ordered[pageIndex];
   const isGroupLink = groupOrder.some(
-    (group) => groupDetails[group].id === hash,
+    (group) =>
+      groupDetails[group].id === hash &&
+      entries.some((entry) => entry.group === group),
   );
   const isKnownHash =
-    !hash || Boolean(page) || isGroupLink || hash === "library-overview";
-  const pageTitle = page?.title;
+    !hash || Boolean(page ?? scene) || isGroupLink || hash === overviewId;
+  const pageTitle = (page ?? scene)?.title;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", scheme === "dark");
@@ -846,7 +1194,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (isLab) return;
     if (!isKnownHash) {
       // A link to something that no longer exists lands on the overview.
       window.history.replaceState(
@@ -875,7 +1222,7 @@ function App() {
     if (!heading) return;
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-  }, [hash, isGroupLink, isKnownHash, isLab, takeScroll]);
+  }, [hash, isGroupLink, isKnownHash, takeScroll]);
 
   useEffect(() => {
     if (!pageTitle) return;
@@ -889,9 +1236,8 @@ function App() {
   return (
     <TooltipProvider>
       <SidebarProvider
-        // The Lab uses the full width, so its rail starts tucked away.
-        defaultOpen={!isLab}
-        className={`specimen-app${isLab ? " specimen-app--lab" : ""}`}
+        // A block fills the window; the Lab's overview scrolls like any page.
+        className={`specimen-app${scene ? " specimen-app--lab" : ""}`}
       >
         <a
           className="skip-link"
@@ -906,9 +1252,9 @@ function App() {
         </a>
         <AppSidebar
           groups={sidebarGroups}
-          total={specimens.length}
+          total={entries.length}
           resultCount={matches.length}
-          activeId={isLab ? "" : (page?.id ?? "library-overview")}
+          activeId={(page ?? scene)?.id ?? overviewId}
           surface={isLab ? "lab" : "library"}
           query={query}
           onQueryChange={setQuery}
@@ -960,18 +1306,26 @@ function App() {
             </div>
           </header>
           <div className="specimen-main__inner">
-            {isLab ? (
-              <>
-                <header className="specimen-hero" tabIndex={-1}>
-                  <div className="specimen-hero__copy">
-                    <h1>Component lab</h1>
-                    <p>
-                      {`${labScenes.length} interactive blocks in ${labSets.length} sets, built from the library.`}
-                    </p>
-                  </div>
-                </header>
-                <Lab density={density} />
-              </>
+            {scene ? (
+              <Lab
+                sceneId={scene.id}
+                density={density}
+                breadcrumb={
+                  <Trail
+                    home={{ href: "#lab-overview", title: "Lab" }}
+                    group={scene.set}
+                    title={scene.title}
+                  />
+                }
+              />
+            ) : isLab ? (
+              <Overview
+                id="lab-overview"
+                title="Component lab"
+                summary={`${labScenes.length} working blocks in ${labSets.length} sets, assembled from the library. Open one and use it.`}
+                noun="block"
+                entries={labEntries}
+              />
             ) : page ? (
               // One page at a time: the key gives each component a fresh start.
               <SpecimenPage
@@ -981,7 +1335,13 @@ function App() {
                 next={ordered[pageIndex + 1]}
               />
             ) : (
-              <Overview specimens={ordered} />
+              <Overview
+                id="library-overview"
+                title="Component library"
+                summary={`${ordered.length} components, blocks and pages, one page each. Preview, inspect, and reuse.`}
+                noun="component"
+                entries={ordered}
+              />
             )}
           </div>
         </SidebarInset>

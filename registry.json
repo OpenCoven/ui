@@ -34,10 +34,36 @@
       ]
     },
     {
+      "name": "particle-burst",
+      "type": "registry:lib",
+      "title": "Particle burst",
+      "description": "Draws a short burst of squares on a canvas in its text colour. Does nothing under reduced motion.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/particle-burst.ts",
+          "type": "registry:lib",
+          "target": "@lib/particle-burst.ts"
+        }
+      ]
+    },
+    {
+      "name": "motion-tools",
+      "type": "registry:lib",
+      "title": "Motion tools",
+      "description": "Plays and tweens small animations, and holds still under reduced motion.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/motion-tools.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion-tools.ts"
+        }
+      ]
+    },
+    {
       "name": "coven-theme",
       "type": "registry:theme",
       "title": "Coven semantic theme",
-      "description": "OpenCoven web profile v1.0.0 palette, typography, spacing, explicit density, and canonical tool-class tokens.",
+      "description": "OpenCoven web profile v1.0.0 palette with Coven Lavender as the accent, typography, spacing, explicit density, and canonical tool-class tokens.",
       "files": [
         {
           "path": "packages/ui/src/styles/globals.css",
@@ -893,6 +919,663 @@
       ]
     },
     {
+      "name": "connection-status",
+      "type": "registry:component",
+      "title": "Connection status",
+      "description": "Integration health and host-supplied authority state for SDK, CLI, daemon, runtime, and project sources.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/connection-status.tsx",
+          "type": "registry:component",
+          "target": "@components/connection-status.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "connected",
+          "pending",
+          "degraded",
+          "disconnected",
+          "unavailable"
+        ],
+        "authority": [
+          "read-only",
+          "proposal",
+          "mutating",
+          "local-authority"
+        ],
+        "authoritySource": "host-supplied"
+      }
+    },
+    {
+      "name": "command-receipt",
+      "type": "registry:component",
+      "title": "Command receipt",
+      "description": "Presentation-safe CLI, SDK, daemon, or runtime invocation evidence with explicit lifecycle state.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/command-receipt.tsx",
+          "type": "registry:component",
+          "target": "@components/command-receipt.tsx"
+        }
+      ],
+      "meta": {
+        "channels": [
+          "cli",
+          "sdk",
+          "daemon",
+          "runtime"
+        ],
+        "states": [
+          "accepted",
+          "running",
+          "succeeded",
+          "failed",
+          "blocked",
+          "unknown",
+          "recovery-required"
+        ],
+        "commandField": "displayCommand",
+        "protectedData": "pre-redacted-and-bounded"
+      }
+    },
+    {
+      "name": "summoning-altar",
+      "type": "registry:component",
+      "title": "Summoning altar",
+      "description": "An isometric drawing of a request before it is sent: the words written, the sources stacked, the familiar's tier, and whether it is out working.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/summoning-altar.tsx",
+          "type": "registry:component",
+          "target": "@components/summoning-altar.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "rest",
+          "working"
+        ],
+        "tiers": [
+          1,
+          2,
+          3
+        ],
+        "maxSourcesDrawn": 5
+      }
+    },
+    {
+      "name": "notification-item",
+      "type": "registry:component",
+      "title": "Notification item",
+      "description": "One notification as a claim with its evidence: what happened, where it came from, and whether it has been acted on.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/notification-item.tsx",
+          "type": "registry:component",
+          "target": "@components/notification-item.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "unread",
+          "read",
+          "open",
+          "settled"
+        ]
+      }
+    },
+    {
+      "name": "dropzone",
+      "type": "registry:component",
+      "title": "Dropzone",
+      "description": "A place to drop files or choose them, with a keyboard-reachable file input and optional overall progress.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme",
+        "@opencoven/use-hydrated"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/dropzone.tsx",
+          "type": "registry:component",
+          "target": "@components/dropzone.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "dragging",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "source-confluence",
+      "type": "registry:component",
+      "title": "Source confluence",
+      "description": "A line drawing of sources meeting at a question: one line per source, dashed when it is off, moving only while it is being read.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/source-confluence.tsx",
+          "type": "registry:component",
+          "target": "@components/source-confluence.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "all on",
+          "some off",
+          "none on",
+          "working"
+        ]
+      }
+    },
+    {
+      "name": "answer-ledger",
+      "type": "registry:component",
+      "title": "Answer ledger",
+      "description": "An answer as one claim with what supports it, what was allowed to be read, and whether a person has accepted it.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/answer-ledger.tsx",
+          "type": "registry:component",
+          "target": "@components/answer-ledger.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "arriving",
+          "open",
+          "accepted",
+          "unsupported"
+        ]
+      }
+    },
+    {
+      "name": "particle-select",
+      "type": "registry:component",
+      "title": "Particle select",
+      "description": "A select whose menu assembles out of small squares and whose new value gathers the same way. Still when reduced motion is asked for.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@opencoven/icon-provider",
+        "@opencoven/particle-burst",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/particle-select.tsx",
+          "type": "registry:component",
+          "target": "@components/particle-select.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "closed",
+          "open",
+          "selected",
+          "disabled",
+          "particles off"
+        ]
+      }
+    },
+    {
+      "name": "fold-send",
+      "type": "registry:component",
+      "title": "Fold send",
+      "description": "A send button whose letter folds into a dart, waits for the answer, and flies once the message is received.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/fold-send.tsx",
+          "type": "registry:component",
+          "target": "@components/fold-send.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "folding",
+          "waiting",
+          "flying",
+          "sent",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "hold-seal",
+      "type": "registry:component",
+      "title": "Hold seal",
+      "description": "An approval pressed and held until it seals in wax, with a second press for anyone who cannot hold.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/hold-seal.tsx",
+          "type": "registry:component",
+          "target": "@components/hold-seal.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "holding",
+          "armed",
+          "sealed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "moon-progress",
+      "type": "registry:component",
+      "title": "Moon progress",
+      "description": "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/moon-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/moon-progress.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "waxing",
+          "full",
+          "turning"
+        ]
+      }
+    },
+    {
+      "name": "session-thread",
+      "type": "registry:component",
+      "title": "Session thread",
+      "description": "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/session-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/session-thread.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "running",
+          "ended",
+          "connected",
+          "away"
+        ]
+      }
+    },
+    {
+      "name": "fuse-button",
+      "type": "registry:component",
+      "title": "Fuse button",
+      "description": "A button that acts at once, then offers undo for as long as its candle burns.",
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/fuse-button.tsx",
+          "type": "registry:component",
+          "target": "@components/fuse-button.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "burning",
+          "spent",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "voice-pill",
+      "type": "registry:component",
+      "title": "Voice pill",
+      "description": "A microphone button that opens into a thread plucked by your voice. Tap, or hold to talk, and slide away to cancel.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/voice-pill.tsx",
+          "type": "registry:component",
+          "target": "@components/voice-pill.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "idle",
+          "opening",
+          "listening",
+          "cancelling",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "rubber-segment",
+      "type": "registry:component",
+      "title": "Rubber segment",
+      "description": "A choice whose thumb stretches and thins like warm wax as it moves, and can be dragged or thrown.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@opencoven/segmented-control",
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/rubber-segment.tsx",
+          "type": "registry:component",
+          "target": "@components/rubber-segment.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "selected",
+          "travelling",
+          "held",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "trim-range",
+      "type": "registry:component",
+      "title": "Trim range",
+      "description": "Trims a recording between two half moons, with the kept part played back on request.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/trim-range.tsx",
+          "type": "registry:component",
+          "target": "@components/trim-range.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "still",
+          "dragging",
+          "playing",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "swipe-toast",
+      "type": "registry:component",
+      "title": "Swipe toast",
+      "description": "Brief notes that stack, wait while you read, and are pulled off their thread to dismiss.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/icon-provider",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/swipe-toast.tsx",
+          "type": "registry:component",
+          "target": "@components/swipe-toast.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "done",
+          "waiting",
+          "failed",
+          "stacked",
+          "expanded",
+          "swiping"
+        ]
+      }
+    },
+    {
+      "name": "activity-ribbon",
+      "type": "registry:component",
+      "title": "Activity ribbon",
+      "description": "Activity over time as a ribbon that widens where work was done, read by drawing it through a ring.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/activity-ribbon.tsx",
+          "type": "registry:component",
+          "target": "@components/activity-ribbon.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "latest",
+          "kept",
+          "peeking",
+          "empty"
+        ]
+      }
+    },
+    {
+      "name": "rewrite-diff",
+      "type": "registry:component",
+      "title": "Rewrite diff",
+      "description": "A suggested rewrite marked up like a manuscript, and decided one edit at a time.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/icon-provider",
+        "@opencoven/motion-tools",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/rewrite-diff.tsx",
+          "type": "registry:component",
+          "target": "@components/rewrite-diff.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "accepted",
+          "kept",
+          "reviewed",
+          "unchanged"
+        ]
+      }
+    },
+    {
+      "name": "source-stack",
+      "type": "registry:component",
+      "title": "Source stack",
+      "description": "The sources behind an answer as a pile of leaves, saying which were cited, only read, or never opened.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/source-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/source-stack.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "closed",
+          "open",
+          "highlighted",
+          "empty"
+        ]
+      }
+    },
+    {
+      "name": "familiar-relay",
+      "type": "registry:component",
+      "title": "Familiar relay",
+      "description": "Hands work to one familiar along a thread that is whole only once they have it.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/familiar-relay.tsx",
+          "type": "registry:component",
+          "target": "@components/familiar-relay.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "chosen",
+          "sending",
+          "received",
+          "failed",
+          "unavailable"
+        ]
+      }
+    },
+    {
+      "name": "context-dial",
+      "type": "registry:component",
+      "title": "Context dial",
+      "description": "What is filling the context window, engraved around a dial and read one part at a time.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/motion-tools",
+        "@opencoven/use-hydrated",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/context-dial.tsx",
+          "type": "registry:component",
+          "target": "@components/context-dial.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "closed",
+          "open",
+          "reading",
+          "tight",
+          "over"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
@@ -1005,6 +1688,207 @@
           "target": "@components/blocks/session-header.tsx"
         }
       ]
+    },
+    {
+      "name": "developer-surface",
+      "type": "registry:block",
+      "title": "Developer surface",
+      "description": "Project context, integration health and invocation evidence in one surface, with optional host guidance beside them.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/connection-status",
+        "@opencoven/command-receipt",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/developer-surface.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/developer-surface.tsx"
+        }
+      ],
+      "meta": {
+        "integrationSources": [
+          "sdk",
+          "cli",
+          "daemon",
+          "runtime",
+          "project"
+        ],
+        "authority": "presentation-only",
+        "stableItemIds": true
+      }
+    },
+    {
+      "name": "notification-panel",
+      "type": "registry:block",
+      "title": "Notification panel",
+      "description": "A grouped, filterable list of notifications with a headline count and a mark-all-read action. The host owns the data and where the panel opens.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/notification-item",
+        "@opencoven/button",
+        "@opencoven/tabs",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/notification-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/notification-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "populated",
+          "filtered",
+          "all read",
+          "empty"
+        ],
+        "data": "host-supplied"
+      }
+    },
+    {
+      "name": "upload-panel",
+      "type": "registry:block",
+      "title": "Upload panel",
+      "description": "A dropzone with the files it has taken: each with its evidence, its state, and its progress. The host does the uploading.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/dropzone",
+        "@opencoven/file-picker-button",
+        "@opencoven/button",
+        "@opencoven/progress",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/upload-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/upload-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "empty",
+          "uploading",
+          "stored",
+          "refused"
+        ],
+        "upload": "host-supplied"
+      }
+    },
+    {
+      "name": "assistant-panel",
+      "type": "registry:block",
+      "title": "Assistant panel",
+      "description": "A question field, the sources the assistant may read, and a place for the answer. The host answers; the panel asks and shows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@opencoven/source-confluence",
+        "@opencoven/button",
+        "@opencoven/textarea",
+        "@opencoven/icon-provider",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/assistant-panel.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/assistant-panel.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "empty",
+          "ready",
+          "no sources",
+          "working",
+          "answered"
+        ],
+        "answers": "host-supplied"
+      }
+    },
+    {
+      "name": "letter-page",
+      "type": "registry:block",
+      "title": "Letter page",
+      "description": "A page for writing to one familiar: a ruled letter, what goes with it, and a send button that folds it.",
+      "registryDependencies": [
+        "@opencoven/fold-send",
+        "@opencoven/input",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/letter-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/letter-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "empty",
+          "drafted",
+          "sending",
+          "sent",
+          "failed"
+        ]
+      }
+    },
+    {
+      "name": "decision-page",
+      "type": "registry:block",
+      "title": "Decision page",
+      "description": "A page for one approval: the claim and its evidence, how the work was done, then the seal.",
+      "registryDependencies": [
+        "@opencoven/answer-ledger",
+        "@opencoven/session-thread",
+        "@opencoven/hold-seal",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/decision-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/decision-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "approved"
+        ]
+      }
+    },
+    {
+      "name": "lost-thread-page",
+      "type": "registry:block",
+      "title": "Lost thread page",
+      "description": "A not-found page where the thread comes in, loops, and stops short.",
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/lost-thread-page.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/lost-thread-page.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "default",
+          "with path"
+        ]
+      }
     }
   ]
 }

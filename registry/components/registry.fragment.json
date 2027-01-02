@@ -674,6 +674,499 @@
           "target": "@ui/list-row.tsx"
         }
       ]
+    },
+    {
+      "name": "connection-status",
+      "type": "registry:component",
+      "title": "Connection status",
+      "description": "Integration health and host-supplied authority state for SDK, CLI, daemon, runtime, and project sources.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/connection-status.tsx",
+          "type": "registry:component",
+          "target": "@components/connection-status.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "connected",
+          "pending",
+          "degraded",
+          "disconnected",
+          "unavailable"
+        ],
+        "authority": ["read-only", "proposal", "mutating", "local-authority"],
+        "authoritySource": "host-supplied"
+      }
+    },
+    {
+      "name": "command-receipt",
+      "type": "registry:component",
+      "title": "Command receipt",
+      "description": "Presentation-safe CLI, SDK, daemon, or runtime invocation evidence with explicit lifecycle state.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/command-receipt.tsx",
+          "type": "registry:component",
+          "target": "@components/command-receipt.tsx"
+        }
+      ],
+      "meta": {
+        "channels": ["cli", "sdk", "daemon", "runtime"],
+        "states": [
+          "accepted",
+          "running",
+          "succeeded",
+          "failed",
+          "blocked",
+          "unknown",
+          "recovery-required"
+        ],
+        "commandField": "displayCommand",
+        "protectedData": "pre-redacted-and-bounded"
+      }
+    },
+    {
+      "name": "summoning-altar",
+      "type": "registry:component",
+      "title": "Summoning altar",
+      "description": "An isometric drawing of a request before it is sent: the words written, the sources stacked, the familiar's tier, and whether it is out working.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/summoning-altar.tsx",
+          "type": "registry:component",
+          "target": "@components/summoning-altar.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["rest", "working"],
+        "tiers": [1, 2, 3],
+        "maxSourcesDrawn": 5
+      }
+    },
+    {
+      "name": "notification-item",
+      "type": "registry:component",
+      "title": "Notification item",
+      "description": "One notification as a claim with its evidence: what happened, where it came from, and whether it has been acted on.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/notification-item.tsx",
+          "type": "registry:component",
+          "target": "@components/notification-item.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["unread", "read", "open", "settled"]
+      }
+    },
+    {
+      "name": "dropzone",
+      "type": "registry:component",
+      "title": "Dropzone",
+      "description": "A place to drop files or choose them, with a keyboard-reachable file input and optional overall progress.",
+      "registryDependencies": ["cn", "coven-theme", "use-hydrated"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/dropzone.tsx",
+          "type": "registry:component",
+          "target": "@components/dropzone.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["ready", "dragging", "disabled"]
+      }
+    },
+    {
+      "name": "source-confluence",
+      "type": "registry:component",
+      "title": "Source confluence",
+      "description": "A line drawing of sources meeting at a question: one line per source, dashed when it is off, moving only while it is being read.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/source-confluence.tsx",
+          "type": "registry:component",
+          "target": "@components/source-confluence.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["all on", "some off", "none on", "working"]
+      }
+    },
+    {
+      "name": "answer-ledger",
+      "type": "registry:component",
+      "title": "Answer ledger",
+      "description": "An answer as one claim with what supports it, what was allowed to be read, and whether a person has accepted it.",
+      "registryDependencies": ["cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/answer-ledger.tsx",
+          "type": "registry:component",
+          "target": "@components/answer-ledger.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["arriving", "open", "accepted", "unsupported"]
+      }
+    },
+    {
+      "name": "particle-select",
+      "type": "registry:component",
+      "title": "Particle select",
+      "description": "A select whose menu assembles out of small squares and whose new value gathers the same way. Still when reduced motion is asked for.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "icon-provider",
+        "particle-burst",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/particle-select.tsx",
+          "type": "registry:component",
+          "target": "@components/particle-select.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": ["closed", "open", "selected", "disabled", "particles off"]
+      }
+    },
+    {
+      "name": "fold-send",
+      "type": "registry:component",
+      "title": "Fold send",
+      "description": "A send button whose letter folds into a dart, waits for the answer, and flies once the message is received.",
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/fold-send.tsx",
+          "type": "registry:component",
+          "target": "@components/fold-send.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "ready",
+          "folding",
+          "waiting",
+          "flying",
+          "sent",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "hold-seal",
+      "type": "registry:component",
+      "title": "Hold seal",
+      "description": "An approval pressed and held until it seals in wax, with a second press for anyone who cannot hold.",
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/hold-seal.tsx",
+          "type": "registry:component",
+          "target": "@components/hold-seal.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["open", "holding", "armed", "sealed", "disabled"]
+      }
+    },
+    {
+      "name": "moon-progress",
+      "type": "registry:component",
+      "title": "Moon progress",
+      "description": "Progress as a moon that waxes to full, or keeps turning when the end is not known.",
+      "registryDependencies": ["motion-tools", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/moon-progress.tsx",
+          "type": "registry:component",
+          "target": "@components/moon-progress.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["waxing", "full", "turning"]
+      }
+    },
+    {
+      "name": "session-thread",
+      "type": "registry:component",
+      "title": "Session thread",
+      "description": "A session drawn as one unbroken line while the windows onto it connect, leave and return.",
+      "registryDependencies": ["motion-tools", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/session-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/session-thread.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["running", "ended", "connected", "away"]
+      }
+    },
+    {
+      "name": "fuse-button",
+      "type": "registry:component",
+      "title": "Fuse button",
+      "description": "A button that acts at once, then offers undo for as long as its candle burns.",
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/fuse-button.tsx",
+          "type": "registry:component",
+          "target": "@components/fuse-button.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["ready", "burning", "spent", "disabled"]
+      }
+    },
+    {
+      "name": "voice-pill",
+      "type": "registry:component",
+      "title": "Voice pill",
+      "description": "A microphone button that opens into a thread plucked by your voice. Tap, or hold to talk, and slide away to cancel.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/voice-pill.tsx",
+          "type": "registry:component",
+          "target": "@components/voice-pill.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "idle",
+          "opening",
+          "listening",
+          "cancelling",
+          "failed",
+          "disabled"
+        ]
+      }
+    },
+    {
+      "name": "rubber-segment",
+      "type": "registry:component",
+      "title": "Rubber segment",
+      "description": "A choice whose thumb stretches and thins like warm wax as it moves, and can be dragged or thrown.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "segmented-control",
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/rubber-segment.tsx",
+          "type": "registry:component",
+          "target": "@components/rubber-segment.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": ["selected", "travelling", "held", "disabled"]
+      }
+    },
+    {
+      "name": "trim-range",
+      "type": "registry:component",
+      "title": "Trim range",
+      "description": "Trims a recording between two half moons, with the kept part played back on request.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button", "use-hydrated", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/trim-range.tsx",
+          "type": "registry:component",
+          "target": "@components/trim-range.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": ["still", "dragging", "playing", "disabled"]
+      }
+    },
+    {
+      "name": "swipe-toast",
+      "type": "registry:component",
+      "title": "Swipe toast",
+      "description": "Brief notes that stack, wait while you read, and are pulled off their thread to dismiss.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button", "icon-provider", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/swipe-toast.tsx",
+          "type": "registry:component",
+          "target": "@components/swipe-toast.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": [
+          "done",
+          "waiting",
+          "failed",
+          "stacked",
+          "expanded",
+          "swiping"
+        ]
+      }
+    },
+    {
+      "name": "activity-ribbon",
+      "type": "registry:component",
+      "title": "Activity ribbon",
+      "description": "Activity over time as a ribbon that widens where work was done, read by drawing it through a ring.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/activity-ribbon.tsx",
+          "type": "registry:component",
+          "target": "@components/activity-ribbon.tsx"
+        }
+      ],
+      "meta": {
+        "primitive": "Base UI",
+        "states": ["latest", "kept", "peeking", "empty"]
+      }
+    },
+    {
+      "name": "rewrite-diff",
+      "type": "registry:component",
+      "title": "Rewrite diff",
+      "description": "A suggested rewrite marked up like a manuscript, and decided one edit at a time.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "button",
+        "icon-provider",
+        "motion-tools",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/rewrite-diff.tsx",
+          "type": "registry:component",
+          "target": "@components/rewrite-diff.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["open", "accepted", "kept", "reviewed", "unchanged"]
+      }
+    },
+    {
+      "name": "source-stack",
+      "type": "registry:component",
+      "title": "Source stack",
+      "description": "The sources behind an answer as a pile of leaves, saying which were cited, only read, or never opened.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["use-hydrated", "cn", "coven-theme"],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/source-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/source-stack.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["closed", "open", "highlighted", "empty"]
+      }
+    },
+    {
+      "name": "familiar-relay",
+      "type": "registry:component",
+      "title": "Familiar relay",
+      "description": "Hands work to one familiar along a thread that is whole only once they have it.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/familiar-relay.tsx",
+          "type": "registry:component",
+          "target": "@components/familiar-relay.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "chosen",
+          "sending",
+          "received",
+          "failed",
+          "unavailable"
+        ]
+      }
+    },
+    {
+      "name": "context-dial",
+      "type": "registry:component",
+      "title": "Context dial",
+      "description": "What is filling the context window, engraved around a dial and read one part at a time.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "motion-tools",
+        "use-hydrated",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/context-dial.tsx",
+          "type": "registry:component",
+          "target": "@components/context-dial.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["closed", "open", "reading", "tight", "over"]
+      }
     }
   ]
 }

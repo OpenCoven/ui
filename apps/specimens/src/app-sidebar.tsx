@@ -23,9 +23,23 @@ type SidebarGroupEntry = {
   items: { id: string; title: string }[];
 };
 
+const surfaces = {
+  library: {
+    noun: "component",
+    overviewId: "library-overview",
+    emptyHint: "Try a component like Composer, or a state like running.",
+  },
+  lab: {
+    noun: "block",
+    overviewId: "lab-overview",
+    emptyHint: "Try a block like Dashboard, or a set like Composer.",
+  },
+} as const;
+
 /**
  * The site's side rail, laid out like shadcn's dashboard-01 `AppSidebar`:
  * brand in the header, grouped menus in the content, package in the footer.
+ * The Library lists components in it and the Lab lists blocks, the same way.
  */
 function AppSidebar({
   groups,
@@ -48,8 +62,7 @@ function AppSidebar({
 }) {
   const { setOpenMobile } = useSidebar();
   const isSearching = query.trim().length > 0;
-  // The Lab is its own document, so its links go back to the library's pages.
-  const base = surface === "lab" ? "/" : "";
+  const { noun, overviewId, emptyHint } = surfaces[surface];
   const firstMatch = groups.find((group) => group.items.length)?.items[0];
   const closeMobile = () => setOpenMobile(false);
 
@@ -80,7 +93,7 @@ function AppSidebar({
             </SidebarMenuButton>
             <SidebarMenuBadge
               className="numeric"
-              title={`${total} components`}
+              title={`${total} ${noun}s`}
               aria-hidden="true"
             >
               {total}
@@ -99,7 +112,7 @@ function AppSidebar({
         </nav>
         <div
           role="search"
-          aria-label="Component search"
+          aria-label={surface === "lab" ? "Block search" : "Component search"}
           className="specimen-search"
         >
           <SearchField
@@ -117,14 +130,14 @@ function AppSidebar({
               }
               if (event.key === "Enter" && isSearching && firstMatch) {
                 event.preventDefault();
-                window.location.assign(`${base}#${firstMatch.id}`);
+                window.location.assign(`#${firstMatch.id}`);
                 closeMobile();
               }
             }}
-            aria-label="Search components"
+            aria-label={`Search ${noun}s`}
             aria-controls="component-navigation"
             aria-keyshortcuts="Control+K Meta+K"
-            placeholder="Search components…"
+            placeholder={`Search ${noun}s…`}
             shortcut={query ? undefined : "⌘K"}
           />
           {query ? (
@@ -146,14 +159,16 @@ function AppSidebar({
         >
           {isSearching
             ? `${resultCount} ${resultCount === 1 ? "result" : "results"}`
-            : `All ${total} components`}
+            : `All ${total} ${noun}s`}
         </p>
       </SidebarHeader>
       <SidebarContent>
         <nav
           id="component-navigation"
           className="specimen-rail__nav"
-          aria-label="Component navigation"
+          aria-label={
+            surface === "lab" ? "Block navigation" : "Component navigation"
+          }
         >
           <SidebarGroup className="specimen-rail__group">
             <SidebarGroupLabel>Get started</SidebarGroupLabel>
@@ -161,12 +176,12 @@ function AppSidebar({
               <SidebarMenu aria-label="Get started">
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    isActive={activeId === "library-overview"}
+                    isActive={activeId === overviewId}
                     render={
                       <a
-                        href={`${base}#library-overview`}
+                        href={`#${overviewId}`}
                         aria-current={
-                          activeId === "library-overview" ? "page" : undefined
+                          activeId === overviewId ? "page" : undefined
                         }
                         onClick={closeMobile}
                       />
@@ -199,7 +214,7 @@ function AppSidebar({
                           isActive={activeId === item.id}
                           render={
                             <a
-                              href={`${base}#${item.id}`}
+                              href={`#${item.id}`}
                               aria-current={
                                 activeId === item.id ? "page" : undefined
                               }
@@ -223,7 +238,7 @@ function AppSidebar({
               <SearchX />
             </span>
             <h2>No matches found</h2>
-            <p>Try a component like Composer, or a state like running.</p>
+            <p>{emptyHint}</p>
           </div>
         ) : null}
       </SidebarContent>

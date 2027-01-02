@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "decision-page",
+  "title": "Decision page",
+  "description": "A page for one approval: the claim and its evidence, how the work was done, then the seal.",
+  "registryDependencies": [
+    "@opencoven/answer-ledger",
+    "@opencoven/session-thread",
+    "@opencoven/hold-seal",
+    "@opencoven/cn"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/blocks/decision-page.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport {\n  AnswerLedger,\n  type AnswerLedgerEvidence,\n} from \"@/components/answer-ledger\";\nimport { HoldSeal } from \"@/components/hold-seal\";\nimport {\n  SessionThread,\n  type SessionThreadProps,\n} from \"@/components/session-thread\";\nimport { cn } from \"@/lib/utils\";\n\ntype DecisionPageProps = Omit<\n  React.ComponentPropsWithoutRef<\"section\">,\n  \"children\" | \"title\"\n> & {\n  title: string;\n  /** Who is asking, and for what. */\n  description?: React.ReactNode;\n  claim: React.ReactNode;\n  evidence: ReadonlyArray<AnswerLedgerEvidence>;\n  scope: React.ReactNode;\n  /** How the work was done. */\n  thread?: SessionThreadProps;\n  threadTitle?: string;\n  /** Whether a person has approved. The host owns this. */\n  approved: boolean;\n  onApprove: () => void;\n  /** What approving does, in plain words. */\n  consequence?: string;\n  /** Who approved and when, once approved. */\n  record?: string;\n  approveLabel?: string;\n  approvedLabel?: string;\n  waitingLabel?: string;\n  /** Other ways out, such as sending it back. */\n  actions?: React.ReactNode;\n  heading?: \"h1\" | \"h2\";\n};\n\nfunction DecisionPage({\n  title,\n  description,\n  claim,\n  evidence,\n  scope,\n  thread,\n  threadTitle = \"How it was done\",\n  approved,\n  onApprove,\n  consequence,\n  record,\n  approveLabel = \"Hold to approve\",\n  approvedLabel = \"Approved\",\n  waitingLabel = \"Awaiting you\",\n  actions,\n  heading: Heading = \"h1\",\n  className,\n  ...props\n}: DecisionPageProps) {\n  const id = React.useId();\n  const Subheading = Heading === \"h1\" ? \"h2\" : \"h3\";\n  return (\n    <section\n      data-slot=\"decision-page\"\n      data-state={approved ? \"approved\" : \"open\"}\n      aria-labelledby={`${id}-title`}\n      className={cn(\n        \"mx-auto grid w-full max-w-3xl min-w-0 gap-6 px-[min(1rem,5vw)] py-8 text-foreground\",\n        className,\n      )}\n      {...props}\n    >\n      <header>\n        <Heading\n          id={`${id}-title`}\n          className=\"editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance [overflow-wrap:anywhere]\"\n        >\n          {title}\n        </Heading>\n        {description ? (\n          <p className=\"mt-3 mb-0 leading-7 text-pretty text-muted-foreground\">\n            {description}\n          </p>\n        ) : null}\n      </header>\n\n      <div className=\"surface @container min-w-0\">\n        <AnswerLedger\n          className=\"p-[min(1.25rem,5vw)] sm:p-6\"\n          claim={claim}\n          evidence={evidence}\n          scope={scope}\n          status={{\n            label: approved ? approvedLabel : waitingLabel,\n            settled: approved,\n          }}\n        />\n        {thread ? (\n          <div className=\"border-t border-border p-[min(1.25rem,5vw)] sm:p-6\">\n            <Subheading className=\"mt-0 mb-4 text-sm font-semibold\">\n              {threadTitle}\n            </Subheading>\n            <SessionThread {...thread} />\n          </div>\n        ) : null}\n        {/* The decision comes last, below everything it rests on. */}\n        <footer className=\"flex flex-wrap items-center justify-between gap-4 border-t border-border p-[min(1rem,5vw)] sm:px-5\">\n          <HoldSeal\n            sealed={approved}\n            onSeal={onApprove}\n            label={approveLabel}\n            sealedLabel={approvedLabel}\n            hint={consequence}\n            record={record}\n          />\n          {actions && !approved ? (\n            <div className=\"flex flex-wrap gap-2\">{actions}</div>\n          ) : null}\n        </footer>\n      </div>\n    </section>\n  );\n}\n\nexport { DecisionPage, type DecisionPageProps };\n",
+      "type": "registry:block",
+      "target": "@components/blocks/decision-page.tsx"
+    }
+  ],
+  "meta": {
+    "states": [
+      "open",
+      "approved"
+    ]
+  },
+  "type": "registry:block"
+}

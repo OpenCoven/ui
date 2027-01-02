@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lost-thread-page",
+  "title": "Lost thread page",
+  "description": "A not-found page where the thread comes in, loops, and stops short.",
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/blocks/lost-thread-page.tsx",
+      "content": "import * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype LostThreadPageProps = Omit<\n  React.ComponentPropsWithoutRef<\"section\">,\n  \"children\" | \"title\"\n> & {\n  title?: string;\n  description?: React.ReactNode;\n  /** The address that led nowhere. */\n  path?: string;\n  /** Ways back, such as a link home. */\n  actions?: React.ReactNode;\n  heading?: \"h1\" | \"h2\";\n};\n\nfunction LostThreadPage({\n  title = \"The thread ends here\",\n  description = \"There is no page at this address.\",\n  path,\n  actions,\n  heading: Heading = \"h1\",\n  className,\n  ...props\n}: LostThreadPageProps) {\n  const id = React.useId();\n  return (\n    <section\n      data-slot=\"lost-thread-page\"\n      aria-labelledby={id}\n      className={cn(\n        \"grid min-h-[28rem] w-full min-w-0 content-center gap-10 overflow-hidden py-12 text-foreground\",\n        className,\n      )}\n      {...props}\n    >\n      {/* Comes in from the edge, loops, and stops short with a frayed end. */}\n      <svg\n        viewBox=\"0 0 800 200\"\n        aria-hidden=\"true\"\n        className=\"block h-auto w-full min-w-[34rem] overflow-visible fill-none\"\n        strokeLinecap=\"round\"\n      >\n        <path\n          pathLength={1}\n          d=\"M-400 120H180C300 120 372 164 420 120C462 80 420 28 380 48C334 72 372 148 448 144C510 140 520 92 566 92\"\n          className=\"stroke-presence stroke-3 transition-[stroke-dashoffset] duration-1400 ease-(--motion-ease) [stroke-dasharray:1] [stroke-dashoffset:0] motion-reduce:transition-none starting:[stroke-dashoffset:1]\"\n        />\n        <path\n          d=\"M566 92C576 92 580 86 588 80M566 92C577 93 582 95 592 94M566 92C575 95 579 101 584 107\"\n          className=\"stroke-presence stroke-[1.5] transition-opacity delay-1000 duration-300 motion-reduce:transition-none starting:opacity-0\"\n        />\n        <path\n          d=\"M616 92H1200\"\n          strokeDasharray=\"1 12\"\n          className=\"stroke-[var(--oc-border-strong)] stroke-2\"\n        />\n      </svg>\n      <div className=\"mx-auto w-full max-w-xl px-4\">\n        <Heading\n          id={id}\n          className=\"editorial m-0 text-[length:var(--oc-type-3)] leading-[var(--oc-leading-heading)] font-medium tracking-[var(--oc-tracking-heading)] text-balance [overflow-wrap:anywhere]\"\n        >\n          {title}\n        </Heading>\n        <p className=\"mt-3 mb-0 leading-7 text-pretty text-muted-foreground\">\n          {description}\n        </p>\n        {path ? (\n          <p className=\"numeric mt-2 mb-0 text-sm [overflow-wrap:anywhere] text-muted-foreground\">\n            {path}\n          </p>\n        ) : null}\n        {actions ? (\n          <div className=\"mt-6 flex flex-wrap gap-2\">{actions}</div>\n        ) : null}\n      </div>\n    </section>\n  );\n}\n\nexport { LostThreadPage, type LostThreadPageProps };\n",
+      "type": "registry:block",
+      "target": "@components/blocks/lost-thread-page.tsx"
+    }
+  ],
+  "meta": {
+    "states": [
+      "default",
+      "with path"
+    ]
+  },
+  "type": "registry:block"
+}

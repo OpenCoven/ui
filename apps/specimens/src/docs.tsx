@@ -487,7 +487,7 @@ function Guide({ path }: { path: string }) {
             label="Your global stylesheet"
             language="css"
             code={
-              ":root {\n  --oc-action: #7a22ee;\n  --oc-presence: #5e2a8a;\n}\n\n.dark {\n  --oc-action: #8e3dff;\n  --oc-presence: #b991ff;\n}"
+              ":root {\n  --oc-action: #6859ac;\n  --oc-presence: #6859ac;\n}\n\n.dark {\n  --oc-action: #9386d0;\n  --oc-on-action: #050409;\n  --oc-presence: #9386d0;\n}"
             }
           />
           <h2>Light and dark</h2>

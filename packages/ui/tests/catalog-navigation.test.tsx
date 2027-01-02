@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 31;
+const total = 60;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -68,7 +68,7 @@ describe("catalog navigation", () => {
       ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
     ];
     expect(tiles).toHaveLength(total);
-    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(5);
+    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(6);
     for (const tile of tiles) {
       expect(
         navigation().getByRole("link", {
@@ -115,8 +115,8 @@ describe("catalog navigation", () => {
     expect(document.title).not.toMatch(/Session header|Mode switch/);
   });
 
-  // Renders all 31 pages in turn: about 1.5 s alone, but past the 5 s default
-  // when the machine or CI runner is busy. The limit is the test's, not a page's.
+  // Renders every page in turn, so the time grows with the library: 59 pages
+  // took 5.9 s on the GitHub runner. The limit is the test's, not a page's.
   it("gives every component a page with one full screen control", () => {
     const { container } = render(<App />);
     const ids = [
@@ -250,6 +250,27 @@ describe("catalog navigation", () => {
     );
   });
 
+  it("finds a component's source wherever its file lives", () => {
+    window.history.replaceState(null, "", "#particle-select");
+    render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: "Import" }));
+    expect(
+      screen.getByText(/@opencoven\/ui\/components\/particle-select/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Source" }));
+    expect(screen.queryByText(/Source unavailable/)).toBeNull();
+  });
+
+  it("imports a page from the blocks it ships with", () => {
+    window.history.replaceState(null, "", "#letter-page");
+    render(<App />);
+    const page = within(screen.getByRole("article", { name: "Letter page" }));
+    fireEvent.click(page.getByRole("tab", { name: "Import" }));
+    expect(page.getByLabelText("Import Letter page")).toHaveTextContent(
+      'import { LetterPage } from "@opencoven/ui/blocks/letter-page";',
+    );
+  });
+
   it("uses the shadcn sidebar for the rail and its toggle", () => {
     const { container } = render(<App />);
     const rail = container.querySelector('[data-slot="sidebar"]')!;
@@ -276,17 +297,20 @@ describe("catalog navigation", () => {
     expect(rail).toHaveAttribute("data-state", "expanded");
   });
 
-  it("keeps the rail tucked away in the Lab, with links back to library pages", () => {
+  it("opens the Lab with the same rail, listing its own blocks", () => {
     window.history.replaceState(null, "", "/lab");
     const { container } = render(<App />);
     expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
       "data-state",
-      "collapsed",
+      "expanded",
     );
-    expect(
-      navigation().getByRole("link", { name: "Mode switch" }),
-    ).toHaveAttribute("href", "/#mode-switch");
-    expect(navigation().queryByRole("link", { current: "page" })).toBeNull();
+    const rail = within(
+      screen.getByRole("navigation", { name: "Block navigation" }),
+    );
+    expect(rail.getAllByRole("link")).toHaveLength(9);
+    expect(rail.getByRole("link", { current: "page" })).toHaveTextContent(
+      "Overview",
+    );
     expect(screen.getByRole("link", { name: "Lab" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -327,7 +351,7 @@ describe("catalog navigation", () => {
     const linked: [string, string][] = [];
     for (const id of ids) {
       open(id);
-      // A class lookup: a role query on all 31 pages outruns the time limit.
+      // A class lookup: a role query on every page outruns the time limit.
       const link = container.querySelector("a.specimen-lab-link");
       if (link) {
         expect(link).toHaveTextContent("Open in Lab");
@@ -354,10 +378,7 @@ describe("catalog navigation", () => {
     fireEvent.click(screen.getByRole("link", { name: "Skip to specimens" }));
     expect(screen.getByRole("main")).toHaveFocus();
     expect(window.location.hash).toBe("#run-rail");
-    expect(screen.getByRole("tab", { name: "Run rail" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(screen.getByRole("region", { name: "Run rail" })).toBeVisible();
   });
 
   it("keeps the open page when skipping to its main content", () => {
@@ -404,10 +425,11 @@ describe("catalog navigation", () => {
     );
     for (const [name, count] of [
       ["Get started", 1],
-      ["Composer", 5],
-      ["Run rail", 13],
-      ["Foundations", 8],
-      ["Blocks", 4],
+      ["Composer", 13],
+      ["Run rail", 26],
+      ["Foundations", 9],
+      ["Blocks", 8],
+      ["Pages", 3],
       ["Showcase", 1],
     ] as const) {
       expect(
@@ -548,11 +570,14 @@ describe("catalog navigation", () => {
   });
 
   it("takes a collapsed rail out of the tab order", () => {
-    window.history.replaceState(null, "", "/lab");
     const { container } = render(<App />);
     const rail = container.querySelector('[data-slot="sidebar-container"]');
+    const toggle = () =>
+      fireEvent.click(screen.getAllByRole("button", { name: /sidebar/i })[0]!);
+    expect(rail).not.toHaveAttribute("inert");
+    toggle();
     expect(rail).toHaveAttribute("inert");
-    fireEvent.click(screen.getAllByRole("button", { name: /sidebar/i })[0]!);
+    toggle();
     expect(rail).not.toHaveAttribute("inert");
   });
 

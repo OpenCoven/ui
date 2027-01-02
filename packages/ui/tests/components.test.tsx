@@ -143,8 +143,10 @@ describe("OpenCoven UI", () => {
     expect(css).toContain("--radius-3: 12px");
     expect(css).toContain("--radius-4: 16px");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(css).toContain("--oc-action: #8e3dff");
-    expect(css).toContain("--oc-action: #7a22ee");
+    expect(css).toContain("--oc-action: #9386d0");
+    expect(css).toContain("--oc-action: #6859ac");
+    // Coven Lavender is the only accent; the electric violet stays out.
+    expect(css).not.toMatch(/#(?:8e3dff|7a22ee|6410cc|6e19da|b991ff|c9a7ff)/i);
     expect(css).toContain("--oc-bg: #050409");
     expect(css).toContain("--oc-bg: #fcfafe");
     expect(css).toContain("--font-display: var(--oc-font-display)");

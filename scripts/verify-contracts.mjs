@@ -84,8 +84,8 @@ const assertions = [
     "presence is independent from primary",
     tokens.includes("--presence: var(--oc-presence)") &&
       tokens.includes("--primary: var(--oc-action)") &&
-      tokens.includes("--oc-presence: #b991ff") &&
-      tokens.includes("--oc-action: #8e3dff"),
+      tokens.includes("--oc-presence: #9386d0") &&
+      tokens.includes("--oc-action: #9386d0"),
   ],
   [
     "one exact radius scale is defined",
@@ -203,17 +203,16 @@ const assertions = [
   ],
   [
     "install snippets derive valid registry and package paths",
-    specimenApp.includes(
-      'specimen.group === "Blocks" ? "blocks" : "components"',
-    ) &&
+    specimenApp.includes('new Set<SpecimenGroup>(["Blocks", "Pages"])') &&
+      specimenApp.includes(
+        'blockGroups.has(specimen.group) ? "blocks" : "components"',
+      ) &&
       specimenApp.includes(
         "const registryUrl = `https://ui.opencoven.ai/r/${specimen.id}.json`;",
       ) &&
+      specimenApp.includes("const packagePath = sourcePath") &&
       specimenApp.includes(
-        'specimen.group === "Foundations" ? "components/ui" : sourceKind',
-      ) &&
-      specimenApp.includes(
-        "const packagePath = `@opencoven/ui/${sourceDirectory}/${specimen.id}`;",
+        '?.replace(/^.*\\/packages\\/ui\\/src/, "@opencoven/ui")',
       ) &&
       specimenApp.includes('.split("-")') &&
       specimenApp.includes(".toUpperCase()"),
@@ -253,7 +252,7 @@ const assertions = [
   [
     "each component has its own page",
     specimenPage.includes("key={page.id}") &&
-      specimenPage.includes("<Overview specimens={ordered} />"),
+      /<Overview\s[^>]*entries=\{ordered\}/.test(specimenPage),
   ],
   [
     "responsive grids remove intrinsic sizing floors",
@@ -264,7 +263,9 @@ const assertions = [
   ],
   [
     "the rail lists the grouped component inventory at every width",
-    appSidebar.includes('aria-label="Component navigation"') &&
+    /surface === "lab" \? "Block navigation" : "Component navigation"/.test(
+      appSidebar,
+    ) &&
       appSidebar.includes("<SidebarMenu aria-label={title}>") &&
       appSidebar.includes("onClick={closeMobile}"),
   ],

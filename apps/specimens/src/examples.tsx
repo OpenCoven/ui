@@ -1,6 +1,16 @@
-import { useId, useRef, useState } from "react";
+import {
+  BookOpen,
+  ClipboardList,
+  GitCommitHorizontal,
+  MessageCircle,
+} from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ActivityItem,
+  AnswerLedger,
+  AssistantPanel,
+  type AssistantPanelSource,
+  SourceConfluence,
   AttachmentChip,
   Badge,
   BoundaryMap,
@@ -15,13 +25,40 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  CommandReceipt,
   CompletionPalette,
   Composer,
+  DecisionPage,
+  FoldSend,
+  FuseButton,
+  RubberSegment,
+  SwipeToast,
+  ActivityRibbon,
+  RewriteDiff,
+  SourceStack,
+  ContextDial,
+  FamiliarRelay,
+  type FamiliarRelayDelivery,
+  type SourceStackSource,
+  TrimRange,
+  type TrimRangeValue,
+  useSwipeToast,
+  VoicePill,
+  type VoicePillStop,
+  HoldSeal,
+  LetterPage,
+  LostThreadPage,
+  MoonProgress,
+  SessionThread,
+  type SessionThreadProps,
+  ConnectionStatus,
   ContextMeter,
   CovenIconProvider,
   type CovenIconRenderer,
   Disclosure,
+  Dropzone,
   DialogBackdrop,
+  DeveloperSurface,
   DialogSurface,
   ListRow,
   Notice,
@@ -45,6 +82,10 @@ import {
   Input,
   MetricDisplay,
   ModeSwitch,
+  NotificationItem,
+  NotificationPanel,
+  type NotificationPanelItem,
+  ParticleSelect,
   PlanRow,
   Progress,
   RangeInput,
@@ -60,6 +101,7 @@ import {
   Separator,
   SessionHeader,
   StatusIndicator,
+  SummoningAltar,
   Switch,
   Tabs,
   TabsContent,
@@ -72,6 +114,8 @@ import {
   TooltipContent,
   TooltipTrigger,
   TranscriptTurn,
+  UploadPanel,
+  type UploadPanelFile,
 } from "@opencoven/ui";
 
 import { fanDecks } from "./fan-covers";
@@ -1144,5 +1188,1447 @@ export function ListRowExample() {
         </ListRow>
       ))}
     </ul>
+  );
+}
+
+export function ConnectionStatusExample() {
+  return (
+    <div className="grid w-full gap-3 sm:grid-cols-2">
+      <ConnectionStatus
+        name="Coven daemon"
+        kind="Daemon"
+        state="connected"
+        authority="local-authority"
+        version="coven.daemon.v1"
+        meta="~/.coven/coven.sock"
+      />
+      <ConnectionStatus
+        name="OpenCoven SDK"
+        kind="SDK"
+        state="degraded"
+        authority="read-only"
+        detail="Reads still work. Writes are paused until the daemon restarts."
+      />
+    </div>
+  );
+}
+
+export function CommandReceiptExample() {
+  return (
+    <div className="w-full rounded-lg border border-border bg-card">
+      <CommandReceipt
+        channel="cli"
+        displayCommand="coven doctor"
+        status="succeeded"
+        receiptId="rcpt-doctor-01"
+        summary="Daemon, store and harnesses are ready."
+        duration="0.8s"
+        exitCode={0}
+      />
+      <CommandReceipt
+        channel="daemon"
+        displayCommand="sessions.kill 7f3a"
+        status="blocked"
+        summary="The session belongs to another project root."
+      />
+    </div>
+  );
+}
+
+export function DeveloperSurfaceExample() {
+  return (
+    <div className="w-full">
+      <DeveloperSurface
+        project="OpenCoven/ui"
+        branch="lucian/developer-surface"
+        title="Local runtime"
+        description="What this project is connected to, and what ran."
+        connections={[
+          {
+            id: "daemon",
+            name: "Coven daemon",
+            kind: "Daemon",
+            state: "connected",
+            authority: "local-authority",
+            version: "coven.daemon.v1",
+          },
+          {
+            id: "sdk",
+            name: "OpenCoven SDK",
+            kind: "SDK",
+            state: "degraded",
+            authority: "read-only",
+            detail: "Reads still work. Writes are paused.",
+          },
+        ]}
+        activity={[
+          {
+            id: "doctor",
+            channel: "cli",
+            displayCommand: "coven doctor",
+            status: "succeeded",
+            summary: "Daemon, store and harnesses are ready.",
+            duration: "0.8s",
+            exitCode: 0,
+          },
+          {
+            id: "restart",
+            channel: "cli",
+            displayCommand: "coven daemon restart",
+            status: "running",
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+const altarTiers = [
+  { value: "1", label: "Small" },
+  { value: "2", label: "Medium" },
+  { value: "3", label: "Large" },
+] as const;
+
+export function SummoningAltarExample() {
+  const [draft, setDraft] = useState(
+    "Compare these two reports and list what changed.",
+  );
+  const [sources, setSources] = useState(2);
+  const [tier, setTier] = useState<"1" | "2" | "3">("2");
+  const [working, setWorking] = useState(false);
+  const wordCount = draft.trim().split(/\s+/).filter(Boolean).length;
+  const tierLabel = altarTiers.find((entry) => entry.value === tier)!.label;
+
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
+      <div className="grid min-w-0 gap-3">
+        <label htmlFor="altar-draft" className="text-sm font-medium">
+          Request
+        </label>
+        <Textarea
+          id="altar-draft"
+          autoGrow
+          value={draft}
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          placeholder="What should I work on?"
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            aria-label="Familiar tier"
+            options={[...altarTiers]}
+            value={tier}
+            onValueChange={setTier}
+          />
+          <Button
+            density="compact"
+            onClick={() => setSources((count) => Math.min(5, count + 1))}
+          >
+            Add source
+          </Button>
+          <Button
+            density="compact"
+            disabled={sources === 0}
+            onClick={() => setSources((count) => Math.max(0, count - 1))}
+          >
+            Remove source
+          </Button>
+          <Button
+            density="compact"
+            variant="primary"
+            aria-pressed={working}
+            onClick={() => setWorking((current) => !current)}
+          >
+            {working ? "Stop" : "Send"}
+          </Button>
+        </div>
+      </div>
+      <SummoningAltar
+        words={wordCount / 24}
+        sources={sources}
+        tier={Number(tier) as 1 | 2 | 3}
+        working={working}
+        label={`${wordCount} words, ${sources} ${sources === 1 ? "source" : "sources"}, ${tierLabel} familiar, ${working ? "working" : "not sent"}`}
+      />
+    </div>
+  );
+}
+
+export function NotificationItemExample() {
+  return (
+    <div className="w-full rounded-md border border-border bg-card">
+      <NotificationItem
+        initials="MC"
+        title={
+          <>
+            <strong>Maya Chen</strong> mentioned you in{" "}
+            <strong>Q1 pricing</strong>
+          </>
+        }
+        quote="Can you check the yearly numbers before we send this?"
+        evidence={[
+          { label: "src", value: "thread · Q1 pricing" },
+          { label: "scope", value: "yearly figures" },
+        ]}
+        time="4 min"
+        status={{ label: "Reply pending" }}
+        unread
+      />
+      <NotificationItem
+        className="border-t border-border"
+        initials="JF"
+        system
+        title={
+          <>
+            <strong>Juno Freight</strong> paid invoice <strong>INV-2043</strong>
+          </>
+        }
+        evidence={[
+          { label: "src", value: "payment processor" },
+          { label: "ref", value: "INV-2043" },
+        ]}
+        time="1 h"
+        status={{ label: "Reconciled", settled: true }}
+      />
+    </div>
+  );
+}
+
+type DemoNotification = NotificationPanelItem & {
+  day: "Today" | "Yesterday";
+  mention?: boolean;
+  request?: boolean;
+};
+
+const demoNotifications: DemoNotification[] = [
+  {
+    id: "maya",
+    day: "Today",
+    mention: true,
+    initials: "MC",
+    title: (
+      <>
+        <strong>Maya Chen</strong> mentioned you in <strong>Q1 pricing</strong>
+      </>
+    ),
+    quote: "Can you check the yearly numbers before we send this?",
+    evidence: [
+      { label: "src", value: "thread · Q1 pricing" },
+      { label: "scope", value: "yearly figures" },
+    ],
+    time: "4 min",
+    status: { label: "Reply pending" },
+    unread: true,
+  },
+  {
+    id: "kofi",
+    day: "Today",
+    request: true,
+    initials: "KM",
+    title: (
+      <>
+        <strong>Kofi Mensah</strong> asked to join <strong>Payments</strong>
+      </>
+    ),
+    evidence: [
+      { label: "src", value: "access request" },
+      { label: "scope", value: "Payments workspace" },
+    ],
+    time: "26 min",
+    status: { label: "Awaiting your decision" },
+  },
+  {
+    id: "juno",
+    day: "Today",
+    initials: "JF",
+    system: true,
+    title: (
+      <>
+        <strong>Juno Freight</strong> paid invoice <strong>INV-2043</strong>
+      </>
+    ),
+    evidence: [
+      { label: "src", value: "payment processor" },
+      { label: "ref", value: "INV-2043" },
+    ],
+    time: "1 h",
+    status: { label: "Reconciled", settled: true },
+    unread: true,
+  },
+  {
+    id: "sam",
+    day: "Yesterday",
+    mention: true,
+    initials: "SO",
+    title: (
+      <>
+        <strong>Sam Ortiz</strong> replied to you in{" "}
+        <strong>Client portal</strong>
+      </>
+    ),
+    quote: "Works on my phone now, thanks.",
+    evidence: [
+      { label: "src", value: "thread · Client portal" },
+      { label: "scope", value: "mobile fix" },
+    ],
+    time: "16:40",
+    status: { label: "Confirmed by Sam", settled: true },
+  },
+  {
+    id: "sign-in",
+    day: "Yesterday",
+    initials: "ID",
+    system: true,
+    title: (
+      <>
+        <strong>New sign-in</strong> from <strong>Chrome in Lisbon</strong>
+      </>
+    ),
+    evidence: [
+      { label: "src", value: "auth log" },
+      { label: "device", value: "Chrome" },
+      { label: "loc", value: "Lisbon" },
+    ],
+    time: "09:12",
+    status: { label: "Not yet reviewed" },
+  },
+];
+
+export function NotificationPanelExample() {
+  const [items, setItems] = useState(demoNotifications);
+  const [filter, setFilter] = useState("all");
+  const patch = (id: string, change: Partial<DemoNotification>) =>
+    setItems((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...change } : item)),
+    );
+
+  const unread = items.filter((item) => item.unread).length;
+  const open = items.filter((item) => !item.status?.settled).length;
+  const visible = items.filter((item) =>
+    filter === "unread"
+      ? item.unread
+      : filter === "mentions"
+        ? item.mention
+        : true,
+  );
+  const groups = (["Today", "Yesterday"] as const).map((day) => ({
+    id: day.toLowerCase(),
+    label: day,
+    items: visible
+      .filter((item) => item.day === day)
+      .map((item) => ({
+        id: item.id,
+        initials: item.initials,
+        system: item.system,
+        title: item.title,
+        quote: item.quote,
+        evidence: item.evidence,
+        time: item.time,
+        status: item.status,
+        unread: item.unread,
+        actions:
+          item.request && !item.status?.settled ? (
+            <>
+              <Button
+                density="compact"
+                variant="primary"
+                onClick={() =>
+                  patch(item.id, {
+                    unread: false,
+                    status: { label: "Access granted", settled: true },
+                  })
+                }
+              >
+                Let in
+              </Button>
+              <Button
+                density="compact"
+                onClick={() =>
+                  patch(item.id, {
+                    unread: false,
+                    status: { label: "Declined", settled: true },
+                  })
+                }
+              >
+                Decline
+              </Button>
+            </>
+          ) : undefined,
+      })),
+  }));
+
+  return (
+    <NotificationPanel
+      className="max-w-md"
+      listClassName="max-h-96"
+      title={unread > 0 ? `${unread} new notices` : "No new notices"}
+      summary={`${items.length} total · ${unread} unread · ${open} awaiting you`}
+      groups={groups}
+      filters={[
+        { value: "all", label: "All" },
+        { value: "unread", label: "Unread", count: unread },
+        { value: "mentions", label: "Mentions" },
+      ]}
+      filter={filter}
+      onFilterChange={setFilter}
+      onOpenItem={(id) => patch(id, { unread: false })}
+      onMarkAllRead={() =>
+        setItems((current) =>
+          current.map((item) => ({ ...item, unread: false })),
+        )
+      }
+      empty="All caught up. Nothing is waiting on you."
+    />
+  );
+}
+
+export function DropzoneExample() {
+  const [names, setNames] = useState<string[]>([]);
+  return (
+    <div className="grid w-full gap-2">
+      <Dropzone
+        label="Drop files or choose files"
+        caption="or click to choose"
+        multiple
+        onFiles={(files) => setNames(files.map((file) => file.name))}
+      />
+      <p aria-live="polite" className="m-0 text-xs text-muted-foreground">
+        {names.length > 0 ? `Taken: ${names.join(", ")}` : "Nothing taken yet."}
+      </p>
+    </div>
+  );
+}
+
+const uploadLimit = 50e6;
+const formatBytes = (bytes: number) =>
+  bytes >= 1e6
+    ? `${(bytes / 1e6).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+
+type DemoUpload = { id: string; name: string; bytes: number; progress: number };
+
+export function UploadPanelExample() {
+  const [uploads, setUploads] = useState<DemoUpload[]>([]);
+  const next = useRef(0);
+
+  const add = (taken: ReadonlyArray<{ name: string; size: number }>) =>
+    setUploads((current) => [
+      ...current,
+      ...taken.map((file) => ({
+        id: `upload-${(next.current += 1)}`,
+        name: file.name,
+        bytes: file.size,
+        progress: 0,
+      })),
+    ]);
+
+  const running = uploads.filter(
+    (upload) => upload.bytes <= uploadLimit && upload.progress < 100,
+  ).length;
+
+  // Stands in for a real upload: nothing leaves the page.
+  useEffect(() => {
+    if (running === 0) return;
+    const timer = window.setInterval(
+      () =>
+        setUploads((current) =>
+          current.map((upload) =>
+            upload.bytes <= uploadLimit && upload.progress < 100
+              ? { ...upload, progress: Math.min(100, upload.progress + 12) }
+              : upload,
+          ),
+        ),
+      220,
+    );
+    return () => window.clearInterval(timer);
+  }, [running]);
+
+  const files: UploadPanelFile[] = uploads.map((upload) => {
+    const refused = upload.bytes > uploadLimit;
+    const stored = !refused && upload.progress >= 100;
+    return {
+      id: upload.id,
+      name: upload.name,
+      evidence: [
+        { label: "size", value: formatBytes(upload.bytes) },
+        {
+          label: "type",
+          value: (upload.name.split(".").pop() ?? "file").toLowerCase(),
+        },
+        { label: "to", value: "/uploads" },
+      ],
+      state: refused ? "refused" : stored ? "stored" : "running",
+      status: refused
+        ? "Refused · over 50 MB"
+        : stored
+          ? "Stored"
+          : `${upload.progress}% · uploading`,
+      progress: upload.progress,
+    };
+  });
+  const stored = files.filter((file) => file.state === "stored").length;
+  const refused = files.filter((file) => file.state === "refused").length;
+
+  return (
+    <UploadPanel
+      className="max-w-md"
+      listClassName="max-h-64"
+      title="Upload files"
+      constraints="≤ 50 MB each · any type"
+      headline={
+        files.length === 0
+          ? "Drop your files here"
+          : running > 0
+            ? `Uploading ${running} of ${files.length}`
+            : `${stored} stored${refused > 0 ? `, ${refused} refused` : ""}`
+      }
+      detail={
+        files.length === 0
+          ? "This demo keeps everything on the page."
+          : undefined
+      }
+      files={files}
+      onFiles={add}
+      onRemove={(id) =>
+        setUploads((current) => current.filter((upload) => upload.id !== id))
+      }
+      onClearFinished={() =>
+        setUploads((current) =>
+          current.filter(
+            (upload) => upload.bytes <= uploadLimit && upload.progress < 100,
+          ),
+        )
+      }
+      summary={`${files.length} ${files.length === 1 ? "file" : "files"} · ${formatBytes(uploads.reduce((sum, upload) => sum + upload.bytes, 0))} total`}
+      actions={
+        <Button
+          density="compact"
+          onClick={() =>
+            add([
+              { name: "October report.pdf", size: 1.8e6 },
+              { name: "Grimoire draft.docx", size: 640e3 },
+              { name: "site-footage.mov", size: 72e6 },
+            ])
+          }
+        >
+          Try it
+        </Button>
+      }
+    />
+  );
+}
+
+const confluenceStates = [
+  { label: "All on", off: [] as string[], working: false },
+  { label: "Some off", off: ["tasks", "chat"], working: false },
+  { label: "None on", off: ["docs", "tasks", "code", "chat"], working: false },
+  { label: "Working", off: ["tasks"], working: true },
+];
+
+export function SourceConfluenceExample() {
+  return (
+    <div className="grid w-full gap-3 sm:grid-cols-2">
+      {confluenceStates.map((state) => (
+        <figure
+          key={state.label}
+          className="m-0 rounded-md border border-border bg-card p-2"
+        >
+          <SourceConfluence
+            className="h-28"
+            working={state.working}
+            sources={["docs", "tasks", "code", "chat"].map((id) => ({
+              id,
+              active: !state.off.includes(id),
+            }))}
+          />
+          <figcaption className="numeric pt-1 text-center text-[0.6875rem] text-muted-foreground">
+            {state.label}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+export function AnswerLedgerExample() {
+  const [accepted, setAccepted] = useState(false);
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <div className="rounded-md border border-border bg-card p-4">
+        <AnswerLedger
+          question="What is blocking the launch?"
+          claim="Two things: the payments review is unapproved, and the mobile portal fix has not shipped."
+          evidence={[
+            { source: "Tasks", detail: "PAY-88 · awaiting review" },
+            { source: "Code", detail: "PR #431 · open" },
+          ]}
+          scope="tasks, code · 2 of 4 sources"
+          status={{
+            label: accepted ? "Accepted by you" : "Not yet accepted",
+            settled: accepted,
+          }}
+          actions={
+            <Button
+              density="compact"
+              variant={accepted ? "outline" : "primary"}
+              onClick={() => setAccepted((current) => !current)}
+            >
+              {accepted ? "Undo" : "Accept"}
+            </Button>
+          }
+        />
+      </div>
+      <div className="rounded-md border border-border bg-card p-4">
+        <AnswerLedger
+          question="Who approved the budget?"
+          claim="Nothing in the sources you allowed says who approved it."
+          evidence={[]}
+          scope="docs · 1 of 4 sources"
+        />
+      </div>
+    </div>
+  );
+}
+
+const demoSources = [
+  { id: "docs", label: "Docs", icon: <BookOpen aria-hidden="true" /> },
+  { id: "tasks", label: "Tasks", icon: <ClipboardList aria-hidden="true" /> },
+  {
+    id: "code",
+    label: "Code",
+    icon: <GitCommitHorizontal aria-hidden="true" />,
+  },
+  { id: "chat", label: "Chat", icon: <MessageCircle aria-hidden="true" /> },
+];
+
+// Illustrative only: a host would answer from its own sources.
+const demoAnswers: Record<
+  string,
+  { claim: string; evidence: { source: string; detail: string }[] }
+> = {
+  "What changed this week?": {
+    claim:
+      "Pricing moved to annual-first, and the onboarding spec gained a consent step.",
+    evidence: [
+      { source: "Docs", detail: "Q1 pricing · rev 14" },
+      { source: "Chat", detail: "#launch · 3 threads" },
+      { source: "Tasks", detail: "ONB-212 closed" },
+    ],
+  },
+  "What is blocking the launch?": {
+    claim:
+      "Two things: the payments review is unapproved, and the mobile portal fix has not shipped.",
+    evidence: [
+      { source: "Tasks", detail: "PAY-88 · awaiting review" },
+      { source: "Code", detail: "PR #431 · open" },
+      { source: "Chat", detail: "#client-portal · Sam, yesterday" },
+    ],
+  },
+  "Draft a reply to the review": {
+    claim:
+      "A short reply thanking the reviewer and confirming the two requested changes.",
+    evidence: [
+      { source: "Code", detail: "PR #431 · 2 comments" },
+      { source: "Docs", detail: "review notes" },
+    ],
+  },
+};
+
+type DemoAnswer = {
+  question: string;
+  claim: string;
+  evidence: { source: string; detail: string }[];
+  scope: string;
+};
+
+export function AssistantPanelExample() {
+  const [value, setValue] = useState("");
+  const [off, setOff] = useState<string[]>([]);
+  const [answer, setAnswer] = useState<DemoAnswer | null>(null);
+  const [shown, setShown] = useState(0);
+  const [accepted, setAccepted] = useState(false);
+
+  const sources: AssistantPanelSource[] = demoSources.map((source) => ({
+    ...source,
+    active: !off.includes(source.id),
+  }));
+  const arriving = answer !== null && shown < answer.claim.length;
+
+  // Stands in for a streamed answer: nothing is asked of any model.
+  useEffect(() => {
+    if (!arriving) return;
+    const timer = window.setInterval(
+      () => setShown((current) => current + 3),
+      24,
+    );
+    return () => window.clearInterval(timer);
+  }, [arriving]);
+
+  const ask = (question: string) => {
+    const allowed = sources.filter((source) => source.active);
+    const known = demoAnswers[question];
+    setAnswer({
+      question,
+      claim:
+        known?.claim ??
+        "This demo has no answer for that. A host would answer from the sources you allowed.",
+      evidence: (known?.evidence ?? []).filter((entry) =>
+        allowed.some((source) => source.label === entry.source),
+      ),
+      scope: `${allowed.map((source) => source.label.toLowerCase()).join(", ")} · ${allowed.length} of ${sources.length} sources`,
+    });
+    setShown(0);
+    setAccepted(false);
+    setValue("");
+  };
+
+  return (
+    <AssistantPanel
+      className="max-w-xl"
+      title="What do you want to know?"
+      value={value}
+      onValueChange={setValue}
+      onAsk={ask}
+      working={arriving}
+      sources={sources}
+      onSourceToggle={(id, active) =>
+        setOff((current) =>
+          active ? current.filter((entry) => entry !== id) : [...current, id],
+        )
+      }
+      suggestions={Object.keys(demoAnswers)}
+    >
+      {answer ? (
+        <AnswerLedger
+          question={answer.question}
+          claim={answer.claim.slice(0, shown)}
+          pending={arriving}
+          evidence={answer.evidence}
+          scope={answer.scope}
+          status={{
+            label: accepted ? "Accepted by you" : "Not yet accepted",
+            settled: accepted,
+          }}
+          actions={
+            <>
+              <Button
+                density="compact"
+                variant={accepted ? "outline" : "primary"}
+                disabled={arriving}
+                onClick={() => setAccepted((current) => !current)}
+              >
+                {accepted ? "Undo" : "Accept"}
+              </Button>
+              <Button density="compact" onClick={() => setAnswer(null)}>
+                Dismiss
+              </Button>
+            </>
+          }
+        />
+      ) : null}
+    </AssistantPanel>
+  );
+}
+
+const familiarChoices = [
+  { value: "nova", label: "Nova", detail: "supreme" },
+  { value: "sage", label: "Sage", detail: "weaver" },
+  { value: "cody", label: "Cody", detail: "builder" },
+  { value: "salem", label: "Salem", detail: "sentinel" },
+  { value: "lucian", label: "Lucian", detail: "muse" },
+  { value: "thoth", label: "Thoth", detail: "examiner", disabled: true },
+];
+
+export function ParticleSelectExample() {
+  const [familiar, setFamiliar] = useState<string | null>("nova");
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <ParticleSelect
+        label="Familiar"
+        items={familiarChoices}
+        value={familiar}
+        onValueChange={setFamiliar}
+        className="w-full"
+      />
+      <ParticleSelect
+        label="Familiar"
+        items={familiarChoices}
+        placeholder="No particles"
+        particles={false}
+        className="w-full"
+      />
+      <ParticleSelect
+        label="Familiar"
+        items={familiarChoices}
+        defaultValue="sage"
+        disabled
+        className="w-full"
+      />
+    </div>
+  );
+}
+
+const pause = (time: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, time));
+
+export function FoldSendExample() {
+  const [attempts, setAttempts] = useState(0);
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-6 pt-16">
+      <FoldSend size="large" onSend={() => pause(900)} />
+      <FoldSend
+        size="large"
+        variant="primary"
+        label="Send"
+        onSend={() => pause(900)}
+      />
+      <FoldSend
+        label="Fails once"
+        onSend={async () => {
+          setAttempts(attempts + 1);
+          await pause(600);
+          if (attempts % 2 === 0) throw new Error("No connection");
+        }}
+      />
+      <FoldSend size="compact" label="Send" onSend={() => pause(600)} />
+      <FoldSend label="Unavailable" disabled />
+    </div>
+  );
+}
+
+export function HoldSealExample() {
+  const [sealed, setSealed] = useState(false);
+  return (
+    <div className="grid justify-items-start gap-4">
+      <HoldSeal
+        sealed={sealed}
+        onSeal={() => setSealed(true)}
+        hint="Cody can then merge pull request 214."
+        record="Val, just now"
+      />
+      <HoldSeal
+        sealed
+        onSeal={() => undefined}
+        record="Val, yesterday at 16:20"
+      />
+      <Button
+        variant="ghost"
+        disabled={!sealed}
+        onClick={() => setSealed(false)}
+      >
+        Start again
+      </Button>
+    </div>
+  );
+}
+
+export function MoonProgressExample() {
+  const [files, setFiles] = useState(3);
+  return (
+    <div className="grid justify-items-center gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        {[0, 0.25, 0.5, 0.75, 1].map((value) => (
+          <MoonProgress
+            key={value}
+            label={`Example at ${value * 100} percent`}
+            value={value}
+            className="size-10"
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-6">
+        <MoonProgress
+          label="Files read"
+          value={files / 8}
+          valueText={`${files} of 8 files`}
+          className="size-24"
+        />
+        <div className="grid justify-items-start gap-2">
+          <span className="numeric text-sm">{files} of 8 files</span>
+          <Button onClick={() => setFiles((files + 1) % 9)}>
+            Read one more
+          </Button>
+        </div>
+        <MoonProgress label="Waiting for a familiar" className="size-24" />
+      </div>
+    </div>
+  );
+}
+
+const exampleThread: SessionThreadProps = {
+  label: "Session 41, 38 minutes",
+  now: 38,
+  clients: [
+    { id: "laptop", label: "Laptop", spans: [[0, 12], [31]] },
+    { id: "phone", label: "Phone", spans: [[15, 22]] },
+  ],
+  events: [
+    { at: 12, label: "Laptop closed. The run carried on." },
+    { at: 26, label: "Tests passed: 178 of 178." },
+    { at: 31, label: "Laptop returned to the same session." },
+  ],
+};
+
+export function SessionThreadExample() {
+  return (
+    <SessionThread {...exampleThread} running className="w-full max-w-xl" />
+  );
+}
+
+export function LetterPageExample() {
+  return (
+    <LetterPage
+      heading="h2"
+      title="Write to Sage"
+      description="Ask for research, or hand over a question you have been carrying."
+      recipient="Sage"
+      recipientDetail="Research familiar"
+      defaultLetter={{
+        subject: "Session recovery",
+        body: "How do other tools show a session that kept going while its window was closed? Three good examples would be plenty.",
+      }}
+      terms={[
+        { label: "What goes", detail: "This letter. No files are attached." },
+        { label: "Who can read it", detail: "You and Sage." },
+        { label: "What comes back", detail: "A claim, with its sources." },
+      ]}
+      onSend={() => pause(1100)}
+    />
+  );
+}
+
+export function DecisionPageExample() {
+  const [approved, setApproved] = useState(false);
+  return (
+    <DecisionPage
+      heading="h2"
+      title="Merge the session recovery fix?"
+      description="Cody finished this while you were away and needs a person to approve it."
+      claim="A session now keeps its place when the window closes and opens again."
+      evidence={[
+        { source: "Tests", detail: "178 of 178 passed" },
+        { source: "Pull request", detail: "#214 · 6 files" },
+      ]}
+      scope="Desktop only. Phones were not tested."
+      thread={exampleThread}
+      approved={approved}
+      onApprove={() => setApproved(true)}
+      consequence="Cody can then merge pull request 214."
+      record="Val, just now"
+      actions={<Button>Send back</Button>}
+    />
+  );
+}
+
+export function LostThreadPageExample() {
+  return (
+    <LostThreadPage
+      heading="h2"
+      path="/sessions/41/notes"
+      actions={
+        <Button render={<a href="#library-overview" />} nativeButton={false}>
+          Back to the library
+        </Button>
+      }
+    />
+  );
+}
+
+export function FuseButtonExample() {
+  const [archived, setArchived] = useState(false);
+  return (
+    <div className="grid justify-items-center gap-6 pt-6">
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        <FuseButton
+          size="large"
+          onAct={() => setArchived(true)}
+          onUndo={() => setArchived(false)}
+        />
+        <FuseButton
+          label="Close session"
+          undoLabel="Keep open"
+          doneLabel="Closed"
+          undoHint="Press again, or press Escape, to keep it open."
+          undoFor={8000}
+          onAct={() => undefined}
+          onUndo={() => undefined}
+        />
+        <FuseButton
+          size="compact"
+          label="Mute"
+          doneLabel="Muted"
+          undoFor={3000}
+          onAct={() => undefined}
+          onUndo={() => undefined}
+        />
+        <FuseButton
+          label="Unavailable"
+          disabled
+          onAct={() => undefined}
+          onUndo={() => undefined}
+        />
+      </div>
+      <p className="m-0 text-sm text-muted-foreground">
+        {archived ? "Session 41 is archived." : "Session 41 is in your list."}
+      </p>
+    </div>
+  );
+}
+
+/** A made-up voice, so the page never has to ask for a microphone. */
+async function openExampleVoice() {
+  const context = new AudioContext();
+  await context.resume();
+  const voice = context.createOscillator();
+  const volume = context.createGain();
+  const output = context.createMediaStreamDestination();
+  voice.type = "sawtooth";
+  voice.frequency.value = 140;
+  volume.gain.value = 0;
+  let at = context.currentTime + 0.15;
+  for (let word = 0; word < 400; word += 1) {
+    const length = 0.09 + 0.13 * Math.abs(Math.sin(word * 2.3));
+    const loud = 0.12 + 0.5 * Math.abs(Math.sin(word * 1.7 + 0.6));
+    volume.gain.setTargetAtTime(loud, at, 0.02);
+    volume.gain.setTargetAtTime(0, at + length, 0.03);
+    at += length + (word % 5 === 4 ? 0.5 : 0.08);
+  }
+  voice.connect(volume).connect(output);
+  voice.start();
+  const track = output.stream.getAudioTracks()[0]!;
+  const stop = track.stop.bind(track);
+  track.stop = () => {
+    stop();
+    void context.close();
+  };
+  return output.stream;
+}
+
+const voiceOutcomes: Record<VoicePillStop["reason"], string> = {
+  finished: "Kept",
+  cancelled: "Thrown away after",
+  interrupted: "Interrupted after",
+};
+
+export function VoicePillExample() {
+  const [microphone, setMicrophone] = useState(false);
+  const [last, setLast] = useState<VoicePillStop>();
+  return (
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center gap-6">
+      <div className="flex items-center gap-6 ps-[min(9rem,44vw)]">
+        <VoicePill
+          size="large"
+          openStream={microphone ? undefined : openExampleVoice}
+          onStart={() => setLast(undefined)}
+          onStop={setLast}
+        />
+      </div>
+      <p className="m-0 text-sm text-muted-foreground">
+        {last
+          ? `${voiceOutcomes[last.reason]} ${(last.duration / 1000).toFixed(1)} seconds.`
+          : "Tap to start and stop. Or hold to talk, and slide away to cancel."}
+      </p>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch checked={microphone} onCheckedChange={setMicrophone} />
+        Use my microphone
+      </label>
+      <div className="flex flex-wrap items-center justify-end gap-x-10 gap-y-4 ps-[min(9rem,44vw)]">
+        <VoicePill
+          label="Dictate without a microphone"
+          openStream={() => Promise.reject(new Error("Blocked"))}
+        />
+        <VoicePill label="Unavailable" disabled />
+      </div>
+    </div>
+  );
+}
+
+export function RubberSegmentExample() {
+  const [view, setView] = useState<"day" | "week" | "month" | "year">("week");
+  const [reader, setReader] = useState<"me" | "coven" | "everyone">("coven");
+  const [mode, setMode] = useState<"chat" | "plan">("chat");
+  return (
+    <div className="grid justify-items-center gap-6">
+      <RubberSegment
+        size="large"
+        aria-label="Range"
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week" },
+          { value: "month", label: "Month" },
+          { value: "year", label: "Year" },
+        ]}
+      />
+      <RubberSegment
+        aria-label="Who can read it"
+        equalWidth={false}
+        value={reader}
+        onValueChange={setReader}
+        options={[
+          { value: "me", label: "Me" },
+          { value: "coven", label: "My coven" },
+          { value: "everyone", label: "Everyone" },
+        ]}
+      />
+      <RubberSegment
+        size="compact"
+        aria-label="Mode"
+        value={mode}
+        onValueChange={setMode}
+        options={[
+          {
+            value: "chat",
+            label: (
+              <>
+                <MessageCircle aria-hidden="true" />
+                Chat
+              </>
+            ),
+          },
+          {
+            value: "plan",
+            label: (
+              <>
+                <ClipboardList aria-hidden="true" />
+                Plan
+              </>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+const melody = [220, 277.18, 329.63, 440, 369.99, 329.63, 277.18, 246.94];
+
+/** Eighteen seconds of a soft plucked tune, made here rather than fetched. */
+function exampleRecording() {
+  if (typeof AudioBuffer !== "function") return undefined;
+  const sampleRate = 12000;
+  const audio = new AudioBuffer({ length: sampleRate * 18, sampleRate });
+  const sound = audio.getChannelData(0);
+  const beat = 0.45;
+  for (let index = 0; index < sound.length; index += 1) {
+    const time = index / sampleRate;
+    const note = Math.floor(time / beat);
+    const since = time - note * beat;
+    const swell = 0.35 + 0.65 * Math.abs(Math.sin(note * 0.41 + 0.4));
+    const shape =
+      Math.min(1, since * 80) *
+      Math.min(1, (beat - since) * 40) *
+      Math.exp(-since * 5);
+    const turn = 2 * Math.PI * melody[note % melody.length]! * time;
+    sound[index] =
+      0.28 * swell * shape * (Math.sin(turn) + 0.25 * Math.sin(turn * 2));
+  }
+  return audio;
+}
+
+const examplePeaks = Array.from({ length: 240 }, (_, index) =>
+  Math.abs(Math.sin(index * 0.21) * Math.cos(index * 0.047 + 1)),
+);
+
+export function TrimRangeExample() {
+  const [audio] = useState(exampleRecording);
+  const [kept, setKept] = useState<TrimRangeValue>([3.6, 12.2]);
+  const [quiet, setQuiet] = useState<TrimRangeValue>([0, 42]);
+  return (
+    <div className="grid w-full justify-items-center gap-6">
+      <TrimRange
+        label="Trim the voice note"
+        audio={audio}
+        duration={18}
+        value={kept}
+        onValueChange={setKept}
+        minLength={1}
+      />
+      <TrimRange
+        label="Trim from loudness alone"
+        peaks={examplePeaks}
+        duration={64}
+        step={1}
+        minLength={5}
+        value={quiet}
+        onValueChange={setQuiet}
+      />
+    </div>
+  );
+}
+
+function ToastButtons() {
+  const toasts = useSwipeToast();
+  const [archived, setArchived] = useState(false);
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button
+          onClick={() => {
+            setArchived(true);
+            const id = toasts.add({
+              type: "done",
+              title: "Session 41 archived",
+              description: "Nothing was deleted.",
+              actionProps: {
+                children: "Undo",
+                onClick: () => {
+                  setArchived(false);
+                  toasts.close(id);
+                },
+              },
+            });
+          }}
+        >
+          Archive a session
+        </Button>
+        <Button
+          onClick={() =>
+            toasts.add({
+              type: "waiting",
+              title: "Sage is still reading",
+              description: "Two of eight files are left.",
+            })
+          }
+        >
+          Ask after Sage
+        </Button>
+        <Button
+          onClick={() =>
+            toasts.add({
+              type: "failed",
+              priority: "high",
+              title: "The preview did not load",
+              description: "The draft is safe. Try again from the page.",
+            })
+          }
+        >
+          Fail to load
+        </Button>
+      </div>
+      <p className="m-0 text-sm text-muted-foreground">
+        {archived ? "Session 41 is archived." : "Session 41 is in your list."}
+      </p>
+    </div>
+  );
+}
+
+export function SwipeToastExample() {
+  return (
+    <SwipeToast>
+      <ToastButtons />
+    </SwipeToast>
+  );
+}
+
+const dayOfWork = [
+  0, 0, 0, 0, 0, 0, 310, 1240, 2860, 4120, 5480, 4930, 3110, 1480, 2240, 5120,
+  7460, 8240, 7610, 5980, 3220, 0, 0, 640, 1900, 3480, 4260, 3910, 2150, 980,
+  420,
+].map((value, index) => ({
+  label: `${String(8 + Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`,
+  value,
+}));
+
+export function ActivityRibbonExample() {
+  return (
+    <div className="grid w-full justify-items-center gap-6">
+      <ActivityRibbon label="Tokens used" unit="tokens" data={dayOfWork} />
+      <ActivityRibbon
+        label="Files read"
+        unit="files"
+        height={48}
+        data={[3, 9, 4, 12, 7, 2, 5].map((value, index) => ({
+          label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index]!,
+          value,
+        }))}
+      />
+      <ActivityRibbon label="Commands run" data={[]} />
+    </div>
+  );
+}
+
+export function RewriteDiffExample() {
+  const [text, setText] = useState<string>();
+  const [round, setRound] = useState(0);
+  return (
+    <div className="grid min-h-96 w-full content-start justify-items-center gap-4">
+      <RewriteDiff
+        key={round}
+        title="Sage suggests three edits"
+        original="We can meet on Friday to review the design. Please bring your notes, and we will decide what ships."
+        suggestion="We can meet on Thursday to finish the design. Please bring your notes, and we will decide together what ships."
+        onTextChange={setText}
+      />
+      <p className="m-0 max-w-lg text-sm text-muted-foreground">
+        {text ?? "Your words stay as they are until you accept an edit."}
+      </p>
+      <Button
+        variant="ghost"
+        density="compact"
+        onClick={() => {
+          setText(undefined);
+          setRound(round + 1);
+        }}
+      >
+        Start over
+      </Button>
+    </div>
+  );
+}
+
+const exampleSources: SourceStackSource[] = [
+  {
+    id: "adr",
+    title: "Decision record 14: who may write",
+    standing: "cited",
+    origin: "docs/decisions/0014.md",
+    excerpt: "A familiar may propose a change. Only a person may accept it.",
+  },
+  {
+    id: "wcag",
+    title: "Understanding 2.5.7: Dragging Movements",
+    standing: "cited",
+    href: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+  },
+  {
+    id: "notes",
+    title: "Review notes, 12 December",
+    standing: "read",
+    origin: "memory/2026-12-12.md",
+  },
+  {
+    id: "thread",
+    title: "An older thread on approvals",
+    standing: "unopened",
+    origin: "Sign-in needed",
+  },
+];
+
+export function SourceStackExample() {
+  const [open, setOpen] = useState(false);
+  const [followed, setFollowed] = useState<string>();
+  const cite = (id: string, number: number) => (
+    <button
+      type="button"
+      aria-label={`Show source ${number}`}
+      className="numeric mx-0.5 inline-grid size-6 cursor-pointer place-items-center rounded-full border border-border bg-card align-text-bottom text-xs text-foreground hover:border-presence focus-visible:outline-2 focus-visible:outline-ring"
+      onClick={() => {
+        setOpen(true);
+        setFollowed(id);
+      }}
+    >
+      {number}
+    </button>
+  );
+  return (
+    <div className="grid min-h-[42rem] w-full content-start justify-items-center gap-5">
+      <p className="editorial m-0 max-w-md text-lg leading-8">
+        Approval stays with a person {cite("adr", 1)}, and holding a button
+        needs a way that asks for no holding {cite("wcag", 2)}.
+      </p>
+      <SourceStack
+        sources={exampleSources}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setFollowed(undefined);
+        }}
+        highlighted={followed}
+      />
+      <SourceStack sources={[]} />
+    </div>
+  );
+}
+
+const coven = [
+  { id: "cody", name: "Cody", role: "Code" },
+  { id: "charm", name: "Charm", role: "Words" },
+  { id: "sage", name: "Sage", role: "Research" },
+  { id: "echo", name: "Echo", unavailable: "Away until morning" },
+];
+
+export function FamiliarRelayExample() {
+  const [familiar, setFamiliar] = useState<string>();
+  const [delivery, setDelivery] = useState<FamiliarRelayDelivery>("chosen");
+  const [refuse, setRefuse] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function hand() {
+    setDelivery("sending");
+    timer.current = setTimeout(
+      () => setDelivery(refuse ? "failed" : "received"),
+      1900,
+    );
+  }
+
+  return (
+    <div className="grid w-full max-w-lg gap-5">
+      <FamiliarRelay
+        familiars={coven}
+        value={familiar}
+        onValueChange={(id) => {
+          setFamiliar(id);
+          setDelivery("chosen");
+        }}
+        delivery={delivery}
+      />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        {delivery === "received" ? (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setFamiliar(undefined);
+              setDelivery("chosen");
+            }}
+          >
+            Hand over something else
+          </Button>
+        ) : (
+          <Button disabled={!familiar || delivery === "sending"} onClick={hand}>
+            {delivery === "failed" ? "Try again" : "Hand it over"}
+          </Button>
+        )}
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Checkbox checked={refuse} onCheckedChange={setRefuse} />
+          Lose it on the way
+        </label>
+      </div>
+    </div>
+  );
+}
+
+export function ContextDialExample() {
+  return (
+    <div className="grid min-h-[30rem] w-full content-start justify-items-center gap-4">
+      <ContextDial
+        defaultOpen
+        total={128_000}
+        parts={[
+          { id: "conversation", label: "Conversation", tokens: 43_200 },
+          { id: "files", label: "Files", tokens: 24_800 },
+          { id: "tools", label: "Tool results", tokens: 10_800 },
+          { id: "instructions", label: "Instructions", tokens: 3_120 },
+        ]}
+      />
+      <ContextDial
+        label="Sage's window"
+        total={200_000}
+        used={171_400}
+        parts={[
+          { id: "sources", label: "Sources", tokens: 118_000 },
+          { id: "notes", label: "Notes", tokens: 31_900 },
+        ]}
+      />
+      <ContextDial
+        label="Draft request"
+        total={32_000}
+        parts={[
+          { id: "files", label: "Files", tokens: 29_400 },
+          { id: "message", label: "Message", tokens: 5_150 },
+        ]}
+      />
+    </div>
   );
 }
