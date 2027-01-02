@@ -1988,7 +1988,7 @@ try {
             layout.pagerLinks < 1
           : layout.cardCount !== 0 ||
             layout.tileCount !== pageIds.length ||
-            layout.groupCount !== 6))
+            layout.groupCount !== 7))
     ) {
       failures.push(
         `library rendered ${layout.cardCount} cards and ${layout.tileCount} tiles across ${layout.groupCount} groups`,

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "The shape of something still on its way.",
+  "dependencies": [],
+  "registryDependencies": [
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/ui/skeleton.tsx",
+      "content": "import type { ComponentPropsWithoutRef } from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype SkeletonProps = ComponentPropsWithoutRef<\"span\"> & {\n  /** A heading or figure reads a step darker than the text around it. */\n  strong?: boolean;\n  /** Turn the breathing off where many are shown at once. */\n  still?: boolean;\n};\n\n/**\n * The shape of something still on its way. It says nothing to a screen reader,\n * so name the wait once on the region that holds it.\n */\nfunction Skeleton({\n  strong = false,\n  still = false,\n  className,\n  ...props\n}: SkeletonProps) {\n  return (\n    <span\n      data-slot=\"skeleton\"\n      aria-hidden=\"true\"\n      className={cn(\n        \"block h-2 min-w-0 rounded-sm forced-colors:border forced-colors:border-[GrayText]\",\n        strong ? \"bg-foreground/24\" : \"bg-foreground/12\",\n        !still &&\n          \"animate-[coven-pulse_2.4s_ease-in-out_infinite] motion-reduce:animate-none\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Skeleton, type SkeletonProps };\n",
+      "type": "registry:ui",
+      "target": "@ui/skeleton.tsx"
+    }
+  ],
+  "meta": {
+    "states": [
+      "default",
+      "strong",
+      "still"
+    ]
+  },
+  "type": "registry:ui"
+}

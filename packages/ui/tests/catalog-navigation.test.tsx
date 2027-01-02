@@ -9,7 +9,7 @@ import {
 
 import { App } from "../../../apps/specimens/src/app";
 
-const total = 60;
+const total = 64;
 
 /** Follows a link to a page, as the browser would. */
 function open(id: string) {
@@ -68,7 +68,7 @@ describe("catalog navigation", () => {
       ...container.querySelectorAll<HTMLAnchorElement>(".specimen-tile"),
     ];
     expect(tiles).toHaveLength(total);
-    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(6);
+    expect(container.querySelectorAll(".catalog-group h2")).toHaveLength(7);
     for (const tile of tiles) {
       expect(
         navigation().getByRole("link", {
@@ -214,6 +214,7 @@ describe("catalog navigation", () => {
   it.each([
     ["/", "Component library"],
     ["/lab", "Component lab"],
+    ["/layouts", "Layouts"],
   ])("uses a task-focused page title on %s", (path, title) => {
     window.history.replaceState(null, "", path);
     render(<App />);
@@ -427,7 +428,8 @@ describe("catalog navigation", () => {
       ["Get started", 1],
       ["Composer", 13],
       ["Run rail", 26],
-      ["Foundations", 9],
+      ["Foundations", 10],
+      ["Frame", 3],
       ["Blocks", 8],
       ["Pages", 3],
       ["Showcase", 1],

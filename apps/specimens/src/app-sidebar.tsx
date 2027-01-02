@@ -1,5 +1,11 @@
 import { Button, SearchField } from "@opencoven/ui";
-import { FlaskConical, LayoutGrid, SearchX, X } from "lucide-react";
+import {
+  FlaskConical,
+  LayoutGrid,
+  PanelsTopLeft,
+  SearchX,
+  X,
+} from "lucide-react";
 import type { RefObject } from "react";
 
 import {
@@ -25,21 +31,40 @@ type SidebarGroupEntry = {
 
 const surfaces = {
   library: {
+    title: "Library",
+    href: "/",
+    icon: LayoutGrid,
     noun: "component",
     overviewId: "library-overview",
     emptyHint: "Try a component like Composer, or a state like running.",
   },
   lab: {
+    title: "Lab",
+    href: "/lab",
+    icon: FlaskConical,
     noun: "block",
     overviewId: "lab-overview",
     emptyHint: "Try a block like Dashboard, or a set like Composer.",
   },
+  layouts: {
+    title: "Layouts",
+    href: "/layouts",
+    icon: PanelsTopLeft,
+    noun: "layout",
+    overviewId: "layouts-overview",
+    emptyHint: "Try a layout like Inspector, or a part like drawer.",
+  },
 } as const;
+
+type Surface = keyof typeof surfaces;
+
+const capitalized = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
 /**
  * The site's side rail, laid out like shadcn's dashboard-01 `AppSidebar`:
  * brand in the header, grouped menus in the content, package in the footer.
- * The Library lists components in it and the Lab lists blocks, the same way.
+ * The Library lists components in it, the Lab blocks and Layouts whole windows,
+ * all the same way.
  */
 function AppSidebar({
   groups,
@@ -55,7 +80,7 @@ function AppSidebar({
   total: number;
   resultCount: number;
   activeId: string;
-  surface: "library" | "lab";
+  surface: Surface;
   query: string;
   onQueryChange: (query: string) => void;
   searchRef: RefObject<HTMLInputElement | null>;
@@ -101,18 +126,20 @@ function AppSidebar({
           </SidebarMenuItem>
         </SidebarMenu>
         <nav className="surface-switcher" aria-label="Specimen surfaces">
-          <a href="/" aria-current={surface === "library" ? "page" : undefined}>
-            <LayoutGrid aria-hidden="true" />
-            Library
-          </a>
-          <a href="/lab" aria-current={surface === "lab" ? "page" : undefined}>
-            <FlaskConical aria-hidden="true" />
-            Lab
-          </a>
+          {Object.entries(surfaces).map(([id, { title, href, icon: Icon }]) => (
+            <a
+              key={id}
+              href={href}
+              aria-current={surface === id ? "page" : undefined}
+            >
+              <Icon aria-hidden="true" />
+              {title}
+            </a>
+          ))}
         </nav>
         <div
           role="search"
-          aria-label={surface === "lab" ? "Block search" : "Component search"}
+          aria-label={`${capitalized(noun)} search`}
           className="specimen-search"
         >
           <SearchField
@@ -166,9 +193,7 @@ function AppSidebar({
         <nav
           id="component-navigation"
           className="specimen-rail__nav"
-          aria-label={
-            surface === "lab" ? "Block navigation" : "Component navigation"
-          }
+          aria-label={`${capitalized(noun)} navigation`}
         >
           <SidebarGroup className="specimen-rail__group">
             <SidebarGroupLabel>Get started</SidebarGroupLabel>
@@ -253,4 +278,4 @@ function AppSidebar({
   );
 }
 
-export { AppSidebar, type SidebarGroupEntry };
+export { AppSidebar, type SidebarGroupEntry, type Surface };

@@ -1,5 +1,7 @@
 import {
   BookOpen,
+  CirclePlay,
+  Inbox,
   ClipboardList,
   GitCommitHorizontal,
   MessageCircle,
@@ -7,6 +9,17 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import {
   ActivityItem,
+  AppFrame,
+  FrameBar,
+  FrameBody,
+  FrameMain,
+  FramePanel,
+  FrameScroll,
+  FrameToggle,
+  NavTree,
+  type NavTreeGroup,
+  PaneSplit,
+  Skeleton,
   AnswerLedger,
   AssistantPanel,
   type AssistantPanelSource,
@@ -2695,6 +2708,149 @@ export function ContextDialExample() {
           { id: "message", label: "Message", tokens: 5_150 },
         ]}
       />
+    </div>
+  );
+}
+
+const frameGroups: NavTreeGroup[] = [
+  {
+    id: "places",
+    items: [
+      { id: "inbox", label: "Inbox", icon: <Inbox />, badge: "4" },
+      { id: "runs", label: "Runs", icon: <CirclePlay /> },
+      { id: "library", label: "Library", icon: <BookOpen /> },
+    ],
+  },
+];
+
+export function AppFrameExample() {
+  const [place, setPlace] = useState("runs");
+  return (
+    <AppFrame
+      variant="inset"
+      landmarks={false}
+      className="h-80! max-w-[44rem] rounded-[var(--radius-3)] border border-border"
+    >
+      <FrameBody>
+        <FramePanel
+          id="places"
+          label="Places"
+          collapse="icons"
+          defaultWidth={200}
+          minWidth={160}
+          maxWidth={280}
+          resizable
+          drawerBelow={480}
+        >
+          <div className="p-2">
+            <NavTree
+              label="Places"
+              groups={frameGroups}
+              current={place}
+              onSelect={setPlace}
+            />
+          </div>
+        </FramePanel>
+        <FrameMain>
+          <FrameBar>
+            <FrameToggle panel="places" label="Places" />
+            <span className="min-w-0 flex-1 truncate font-medium">Runs</span>
+            <FrameToggle panel="details" label="Details" side="end" />
+          </FrameBar>
+          <FrameScroll label="Page" className="p-4 text-muted-foreground">
+            Your page goes here. Drag an edge, or put a panel away.
+          </FrameScroll>
+        </FrameMain>
+        <FramePanel
+          id="details"
+          label="Details"
+          side="end"
+          defaultWidth={170}
+          drawerBelow={620}
+        >
+          <p className="m-0 p-4 text-muted-foreground">What you chose.</p>
+        </FramePanel>
+      </FrameBody>
+    </AppFrame>
+  );
+}
+
+const treeGroups: NavTreeGroup[] = [
+  {
+    id: "tokenizer",
+    label: "Tokenizer",
+    foldable: true,
+    items: [
+      { id: "plan", label: "Plan" },
+      {
+        id: "sessions",
+        label: "Sessions",
+        children: [
+          { id: "fields", label: "Split field reader", detail: "Yesterday" },
+          {
+            id: "escapes",
+            label: "Keep escaped delimiters",
+            detail: "Two minutes ago",
+          },
+          { id: "suite", label: "Shorten the suite", detail: "Monday" },
+        ],
+      },
+      { id: "archive", label: "Archive", disabled: true },
+    ],
+  },
+  {
+    id: "release",
+    label: "Release notes",
+    foldable: true,
+    folded: true,
+    items: [{ id: "draft", label: "Draft the changelog" }],
+  },
+];
+
+export function NavTreeExample() {
+  const [current, setCurrent] = useState("escapes");
+  return (
+    <NavTree
+      label="Sessions"
+      groups={treeGroups}
+      current={current}
+      onSelect={setCurrent}
+      branches
+      className="w-full max-w-72"
+    />
+  );
+}
+
+export function PaneSplitExample() {
+  return (
+    <div className="h-72 w-full max-w-[40rem] overflow-hidden rounded-[var(--radius-3)] border border-border bg-card text-sm">
+      <PaneSplit label="Resize draft and notes" defaultSize={58}>
+        <p className="editorial m-0 overflow-auto p-4 text-base/7">
+          The parser read a backslash and a comma as two marks. It now reads
+          them as one.
+        </p>
+        <PaneSplit label="Resize notes and tests" direction="column">
+          <p className="m-0 overflow-auto p-4 text-muted-foreground">
+            Say which files change.
+          </p>
+          <p className="numeric m-0 overflow-auto p-4 text-xs">3 passed</p>
+        </PaneSplit>
+      </PaneSplit>
+    </div>
+  );
+}
+
+export function SkeletonExample() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading session"
+      className="grid w-full max-w-72 gap-3"
+    >
+      <Skeleton strong className="h-4 w-3/5" />
+      <Skeleton />
+      <Skeleton className="w-11/12" />
+      <Skeleton className="w-2/3" />
     </div>
   );
 }

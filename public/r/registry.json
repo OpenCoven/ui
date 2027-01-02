@@ -309,6 +309,31 @@
       ]
     },
     {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "The shape of something still on its way.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/ui/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "@ui/skeleton.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "default",
+          "strong",
+          "still"
+        ]
+      }
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
@@ -1576,6 +1601,62 @@
       }
     },
     {
+      "name": "pane-split",
+      "type": "registry:component",
+      "title": "Pane split",
+      "description": "Two panes with a divider to drag, or to move with the arrow keys. A narrow row stacks.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/pane-split.tsx",
+          "type": "registry:component",
+          "target": "@components/pane-split.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "row",
+          "column",
+          "stacked",
+          "resizing"
+        ]
+      }
+    },
+    {
+      "name": "nav-tree",
+      "type": "registry:component",
+      "title": "Nav tree",
+      "description": "Groups, pages and pages within pages, with a line that reaches down to the open one.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/skeleton",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/nav-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/nav-tree.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "folded",
+          "current",
+          "disabled",
+          "loading"
+        ]
+      }
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
@@ -1887,6 +1968,37 @@
         "states": [
           "default",
           "with path"
+        ]
+      }
+    },
+    {
+      "name": "app-frame",
+      "type": "registry:block",
+      "title": "App frame",
+      "description": "A window with panels that resize, fold away, and become drawers when the window itself is narrow.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@opencoven/pane-split",
+        "@opencoven/button",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/app-frame.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/app-frame.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "open",
+          "collapsed",
+          "icons",
+          "drawer",
+          "resizing"
         ]
       }
     }

@@ -1,0 +1,115 @@
+/* Layouts: whole windows, shown at a chosen width. */
+.layout-stage {
+  display: grid;
+  height: clamp(26rem, 72vh, 44rem);
+  min-width: 0;
+  justify-items: center;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.layout-window {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.layout-window[data-width="tablet"] {
+  max-width: 48rem;
+}
+
+.layout-window[data-width="phone"] {
+  max-width: 24.375rem;
+}
+
+/* A window narrower than its stage shows where it ends. */
+.layout-window:not([data-width="wide"]) {
+  border-inline: 1px solid var(--border);
+}
+
+.specimen-preview[data-full-screen] .layout-stage {
+  height: 100%;
+}
+
+.layout-controls {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--oc-space-2) var(--oc-space-4);
+}
+
+.specimen-tile--drawn {
+  position: relative;
+  gap: var(--oc-space-3);
+  overflow: hidden;
+  padding: 0;
+}
+
+.specimen-tile--drawn > a {
+  display: grid;
+  gap: var(--oc-space-1);
+  padding: 0 var(--oc-space-4) var(--oc-space-4);
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+}
+
+/* The link covers the picture above it. */
+.specimen-tile--drawn > a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.specimen-tile--drawn:has(a:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.layout-miniature {
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border-block-end: 1px solid var(--border);
+  background: var(--background);
+}
+
+.layout-miniature > div {
+  transform-origin: 0 0;
+}
+
+[dir="rtl"] .layout-miniature > div {
+  transform-origin: 100% 0;
+}
+
+/* Fourteen pictures breathing at once is a page that never settles. */
+.layout-miniature * {
+  animation: none !important;
+}
+
+/* A small screen has one width to show. */
+@media (max-width: 48rem) {
+  .layout-controls {
+    justify-content: flex-start;
+  }
+
+  .layout-controls__width {
+    display: none;
+  }
+
+  .layout-stage {
+    height: clamp(26rem, 78vh, 40rem);
+  }
+}
+
+@media (min-width: 40rem) {
+  .specimen-grid[data-drawn] {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+}
