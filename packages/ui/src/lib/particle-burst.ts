@@ -144,4 +144,4 @@ function particleBurst(
   };
 }
 
-export { particleBurst, type ParticleBurstOptions };
+export { particleBurst, prefersStillness, type ParticleBurstOptions };

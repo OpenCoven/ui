@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "decrypt-reveal",
+  "title": "Decrypt reveal",
+  "description": "A veil of cipher characters over real content that opens around the pointer or the focused control. An effect, not a privacy control.",
+  "registryDependencies": [
+    "@opencoven/cipher-veil",
+    "@opencoven/particle-burst",
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/decrypt-reveal.tsx",
+      "content": "\"use client\";\n\nimport {\n  useLayoutEffect,\n  useRef,\n  type ComponentPropsWithoutRef,\n  type ReactNode,\n} from \"react\";\n\nimport { cipherVeil } from \"@/lib/cipher-veil\";\nimport { prefersStillness } from \"@/lib/particle-burst\";\nimport { cn } from \"@/lib/utils\";\n\ntype DecryptRevealProps = Omit<ComponentPropsWithoutRef<\"div\">, \"children\"> & {\n  /**\n   * Lifts the veil entirely. The veil is an effect, not a lock: the content\n   * is in the page and assistive technology reads it either way.\n   */\n  revealed?: boolean;\n  /** Radius of the opening around the pointer or the focused control. */\n  radius?: number;\n  /** Height of one character cell, in CSS pixels. */\n  cell?: number;\n  children: ReactNode;\n};\n\nfunction DecryptReveal({\n  revealed = false,\n  radius = 120,\n  cell = 12,\n  className,\n  children,\n  ...props\n}: DecryptRevealProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const canvas = useRef<HTMLCanvasElement>(null);\n\n  useLayoutEffect(() => {\n    const area = root.current;\n    const veil = canvas.current;\n    if (!area || !veil || revealed) return;\n\n    let opening: { x: number; y: number; radius: number } | undefined;\n    let tick = 0;\n    let frame = 0;\n    let timer = 0;\n\n    const draw = () => {\n      frame = 0;\n      const style = getComputedStyle(area);\n      cipherVeil(veil, {\n        surface: style.backgroundColor,\n        rim: style.getPropertyValue(\"--presence\").trim() || style.color,\n        cell,\n        opening,\n        tick,\n      });\n    };\n    const schedule = () => {\n      if (frame === 0) frame = requestAnimationFrame(draw);\n    };\n    // The characters stir only while the veil is open, and never for\n    // anyone who asked for less motion.\n    const stir = (on: boolean) => {\n      window.clearInterval(timer);\n      timer = 0;\n      if (on && !prefersStillness())\n        timer = window.setInterval(() => {\n          tick += 1;\n          schedule();\n        }, 140);\n    };\n    const openAt = (x: number, y: number) => {\n      const box = area.getBoundingClientRect();\n      opening = { x: x - box.left, y: y - box.top, radius };\n      if (timer === 0) stir(true);\n      schedule();\n    };\n    const close = () => {\n      opening = undefined;\n      stir(false);\n      schedule();\n    };\n\n    const onPointer = (event: PointerEvent) =>\n      openAt(event.clientX, event.clientY);\n    const onFocus = (event: FocusEvent) => {\n      if (!(event.target instanceof Element)) return;\n      const box = event.target.getBoundingClientRect();\n      openAt(box.left + box.width / 2, box.top + box.height / 2);\n    };\n    const onBlur = (event: FocusEvent) => {\n      if (!area.contains(event.relatedTarget as Node | null)) close();\n    };\n\n    draw();\n    area.addEventListener(\"pointermove\", onPointer);\n    area.addEventListener(\"pointerdown\", onPointer);\n    area.addEventListener(\"pointerleave\", close);\n    area.addEventListener(\"focusin\", onFocus);\n    area.addEventListener(\"focusout\", onBlur);\n    const observer =\n      typeof ResizeObserver === \"undefined\"\n        ? null\n        : new ResizeObserver(schedule);\n    observer?.observe(area);\n    return () => {\n      area.removeEventListener(\"pointermove\", onPointer);\n      area.removeEventListener(\"pointerdown\", onPointer);\n      area.removeEventListener(\"pointerleave\", close);\n      area.removeEventListener(\"focusin\", onFocus);\n      area.removeEventListener(\"focusout\", onBlur);\n      observer?.disconnect();\n      cancelAnimationFrame(frame);\n      window.clearInterval(timer);\n    };\n  }, [cell, radius, revealed]);\n\n  return (\n    <div\n      ref={root}\n      data-slot=\"decrypt-reveal\"\n      data-revealed={revealed ? \"\" : undefined}\n      className={cn(\n        \"relative isolate overflow-hidden bg-card text-card-foreground\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n      {revealed ? null : (\n        <canvas\n          ref={canvas}\n          aria-hidden=\"true\"\n          data-slot=\"decrypt-reveal-veil\"\n          className=\"pointer-events-none absolute inset-0 z-10 size-full text-muted-foreground\"\n        />\n      )}\n    </div>\n  );\n}\n\nexport { DecryptReveal, type DecryptRevealProps };\n",
+      "type": "registry:component",
+      "target": "@components/decrypt-reveal.tsx"
+    }
+  ],
+  "meta": {
+    "states": [
+      "veiled",
+      "open at pointer",
+      "open at focus",
+      "revealed"
+    ]
+  },
+  "type": "registry:component"
+}

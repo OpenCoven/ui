@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "particle-scroll",
+  "title": "Particle scroll",
+  "description": "A scrolling region whose lower edge breaks into grains while more lies below. The grains shift only as it scrolls and clear at the end.",
+  "registryDependencies": [
+    "@opencoven/particle-dissolve",
+    "@opencoven/particle-burst",
+    "@opencoven/cn",
+    "@opencoven/coven-theme"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/particle-scroll.tsx",
+      "content": "\"use client\";\n\nimport {\n  useEffect,\n  useRef,\n  type ComponentPropsWithoutRef,\n  type ReactNode,\n} from \"react\";\n\nimport { prefersStillness } from \"@/lib/particle-burst\";\nimport { particleDissolve } from \"@/lib/particle-dissolve\";\nimport { cn } from \"@/lib/utils\";\n\ntype ParticleScrollProps = Omit<ComponentPropsWithoutRef<\"div\">, \"children\"> & {\n  /** Names the scrolling region for assistive technology. */\n  label: string;\n  /** Height of the dissolving edge, in CSS pixels. */\n  band?: number;\n  /** Side of one grain, in CSS pixels. */\n  grain?: number;\n  /**\n   * Sets the grain colour through the text colour. It must match the surface\n   * the content sits on.\n   */\n  surfaceClassName?: string;\n  children: ReactNode;\n};\n\nfunction ParticleScroll({\n  label,\n  band = 96,\n  grain = 2,\n  surfaceClassName = \"text-card\",\n  className,\n  children,\n  ...props\n}: ParticleScrollProps) {\n  const scroller = useRef<HTMLDivElement>(null);\n  const canvas = useRef<HTMLCanvasElement>(null);\n  const frame = useRef(0);\n\n  useEffect(() => {\n    const area = scroller.current;\n    const surface = canvas.current;\n    if (!area || !surface) return;\n\n    const draw = () => {\n      frame.current = 0;\n      const remaining = area.scrollHeight - area.clientHeight - area.scrollTop;\n      particleDissolve(surface, {\n        // The edge thins out and is gone when the end is reached.\n        strength: remaining / band,\n        // Still grains for anyone who asked for less motion.\n        offset: prefersStillness() ? 0 : area.scrollTop * 0.5,\n        grain,\n        ink: getComputedStyle(area).color,\n      });\n    };\n    const schedule = () => {\n      if (frame.current === 0) frame.current = requestAnimationFrame(draw);\n    };\n\n    draw();\n    area.addEventListener(\"scroll\", schedule, { passive: true });\n    const observer =\n      typeof ResizeObserver === \"undefined\"\n        ? null\n        : new ResizeObserver(schedule);\n    observer?.observe(area);\n    if (area.firstElementChild) observer?.observe(area.firstElementChild);\n    return () => {\n      area.removeEventListener(\"scroll\", schedule);\n      observer?.disconnect();\n      cancelAnimationFrame(frame.current);\n      frame.current = 0;\n    };\n  }, [band, grain]);\n\n  return (\n    <div\n      data-slot=\"particle-scroll\"\n      className={cn(\"relative h-64 min-h-0 overflow-hidden\", className)}\n      {...props}\n    >\n      <div\n        ref={scroller}\n        role=\"region\"\n        aria-label={label}\n        // Focusable so the keyboard can scroll it.\n        tabIndex={0}\n        data-slot=\"particle-scroll-area\"\n        className=\"h-full overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring\"\n      >\n        <div>{children}</div>\n      </div>\n      <canvas\n        ref={canvas}\n        aria-hidden=\"true\"\n        data-slot=\"particle-scroll-edge\"\n        style={{ height: band }}\n        className={cn(\n          \"pointer-events-none absolute inset-x-0 bottom-0 w-full\",\n          surfaceClassName,\n        )}\n      />\n    </div>\n  );\n}\n\nexport { ParticleScroll, type ParticleScrollProps };\n",
+      "type": "registry:component",
+      "target": "@components/particle-scroll.tsx"
+    }
+  ],
+  "meta": {
+    "states": [
+      "more below",
+      "scrolling",
+      "at the end"
+    ]
+  },
+  "type": "registry:component"
+}

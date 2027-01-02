@@ -170,6 +170,7 @@ try {
     { name: "app-frame", directory: "blocks" },
     { name: "familiar-relay", directory: "" },
     { name: "context-dial", directory: "" },
+    { name: "command-menu", directory: "blocks" },
     { name: "switch", directory: "ui" },
     { name: "checkbox", directory: "ui" },
     { name: "textarea", directory: "ui" },
