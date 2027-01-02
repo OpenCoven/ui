@@ -173,6 +173,7 @@ try {
     { name: "familiar-profile-card", directory: "" },
     { name: "boundary-map", directory: "" },
     { name: "browser-window", directory: "" },
+    { name: "recovery-card", directory: "" },
     { name: "fan-hover", directory: "" },
     { name: "simple-graph", directory: "" },
     { name: "summoning-altar", directory: "" },

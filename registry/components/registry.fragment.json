@@ -496,6 +496,27 @@
       ]
     },
     {
+      "name": "recovery-card",
+      "type": "registry:component",
+      "title": "Recovery card",
+      "description": "What stopped and the ways on: one main action, quiet alternatives, and details on request.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "button",
+        "card",
+        "cn",
+        "coven-theme",
+        "icon-provider"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/recovery-card.tsx",
+          "type": "registry:component",
+          "target": "@components/recovery-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "context-meter",
       "type": "registry:component",
       "title": "Context meter",
