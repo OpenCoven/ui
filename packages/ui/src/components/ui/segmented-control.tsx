@@ -30,14 +30,14 @@ type SegmentedControlProps<Value extends string> = {
 };
 
 const groupClasses =
-  "inline-flex w-fit min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-[var(--radius-control,var(--radius-2))] border border-border bg-card p-0.5";
+  "inline-flex w-fit min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-[var(--radius-control,var(--radius-2))] border border-border bg-[var(--surface-well,var(--card))] p-0.5 shadow-[var(--elevation-inset,0_0_transparent)]";
 
 function segmentClasses(
   density: SegmentedControlProps<string>["density"],
   equalWidth?: boolean,
 ) {
   return cn(
-    "inline-flex items-center justify-center gap-1 whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0 rounded-sm border border-transparent font-medium text-muted-foreground outline-hidden transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-selected:border-border data-selected:bg-background data-selected:font-semibold data-selected:text-foreground data-selected:shadow-[var(--elevation-1)] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+    "inline-flex items-center justify-center gap-1 whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0 rounded-sm border border-transparent font-medium text-muted-foreground outline-hidden transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-selected:border-border data-selected:bg-[var(--surface-raised,var(--background))] data-selected:font-semibold data-selected:text-foreground data-selected:shadow-[var(--elevation-1)] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:min-w-11",
     density === "compact" ? "min-h-7 px-2 text-xs" : "min-h-8 px-2.5 text-sm",
     equalWidth && "min-w-12 flex-1",
   );

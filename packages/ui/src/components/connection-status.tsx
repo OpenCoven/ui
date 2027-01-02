@@ -107,7 +107,7 @@ function ConnectionStatus({
       data-authority={authority}
       aria-label={`${kind} ${name}: ${stateDetail.label}; ${authorityDetail.label}`}
       className={cn(
-        "grid w-full min-w-0 max-w-full gap-3 rounded-lg border border-border bg-card p-4 shadow-[var(--elevation-1)]",
+        "flex w-full min-w-0 max-w-full flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-[var(--elevation-1)]",
         className,
       )}
     >
@@ -133,7 +133,7 @@ function ConnectionStatus({
         </p>
       ) : null}
 
-      <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-[0.6875rem]">
+      <div className="mt-auto flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-[0.6875rem]">
         <span
           className={cn(
             "inline-flex max-w-full flex-wrap items-center gap-1.5 font-semibold",

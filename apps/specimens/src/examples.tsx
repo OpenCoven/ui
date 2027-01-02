@@ -58,8 +58,12 @@ import {
   Disclosure,
   Dropzone,
   DialogBackdrop,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DeveloperSurface,
   DialogSurface,
+  DialogTitle,
   ListRow,
   Notice,
   DropdownMenu,
@@ -135,6 +139,7 @@ const graphOptions = [
   ["dots", "Dots"],
   ["gradient", "Gradient"],
   ["percentChange", "% change"],
+  ["highlightLatest", "Latest"],
   ["guide", "Guide"],
   ["glow", "Glow"],
 ] as const;
@@ -146,6 +151,7 @@ export function SimpleGraphExample() {
     dots: true,
     gradient: true,
     percentChange: true,
+    highlightLatest: true,
     guide: false,
     glow: false,
   });
@@ -162,7 +168,7 @@ export function SimpleGraphExample() {
           {...options}
         />
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-lg bg-[var(--surface-well)] px-3 py-2 shadow-[var(--elevation-inset)]">
         {graphOptions.map(([key, name]) => (
           <Switch
             key={key}
@@ -175,7 +181,11 @@ export function SimpleGraphExample() {
             {name}
           </Switch>
         ))}
-        <Button density="compact" onClick={() => setRun((count) => count + 1)}>
+        <Button
+          density="compact"
+          className="ms-auto"
+          onClick={() => setRun((count) => count + 1)}
+        >
           Replay
         </Button>
       </div>
@@ -1141,31 +1151,87 @@ export function NoticeExample() {
   return <Notice>Changes saved.</Notice>;
 }
 
+const requestedAccess = [
+  ["Read project files", "Always"],
+  ["Run commands", "Asks first"],
+  ["Use the network", "Never"],
+] as const;
+
 export function DialogSurfaceExample() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const label = useId();
+  const safeAction = useRef<HTMLButtonElement>(null);
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const id = useId();
+  const decide = (next: boolean) => {
+    setAllowed(next);
+    dialog.current?.close();
+  };
   return (
     <>
-      <Button onClick={() => dialog.current?.showModal()}>
+      <Button
+        onClick={() => {
+          dialog.current?.showModal();
+          safeAction.current?.focus();
+        }}
+      >
         Review project access
       </Button>
+      <p role="status" className="demo-status">
+        {allowed === null
+          ? "No decision yet."
+          : allowed
+            ? "Nova can work in this project."
+            : "Nova has no access to this project."}
+      </p>
       <dialog
         ref={dialog}
-        aria-labelledby={label}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-description`}
         className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4 open:grid open:place-items-center backdrop:bg-transparent"
       >
         <DialogBackdrop
           aria-label="Dismiss project access"
           tabIndex={-1}
+          className="transition-opacity duration-(--motion-standard) starting:opacity-0"
           onClick={() => dialog.current?.close()}
         />
         <DialogSurface
           role="group"
           aria-modal={undefined}
-          className="relative flex items-center gap-3 p-4"
+          className="relative w-full max-w-md transition-[opacity,translate] duration-(--motion-standard) ease-(--motion-ease) starting:translate-y-2 starting:opacity-0"
         >
-          <span id={label}>Review project access</span>
-          <Button onClick={() => dialog.current?.close()}>Close</Button>
+          <DialogHeader>
+            <DialogTitle id={`${id}-title`}>
+              Let Nova into this project?
+            </DialogTitle>
+            <DialogDescription id={`${id}-description`}>
+              Nova is asking to work in OpenCoven/ui. You can change this at any
+              time.
+            </DialogDescription>
+          </DialogHeader>
+          <dl className="mx-6 my-5 grid divide-y divide-border rounded-lg bg-[var(--surface-well)] px-4 text-sm shadow-[var(--elevation-inset)]">
+            {requestedAccess.map(([action, rule]) => (
+              <div
+                key={action}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5"
+              >
+                <dt>{action}</dt>
+                <dd className="m-0 text-muted-foreground">{rule}</dd>
+              </div>
+            ))}
+          </dl>
+          <DialogFooter>
+            <Button
+              ref={safeAction}
+              variant="ghost"
+              onClick={() => decide(false)}
+            >
+              Don’t allow
+            </Button>
+            <Button variant="primary" onClick={() => decide(true)}>
+              Allow access
+            </Button>
+          </DialogFooter>
         </DialogSurface>
       </dialog>
     </>

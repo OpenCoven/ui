@@ -164,3 +164,19 @@ it("shows labels as text and says when there is no data", () => {
   expect(screen.getByText("No data yet")).toBeVisible();
   expect(screen.queryByRole("slider")).toBeNull();
 });
+
+it("marks only the latest point, even when the other dots are off", () => {
+  const { rerender } = render(
+    <SimpleGraph label="Users" data={data} dots={false} />,
+  );
+  const dots = () =>
+    document.querySelectorAll('[data-slot="simple-graph-dot"]').length;
+  expect(slot("latest")).toHaveStyle({ left: "100%" });
+  expect(dots()).toBe(1);
+  rerender(<SimpleGraph label="Users" data={data} />);
+  expect(dots()).toBe(3);
+  rerender(<SimpleGraph label="Users" data={data} highlightLatest={false} />);
+  expect(slot("latest")).toBeNull();
+  expect(dots()).toBe(3);
+  expect(slot("line")).toHaveAttribute("stroke", "var(--graph-color)");
+});

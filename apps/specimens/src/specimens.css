@@ -101,7 +101,8 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.125rem;
   border-radius: var(--radius-2);
-  background: var(--muted);
+  background: var(--surface-well);
+  box-shadow: var(--elevation-inset);
   padding: 0.125rem;
 }
 
@@ -129,7 +130,7 @@ body {
 }
 
 .surface-switcher a[aria-current="page"] {
-  background: var(--sidebar);
+  background: var(--surface-raised);
   color: var(--foreground);
   box-shadow: var(--elevation-1);
 }
@@ -149,6 +150,29 @@ body {
   min-height: 2rem;
   padding: 0;
   transform: translateY(-50%);
+}
+
+/* shadcn's sidebar names this class but leaves the site to define it. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* With no bar, a fade at each edge says the list goes on. */
+.specimen-rail .no-scrollbar {
+  /* The padding holds the first and last links clear of the fade at rest. */
+  padding-block: 0.5rem 1.5rem;
+  scroll-padding-block: 2rem;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 1rem,
+    #000 calc(100% - 2rem),
+    transparent
+  );
 }
 
 .specimen-rail__nav {
@@ -242,11 +266,12 @@ body {
   overflow-wrap: anywhere;
   margin: 0;
   color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
-  font-weight: 600;
-  letter-spacing: var(--oc-tracking-heading);
-  line-height: 1.15;
+  font-family: var(--font-editorial);
+  /* Garamond's small x-height needs more size than Inter for the same voice. */
+  font-size: clamp(2.125rem, 1.65rem + 1.9vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -297,7 +322,8 @@ body {
   height: auto;
   gap: 0.125rem;
   border-radius: var(--radius-2);
-  background: var(--muted);
+  background: var(--surface-well);
+  box-shadow: var(--elevation-inset);
   padding: 0.1875rem;
 }
 
@@ -314,7 +340,7 @@ body {
 }
 
 .specimen-view-tabs [role="tab"][data-active] {
-  background: var(--background);
+  background: var(--surface-raised);
   color: var(--foreground);
   box-shadow: var(--elevation-1);
 }
@@ -406,8 +432,8 @@ body {
 .specimen-stage {
   display: grid;
   flex: 1;
-  /* Tall enough to hold the page, short enough to keep Install in reach. */
-  min-height: clamp(18rem, 52vh, 34rem);
+  /* A small specimen gets a small stage; larger ones set their own height. */
+  min-height: clamp(16rem, 38vh, 24rem);
   align-content: center;
   justify-items: center;
   padding: var(--oc-space-6);
@@ -491,6 +517,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-2);
   background: var(--card);
+  box-shadow: var(--elevation-1);
   padding: var(--oc-space-4);
   color: var(--foreground);
   text-decoration: none;
@@ -765,7 +792,7 @@ html[data-full-screen] {
   overflow: auto;
 }
 
-.specimen-preview[data-full-screen] .specimen-stage > * {
+.specimen-preview[data-full-screen] .specimen-stage > :where(:not(dialog)) {
   max-width: min(100%, 72rem);
 }
 
@@ -776,8 +803,119 @@ html[data-full-screen] {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-3);
   background: var(--background);
+  isolation: isolate;
+  /* On a pale page the light is white and the lavender falls in the shade. */
+  --stage-light: rgb(255 255 255 / 95%);
+  --stage-edge: color-mix(in oklch, var(--presence) 11%, transparent);
+  --stage-grain: 0.06;
+  --stamp-face: color-mix(in oklch, var(--background) 96%, var(--presence));
+  /* Pressed into pale paper: shade above, light caught below. */
+  --stamp-upper: rgb(38 32 54 / 18%);
+  --stamp-lower: #ffffff;
+  --stamp-upper-lit: rgb(38 32 54 / 34%);
+  --stamp-lower-lit: color-mix(in oklch, var(--presence) 55%, white);
+}
+
+:root.dark .specimen-preview__canvas {
+  --stage-light: color-mix(in oklch, var(--presence) 13%, transparent);
+  --stage-edge: rgb(0 0 0 / 55%);
+  --stage-grain: 0.07;
+  /* Black cannot hold a shadow, so here the mark stands up into the light. */
+  --stamp-face: color-mix(in oklch, var(--background) 93%, var(--presence));
+  --stamp-upper: rgb(255 255 255 / 11%);
+  --stamp-lower: rgb(0 0 0 / 80%);
+  --stamp-upper-lit: color-mix(in oklch, var(--presence) 80%, white);
+  --stamp-lower-lit: #000000;
+}
+
+/*
+ * The stage: a pool of lavender from the overhead light, falling off to a
+ * darker edge. Both layers sit behind the specimen and never move.
+ */
+.specimen-preview__canvas::before,
+.specimen-preview__canvas::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.specimen-preview__canvas::before {
+  background:
+    radial-gradient(ellipse 62% 78% at 50% 0%, var(--stage-light), transparent),
+    radial-gradient(
+      ellipse 85% 95% at 50% 42%,
+      transparent 45%,
+      var(--stage-edge)
+    );
+}
+
+/*
+ * The mark, pressed into the stage. It needs the margin a full-width specimen
+ * leaves free, so narrower windows go without rather than crowd or crop it.
+ */
+.specimen-stamp {
+  display: none;
+}
+
+@media (min-width: 92rem) {
+  .specimen-stamp {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 -1px 0 var(--stamp-upper))
+      drop-shadow(0 1px 0 var(--stamp-lower));
+  }
+
+  .specimen-stamp > span {
+    position: absolute;
+    inset-block-end: 1.5rem;
+    inset-inline-end: 1.5rem;
+    width: 8.5rem;
+    height: 8.5rem;
+    background: var(--stamp-face);
+    mask: url("/opencoven-mark.svg") center / contain no-repeat;
+  }
+
+  /* Full screen lets specimens run wider, into the stamp's corner. */
+  .specimen-preview[data-full-screen] .specimen-stamp {
+    display: none;
+  }
+
+  .specimen-stamp--lit {
+    --stamp-upper: var(--stamp-upper-lit);
+    --stamp-lower: var(--stamp-lower-lit);
+    opacity: 0;
+    mask-image: radial-gradient(
+      circle 15rem at var(--light-x, 50%) var(--light-y, 0),
+      #000,
+      transparent
+    );
+    transition: opacity var(--motion-slow) var(--motion-ease);
+  }
+}
+
+@media (min-width: 92rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .specimen-preview__canvas:hover .specimen-stamp--lit {
+    opacity: 1;
+  }
+}
+
+/* Grain stops the gradient banding. It thins out behind the specimen. */
+.specimen-preview__canvas::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .48 0 0 0 0 .62 .9 .9 .9 0 -.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: var(--stage-grain);
+  mask-image: radial-gradient(
+    ellipse 60% 65% at 50% 50%,
+    rgb(0 0 0 / 35%),
+    #000
+  );
 }
 
 .specimen-live-panel {
@@ -821,7 +959,8 @@ html[data-full-screen] {
   flex: none;
 }
 
-.specimen-stage > * {
+/* A modal dialog fills the window, so the stage must not cap its width. */
+.specimen-stage > :where(:not(dialog)) {
   min-width: 0;
   max-width: min(100%, 48rem);
 }
@@ -930,6 +1069,7 @@ html[data-full-screen] {
 }
 
 .specimen-documentation .specimen-command {
+  box-shadow: var(--elevation-inset);
   border: 0;
   background: var(--card);
 }
@@ -1277,6 +1417,19 @@ p > .hljs {
 }
 
 @media (forced-colors: active) {
+  .specimen-rail .no-scrollbar {
+    mask-image: none;
+  }
+
+  .specimen-preview__canvas::before,
+  .specimen-preview__canvas::after {
+    background-image: none;
+  }
+
+  .specimen-stamp {
+    display: none;
+  }
+
   .surface-switcher a[aria-current="page"] {
     border: 1px solid Highlight;
   }
@@ -1288,6 +1441,15 @@ p > .hljs {
 }
 
 @media (prefers-contrast: more) {
+  .specimen-preview__canvas::before,
+  .specimen-preview__canvas::after {
+    background-image: none;
+  }
+
+  .specimen-stamp {
+    display: none;
+  }
+
   .specimen-card,
   .specimen-rail,
   .specimen-topbar {

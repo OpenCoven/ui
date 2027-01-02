@@ -1849,17 +1849,17 @@ try {
         (scenario.scheme === "dark" ? "#9386d0" : "#6859ac") ||
       layout.presentation !== "coven" ||
       layout.presentationBackground !==
-        (scenario.scheme === "dark" ? "#121212" : "#f5f5f5") ||
+        (scenario.scheme === "dark" ? "#131313" : "#f5f5f5") ||
       !layout.neutralHeading ||
       layout.brandSpacing !== "1.5rem" ||
-      !layout.displayFont.includes("Inter") ||
+      !layout.displayFont.includes("EB Garamond") ||
       !layout.interfaceFont.includes("Inter")
     ) {
       failures.push(
         `Coven presentation mismatch: ${layout.brandAction}, ${layout.presentationBackground}, ${layout.brandSpacing}, ${layout.displayFont}`,
       );
     }
-    const requiredFonts = ["Inter"];
+    const requiredFonts = ["Inter", "EB Garamond"];
     if (layout.codeSnippetCount > 0) requiredFonts.push("JetBrains Mono");
     for (const family of requiredFonts) {
       if (!layout.loadedFonts.some((loaded) => loaded.includes(family))) {

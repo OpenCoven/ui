@@ -1,6 +1,6 @@
 @import "./structure.css";
 
-/* Cave's Coven default typography/accents, with the docs UI's neutral surfaces. */
+/* Cave's Coven default typography/accents, with the docs UI's neutral light surfaces. */
 :root[data-presentation="coven"],
 :root[data-theme="coven"] {
   --oc-bg: #f5f5f5;
@@ -60,10 +60,27 @@
     var(--font-jetbrains-mono, "JetBrains Mono"), "SFMono-Regular",
     ui-monospace, Menlo, Monaco, Consolas, monospace;
   --oc-leading-heading: 1.05;
-  /* A transparent shadow composes with the focus ring in Tailwind shadow lists. */
-  --oc-shadow-1: 0 0 transparent;
-  --oc-shadow-2: 0 8px 24px
-    color-mix(in oklch, oklch(0.45 0.01 291) 40%, transparent);
+  /*
+   * One light, overhead: a lit top edge, a tight contact shadow, then a soft
+   * wide one. Keep these as shadow lists; Tailwind joins them to focus rings.
+   */
+  --oc-shadow-1:
+    inset 0 1px 0 rgb(255 255 255 / 70%), 0 1px 2px rgb(38 32 54 / 10%);
+  --oc-shadow-2:
+    inset 0 1px 0 rgb(255 255 255 / 80%), 0 2px 4px rgb(38 32 54 / 8%),
+    0 16px 40px rgb(38 32 54 / 16%);
+  --oc-shadow-3:
+    inset 0 1px 0 rgb(255 255 255 / 80%), 0 4px 8px rgb(38 32 54 / 10%),
+    0 28px 72px rgb(38 32 54 / 24%);
+  --oc-shadow-inset:
+    inset 0 1px 2px rgb(38 32 54 / 10%), 0 1px 0 rgb(255 255 255 / 70%);
+  --oc-well: var(--oc-surface-2);
+  --oc-raised: #ffffff;
+  /* Named here too: an app can load this sheet without globals.css. */
+  --elevation-3: var(--oc-shadow-3);
+  --elevation-inset: var(--oc-shadow-inset);
+  --surface-well: var(--oc-well);
+  --surface-raised: var(--oc-raised);
 
   --font-editorial:
     var(--font-eb-garamond, "EB Garamond"), "Iowan Old Style", Georgia, serif;
@@ -79,9 +96,10 @@
 
 :root[data-presentation="coven"].dark,
 :root[data-theme="coven"][data-mode="dark"] {
-  --oc-bg: #121212;
-  --oc-surface-1: #191919;
-  --oc-surface-2: #212121;
+  /* Cave's neutral graphite: lavender marks actions, never the ground. */
+  --oc-bg: #131313;
+  --oc-surface-1: #1b1b1b;
+  --oc-surface-2: #232323;
   --oc-surface-3: #2c2c2c;
   --oc-text: #ebebeb;
   --oc-text-muted: oklch(0.66 0.01 291);
@@ -93,6 +111,18 @@
   --oc-success-text: oklch(0.78 0.14 158);
   --oc-pending-text: oklch(0.83 0.13 78);
   --oc-blocked-text: oklch(0.74 0.18 24);
-  --oc-shadow-2: 0 8px 24px rgb(0 0 0 / 40%);
-  --popover: #1e1e1e;
+  --oc-shadow-1:
+    inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 50%);
+  --oc-shadow-2:
+    inset 0 1px 0 rgb(255 255 255 / 7%), 0 2px 4px rgb(0 0 0 / 40%),
+    0 16px 40px rgb(0 0 0 / 45%);
+  --oc-shadow-3:
+    inset 0 1px 0 rgb(255 255 255 / 9%), 0 4px 8px rgb(0 0 0 / 45%),
+    0 28px 72px rgb(0 0 0 / 60%);
+  /* The lower lip catches the light, so a well still reads on the page colour. */
+  --oc-shadow-inset:
+    inset 0 1px 3px rgb(0 0 0 / 50%), 0 1px 0 rgb(255 255 255 / 6%);
+  --oc-well: color-mix(in oklch, var(--oc-bg) 84%, black);
+  --oc-raised: var(--oc-surface-3);
+  --popover: #1b1b1b;
 }

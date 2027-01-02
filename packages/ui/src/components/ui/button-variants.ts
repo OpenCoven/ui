@@ -6,11 +6,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground hover:bg-[var(--oc-action-hover)] active:translate-y-px",
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/18%),0_1px_2px_rgb(0_0_0/20%)] hover:bg-[var(--oc-action-hover)] active:translate-y-px",
         presence:
-          "bg-presence text-presence-foreground hover:bg-presence/85 active:translate-y-px",
+          "bg-presence text-presence-foreground shadow-[inset_0_1px_0_rgb(255_255_255/18%),0_1px_2px_rgb(0_0_0/20%)] hover:bg-presence/85 active:translate-y-px",
         outline:
-          "border-border bg-card text-card-foreground hover:bg-muted aria-expanded:bg-muted",
+          "border-border bg-card text-card-foreground shadow-[var(--elevation-1,0_0_transparent)] hover:bg-muted aria-expanded:bg-muted",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-accent aria-expanded:bg-accent",
         ghost: "text-foreground hover:bg-muted aria-expanded:bg-muted",
