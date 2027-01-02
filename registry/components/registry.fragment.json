@@ -860,6 +860,50 @@
       }
     },
     {
+      "name": "particle-scroll",
+      "type": "registry:component",
+      "title": "Particle scroll",
+      "description": "A scrolling region whose lower edge breaks into grains while more lies below. The grains shift only as it scrolls and clear at the end.",
+      "registryDependencies": [
+        "particle-dissolve",
+        "particle-burst",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/particle-scroll.tsx",
+          "type": "registry:component",
+          "target": "@components/particle-scroll.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["more below", "scrolling", "at the end"]
+      }
+    },
+    {
+      "name": "decrypt-reveal",
+      "type": "registry:component",
+      "title": "Decrypt reveal",
+      "description": "A veil of cipher characters over real content that opens around the pointer or the focused control. An effect, not a privacy control.",
+      "registryDependencies": [
+        "cipher-veil",
+        "particle-burst",
+        "cn",
+        "coven-theme"
+      ],
+      "files": [
+        {
+          "path": "../../packages/ui/src/components/decrypt-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/decrypt-reveal.tsx"
+        }
+      ],
+      "meta": {
+        "states": ["veiled", "open at pointer", "open at focus", "revealed"]
+      }
+    },
+    {
       "name": "fold-send",
       "type": "registry:component",
       "title": "Fold send",

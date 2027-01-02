@@ -72,6 +72,9 @@ import {
   DeveloperSurfaceExample,
   DialogSurfaceExample,
   DropzoneExample,
+  DecryptRevealExample,
+  ParticleScrollExample,
+  CommandMenuExample,
   ParticleSelectExample,
   FoldSendExample,
   FuseButtonExample,
@@ -438,6 +441,24 @@ function useSpecimens() {
           "Choose one option from a menu that assembles out of small squares.",
         states: "closed, open, selected, disabled, particles off",
         preview: <ParticleSelectExample />,
+      },
+      {
+        id: "particle-scroll",
+        title: "Particle scroll",
+        group: "Foundations",
+        description:
+          "A scrolling area whose lower edge breaks into grains while more lies below.",
+        states: "more below, scrolling, at the end",
+        preview: <ParticleScrollExample />,
+      },
+      {
+        id: "decrypt-reveal",
+        title: "Decrypt reveal",
+        group: "Foundations",
+        description:
+          "A veil of cipher characters that opens around the pointer or the focused control.",
+        states: "veiled, open at pointer, open at focus, revealed",
+        preview: <DecryptRevealExample />,
       },
       {
         id: "checkbox",
@@ -873,6 +894,15 @@ function useSpecimens() {
           "A question, the sources it may be answered from, and the answer with its evidence.",
         states: "empty, ready, no sources, working, answered, accepted",
         preview: <AssistantPanelExample />,
+      },
+      {
+        id: "command-menu",
+        title: "Command menu",
+        group: "Blocks",
+        description:
+          "Search and run commands by keyboard, with a preview of what each one does.",
+        states: "all, filtered, no match, ran, closed",
+        preview: <CommandMenuExample />,
       },
       {
         id: "notification-panel",

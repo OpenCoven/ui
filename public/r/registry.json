@@ -47,6 +47,32 @@
       ]
     },
     {
+      "name": "particle-dissolve",
+      "type": "registry:lib",
+      "title": "Particle dissolve",
+      "description": "Covers a canvas with grains in its text colour, sparse at the top and solid at the bottom.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/particle-dissolve.ts",
+          "type": "registry:lib",
+          "target": "@lib/particle-dissolve.ts"
+        }
+      ]
+    },
+    {
+      "name": "cipher-veil",
+      "type": "registry:lib",
+      "title": "Cipher veil",
+      "description": "Covers a canvas with cipher characters over an opaque surface and cuts a round opening with a ragged rim.",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/cipher-veil.ts",
+          "type": "registry:lib",
+          "target": "@lib/cipher-veil.ts"
+        }
+      ]
+    },
+    {
       "name": "motion-tools",
       "type": "registry:lib",
       "title": "Motion tools",
@@ -1180,6 +1206,59 @@
       }
     },
     {
+      "name": "particle-scroll",
+      "type": "registry:component",
+      "title": "Particle scroll",
+      "description": "A scrolling region whose lower edge breaks into grains while more lies below. The grains shift only as it scrolls and clear at the end.",
+      "registryDependencies": [
+        "@opencoven/particle-dissolve",
+        "@opencoven/particle-burst",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/particle-scroll.tsx",
+          "type": "registry:component",
+          "target": "@components/particle-scroll.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "more below",
+          "scrolling",
+          "at the end"
+        ]
+      }
+    },
+    {
+      "name": "decrypt-reveal",
+      "type": "registry:component",
+      "title": "Decrypt reveal",
+      "description": "A veil of cipher characters over real content that opens around the pointer or the focused control. An effect, not a privacy control.",
+      "registryDependencies": [
+        "@opencoven/cipher-veil",
+        "@opencoven/particle-burst",
+        "@opencoven/cn",
+        "@opencoven/coven-theme"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/decrypt-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/decrypt-reveal.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "veiled",
+          "open at pointer",
+          "open at focus",
+          "revealed"
+        ]
+      }
+    },
+    {
       "name": "fold-send",
       "type": "registry:component",
       "title": "Fold send",
@@ -2000,6 +2079,34 @@
           "drawer",
           "resizing"
         ]
+      }
+    },
+    {
+      "name": "command-menu",
+      "type": "registry:block",
+      "title": "Command menu",
+      "description": "A search field over grouped commands, driven by the keyboard, with a preview that says what the active command does and where its figures come from.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@opencoven/button",
+        "@opencoven/icon-provider",
+        "@opencoven/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/blocks/command-menu.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/command-menu.tsx"
+        }
+      ],
+      "meta": {
+        "states": [
+          "all",
+          "filtered",
+          "no match",
+          "ran"
+        ],
+        "commands": "host-supplied"
       }
     }
   ]

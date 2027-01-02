@@ -2,7 +2,13 @@ import {
   BookOpen,
   CirclePlay,
   Inbox,
+  ChartNoAxesColumn,
   ClipboardList,
+  LayoutGrid,
+  Palette,
+  Settings,
+  SquarePen,
+  UserPlus,
   GitCommitHorizontal,
   MessageCircle,
 } from "lucide-react";
@@ -38,6 +44,8 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  CommandMenu,
+  type CommandMenuItem,
   CommandReceipt,
   CompletionPalette,
   Composer,
@@ -74,6 +82,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DecryptReveal,
   DeveloperSurface,
   DialogSurface,
   DialogTitle,
@@ -102,6 +111,7 @@ import {
   NotificationItem,
   NotificationPanel,
   type NotificationPanelItem,
+  ParticleScroll,
   ParticleSelect,
   PlanRow,
   Progress,
@@ -2821,6 +2831,177 @@ export function NavTreeExample() {
   );
 }
 
+const menuArt = {
+  bars: (
+    <svg viewBox="0 0 200 120" fill="none">
+      <path d="M16 104h168" className="stroke-border" />
+      {[36, 52, 44, 66, 76, 96].map((height, index) => (
+        <rect
+          key={index}
+          x={24 + index * 28}
+          y={104 - height}
+          width="16"
+          height={height}
+          className={index === 5 ? "fill-foreground" : "fill-foreground/20"}
+        />
+      ))}
+    </svg>
+  ),
+  page: (
+    <svg viewBox="0 0 200 120" fill="none" stroke="currentColor">
+      <rect x="62" y="14" width="76" height="94" rx="2" />
+      <path d="M76 34h48M76 46h30M76 58h40M76 70h22" strokeDasharray="2 3" />
+    </svg>
+  ),
+  theme: (
+    <svg viewBox="0 0 200 120" fill="none" stroke="currentColor">
+      <circle cx="100" cy="60" r="34" />
+      <path d="M100 26a34 34 0 0 0 0 68Z" className="fill-foreground/20" />
+    </svg>
+  ),
+  person: (
+    <svg viewBox="0 0 200 120" fill="none" stroke="currentColor">
+      <circle cx="100" cy="46" r="18" />
+      <path d="M64 104c4-20 18-30 36-30s32 10 36 30" />
+    </svg>
+  ),
+};
+
+const menuCommands: CommandMenuItem[] = [
+  {
+    id: "runs",
+    group: "Suggested",
+    label: "Open run report",
+    description: "What your familiars finished, week by week.",
+    icon: <ChartNoAxesColumn />,
+    shortcut: ["G", "R"],
+    actionLabel: "Open report",
+    preview: menuArt.bars,
+    facts: [
+      { label: "This week", value: "96 runs" },
+      { label: "Against last week", value: "+26%" },
+    ],
+    evidence: "src session ledger · finished runs only · as of today 09:00",
+  },
+  {
+    id: "session",
+    group: "Suggested",
+    label: "New session",
+    description: "Starts a blank session. You pick the familiar next.",
+    icon: <SquarePen />,
+    shortcut: ["C", "S"],
+    actionLabel: "Start session",
+    preview: menuArt.page,
+    evidence: "nothing runs until you send",
+  },
+  {
+    id: "theme",
+    group: "Suggested",
+    label: "Change theme",
+    description: "Light, dark, or whatever your computer is set to.",
+    icon: <Palette />,
+    opensMore: true,
+    actionLabel: "Choose theme",
+    preview: menuArt.theme,
+    evidence: "current · dark · applies to this device",
+  },
+  {
+    id: "summon",
+    group: "Suggested",
+    label: "Summon a familiar",
+    description: "Adds a familiar to this Coven with a lane of its own.",
+    icon: <UserPlus />,
+    shortcut: ["C", "F"],
+    actionLabel: "Begin summoning",
+    preview: menuArt.page,
+    evidence: "you review its identity before it joins",
+  },
+  {
+    id: "board",
+    group: "Go to",
+    label: "Board",
+    description: "Every task, with who holds it.",
+    icon: <LayoutGrid />,
+    shortcut: ["G", "B"],
+    actionLabel: "Go to Board",
+    preview: menuArt.page,
+  },
+  {
+    id: "library",
+    group: "Go to",
+    label: "Library",
+    description: "The documents your familiars may read.",
+    icon: <BookOpen />,
+    shortcut: ["G", "L"],
+    actionLabel: "Go to Library",
+    preview: menuArt.page,
+  },
+  {
+    id: "settings",
+    group: "Go to",
+    label: "Settings",
+    description: "Your account, your harnesses and your boundaries.",
+    icon: <Settings />,
+    shortcut: ["G", "S"],
+    actionLabel: "Open Settings",
+    preview: menuArt.page,
+  },
+  {
+    id: "nova",
+    group: "Familiars",
+    label: "Nova",
+    description: "Supreme",
+    initials: "No",
+    actionLabel: "View profile",
+    preview: menuArt.person,
+  },
+  {
+    id: "sage",
+    group: "Familiars",
+    label: "Sage",
+    description: "Weaver",
+    initials: "Sa",
+    actionLabel: "View profile",
+    preview: menuArt.person,
+  },
+  {
+    id: "cody",
+    group: "Familiars",
+    label: "Cody",
+    description: "Builder",
+    initials: "Co",
+    actionLabel: "View profile",
+    preview: menuArt.person,
+  },
+];
+
+export function CommandMenuExample() {
+  const [open, setOpen] = useState(true);
+  const [ran, setRan] = useState<string | undefined>();
+  if (!open)
+    return (
+      <div className="grid w-full max-w-3xl place-items-center gap-3 rounded-lg border border-border bg-popover p-10 text-sm text-muted-foreground">
+        Menu closed.
+        <Button onClick={() => setOpen(true)}>Open it again</Button>
+      </div>
+    );
+  return (
+    <CommandMenu
+      className="max-w-3xl"
+      items={menuCommands}
+      status={ran}
+      onQueryChange={() => setRan(undefined)}
+      onRun={(item) =>
+        setRan(`Ran · ${(item.actionLabel ?? item.label).toLowerCase()}`)
+      }
+      onClose={() => {
+        setOpen(false);
+        setRan(undefined);
+      }}
+    />
+  );
+}
+
 export function PaneSplitExample() {
   return (
     <div className="h-72 w-full max-w-[40rem] overflow-hidden rounded-[var(--radius-3)] border border-border bg-card text-sm">
@@ -2851,6 +3032,91 @@ export function SkeletonExample() {
       <Skeleton />
       <Skeleton className="w-11/12" />
       <Skeleton className="w-2/3" />
+    </div>
+  );
+}
+
+const scrollNotes = [
+  ["Nova", "Opened the launch thread and assigned the three open reviews."],
+  ["Sage", "Linked the pricing notes to the onboarding spec, revision 14."],
+  [
+    "Cody",
+    "Fixed the mobile portal layout. The pull request is waiting on review.",
+  ],
+  ["Salem", "Checked the upload boundary. Nothing leaves the project root."],
+  ["Thoth", "Read the consumer test output and found one stale snapshot."],
+  [
+    "Lucian",
+    "Redrew the dropzone door as an arch so it stops reading as a garage.",
+  ],
+  ["Echo", "Filed the week's decisions under the launch record."],
+  ["Astra", "Moved the payments review ahead of the portal fix."],
+  ["Charm", "Rewrote the empty states to say what can be added."],
+  ["Kitty", "Added the missing focus outline to the tab panel."],
+];
+
+export function ParticleScrollExample() {
+  return (
+    <ParticleScroll
+      label="This week"
+      className="h-72 w-full max-w-md rounded-md border border-border bg-card"
+    >
+      <ul className="m-0 list-none p-0">
+        {scrollNotes.map(([name, note]) => (
+          <li
+            key={name}
+            className="border-b border-border px-4 py-3 text-sm last:border-b-0"
+          >
+            <span className="font-medium">{name}</span>
+            <span className="mt-0.5 block text-muted-foreground">{note}</span>
+          </li>
+        ))}
+      </ul>
+    </ParticleScroll>
+  );
+}
+
+export function DecryptRevealExample() {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="grid w-full max-w-md gap-2">
+      <DecryptReveal
+        revealed={revealed}
+        className="rounded-md border border-border p-4"
+      >
+        <p className="numeric m-0 text-[0.6875rem] text-muted-foreground">
+          Sealed note · Salem, sentinel
+        </p>
+        <p className="editorial mt-1 mb-0 text-lg leading-7 font-semibold">
+          The upload boundary held.
+        </p>
+        <p className="mt-1 mb-0 text-sm text-muted-foreground">
+          Nothing left the project root this week. Two requests were refused for
+          reaching outside it, and both are in the session ledger.
+        </p>
+        <dl className="mt-3 mb-0 grid grid-cols-2 gap-2 text-sm">
+          <div className="rounded-sm border border-border p-2">
+            <dt className="text-xs text-muted-foreground">Requests checked</dt>
+            <dd className="numeric m-0 font-medium">1,284</dd>
+          </div>
+          <div className="rounded-sm border border-border p-2">
+            <dt className="text-xs text-muted-foreground">Refused</dt>
+            <dd className="numeric m-0 font-medium">2</dd>
+          </div>
+        </dl>
+      </DecryptReveal>
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 text-xs text-muted-foreground">
+          {revealed ? "Unsealed." : "Move over the note to read through it."}
+        </p>
+        <Button
+          density="compact"
+          aria-pressed={revealed}
+          onClick={() => setRevealed((current) => !current)}
+        >
+          {revealed ? "Seal again" : "Unseal"}
+        </Button>
+      </div>
     </div>
   );
 }

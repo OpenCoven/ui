@@ -42,6 +42,32 @@
       ]
     },
     {
+      "name": "particle-dissolve",
+      "type": "registry:lib",
+      "title": "Particle dissolve",
+      "description": "Covers a canvas with grains in its text colour, sparse at the top and solid at the bottom.",
+      "files": [
+        {
+          "path": "../../packages/ui/src/lib/particle-dissolve.ts",
+          "type": "registry:lib",
+          "target": "@lib/particle-dissolve.ts"
+        }
+      ]
+    },
+    {
+      "name": "cipher-veil",
+      "type": "registry:lib",
+      "title": "Cipher veil",
+      "description": "Covers a canvas with cipher characters over an opaque surface and cuts a round opening with a ragged rim.",
+      "files": [
+        {
+          "path": "../../packages/ui/src/lib/cipher-veil.ts",
+          "type": "registry:lib",
+          "target": "@lib/cipher-veil.ts"
+        }
+      ]
+    },
+    {
       "name": "motion-tools",
       "type": "registry:lib",
       "title": "Motion tools",
