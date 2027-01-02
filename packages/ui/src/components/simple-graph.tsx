@@ -44,6 +44,8 @@ type SimpleGraphProps = Omit<
   percentChange?: boolean;
   /** Colour a fall as good news, for costs, errors, and latency. */
   lowerIsBetter?: boolean;
+  /** Let the line brighten toward its last point, and mark that point. */
+  highlightLatest?: boolean;
   /** Drop a line from the selected point to the baseline. */
   guide?: boolean;
   /** Add a soft halo behind the selected point. */
@@ -140,6 +142,7 @@ function SimpleGraph({
   showScale = true,
   percentChange = false,
   lowerIsBetter = false,
+  highlightLatest = true,
   guide = false,
   glow = false,
   interactive = true,
@@ -182,6 +185,8 @@ function SimpleGraph({
 
   const spacing = width && last > 0 ? width / last : Infinity;
   const dot = Math.min(dotSize, spacing / 1.25);
+  const pastDot = highlightLatest ? dot * 0.6 : dot;
+  const latest = highlightLatest ? positions[last] : undefined;
   const widestLabel = Math.max(
     0,
     ...points.map((point) => point.label.length * 6.5 + 12),
@@ -324,7 +329,7 @@ function SimpleGraph({
       data-slot="simple-graph"
       aria-label={label}
       className={cn(
-        "relative m-0 w-full text-foreground [--graph-color:var(--chart-5)]",
+        "relative m-0 w-full text-foreground [--graph-color:var(--chart-5)] [--graph-latest:color-mix(in_oklch,var(--graph-color)_62%,var(--foreground))]",
         className,
       )}
       {...props}
@@ -410,6 +415,22 @@ function SimpleGraph({
                           stopOpacity={gradient ? 0 : fillOpacity}
                         />
                       </linearGradient>
+                      {/* Oldest still clears 3:1; newest leans to the ink. */}
+                      <linearGradient
+                        id={`${fillId}-line`}
+                        gradientUnits="userSpaceOnUse"
+                        x1="0"
+                        y1="0"
+                        x2="100"
+                        y2="0"
+                      >
+                        <stop
+                          stopColor="var(--graph-color)"
+                          stopOpacity={0.8}
+                        />
+                        <stop offset="0.6" stopColor="var(--graph-color)" />
+                        <stop offset="1" stopColor="var(--graph-latest)" />
+                      </linearGradient>
                     </defs>
                     {fillOpacity > 0 ? (
                       <path
@@ -422,7 +443,11 @@ function SimpleGraph({
                       data-slot="simple-graph-line"
                       d={path}
                       fill="none"
-                      stroke="var(--graph-color)"
+                      stroke={
+                        highlightLatest
+                          ? `url(#${fillId}-line)`
+                          : "var(--graph-color)"
+                      }
                       strokeWidth={lineWidth}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -431,20 +456,46 @@ function SimpleGraph({
                   </svg>
                 ) : null}
                 {dots || last === 0
-                  ? positions.map(({ x, y }, index) => (
-                      <span
-                        key={index}
-                        data-slot="simple-graph-dot"
-                        className="absolute -translate-1/2 rounded-full bg-(--graph-color)"
-                        style={{
-                          left: `${x}%`,
-                          top: y,
-                          width: dot,
-                          height: dot,
-                        }}
-                      />
-                    ))
+                  ? positions
+                      .slice(0, latest ? -1 : undefined)
+                      .map(({ x, y }, index) => (
+                        <span
+                          key={index}
+                          data-slot="simple-graph-dot"
+                          className="absolute -translate-1/2 rounded-full bg-(--graph-color)"
+                          style={{
+                            left: `${x}%`,
+                            top: y,
+                            width: pastDot,
+                            height: pastDot,
+                          }}
+                        />
+                      ))
                   : null}
+                {latest ? (
+                  <>
+                    <span
+                      data-slot="simple-graph-latest"
+                      className="absolute -translate-1/2 rounded-full bg-[radial-gradient(circle,var(--graph-color),transparent_68%)] opacity-45 forced-colors:hidden"
+                      style={{
+                        left: `${latest.x}%`,
+                        top: latest.y,
+                        width: dotSize * 4,
+                        height: dotSize * 4,
+                      }}
+                    />
+                    <span
+                      data-slot="simple-graph-dot"
+                      className="absolute -translate-1/2 rounded-full bg-(--graph-latest)"
+                      style={{
+                        left: `${latest.x}%`,
+                        top: latest.y,
+                        width: dotSize,
+                        height: dotSize,
+                      }}
+                    />
+                  </>
+                ) : null}
               </div>
               {activePoint && activePosition ? (
                 <div

@@ -141,8 +141,8 @@ const assertions = [
       ),
   ],
   [
-    "documentation headings use the interface font",
-    /\.specimen-hero h1,\s*\.specimen-card__title\s*\{[^}]*font-family:\s*var\(--font-display\);/.test(
+    "page titles use the editorial serif and section headings the interface font",
+    /\.specimen-hero h1,\s*\.specimen-card__title\s*\{[^}]*font-family:\s*var\(--font-editorial\);/.test(
       specimenCss,
     ) &&
       /\.catalog-group__header h2\s*\{[^}]*font-family:\s*var\(--font-display\);/.test(

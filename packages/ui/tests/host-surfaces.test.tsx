@@ -6,7 +6,11 @@ import { Disclosure } from "@opencoven/ui/components/ui/disclosure";
 import { Notice } from "@opencoven/ui/components/ui/notice";
 import {
   DialogBackdrop,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogSurface,
+  DialogTitle,
 } from "@opencoven/ui/components/ui/dialog-surface";
 import { MenuSurface } from "@opencoven/ui/components/ui/dropdown-menu";
 import {
@@ -59,6 +63,25 @@ it("preserves dialog naming, polite notices and urgent notices", () => {
   );
   expect(screen.getByRole("status")).toHaveTextContent("Saved");
   expect(screen.getByRole("alert")).toHaveTextContent("Disconnected");
+});
+
+it("names and describes a dialog from its title and description", () => {
+  render(
+    <DialogSurface aria-labelledby="title" aria-describedby="description">
+      <DialogHeader>
+        <DialogTitle id="title">Allow access?</DialogTitle>
+        <DialogDescription id="description">Change it later.</DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <button>Allow</button>
+      </DialogFooter>
+    </DialogSurface>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Allow access?" });
+  expect(dialog).toHaveAccessibleDescription("Change it later.");
+  expect(
+    screen.getByRole("heading", { level: 2, name: "Allow access?" }),
+  ).toBeVisible();
 });
 
 it("retains list semantics and keeps row actions separately focusable", async () => {

@@ -98,6 +98,11 @@
   --oc-tracking-label: 0.12em;
   --oc-shadow-1: 0 1px 2px rgb(26 19 32 / 8%);
   --oc-shadow-2: 0 12px 32px rgb(26 19 32 / 12%);
+  --oc-shadow-3: 0 24px 64px rgb(26 19 32 / 18%);
+  /* Fields and tracks are cut into the surface; selected keys stand on it. */
+  --oc-shadow-inset: inset 0 1px 2px rgb(26 19 32 / 8%);
+  --oc-well: var(--oc-surface-2);
+  --oc-raised: var(--oc-surface-1);
 
   --background: var(--oc-bg);
   --foreground: var(--oc-text);
@@ -151,7 +156,10 @@
 
   --elevation-1: var(--oc-shadow-1);
   --elevation-2: var(--oc-shadow-2);
-  --elevation-3: var(--oc-shadow-2);
+  --elevation-3: var(--oc-shadow-3);
+  --elevation-inset: var(--oc-shadow-inset);
+  --surface-well: var(--oc-well);
+  --surface-raised: var(--oc-raised);
   --overlay: rgb(255 255 255 / 96%);
 }
 
@@ -182,6 +190,10 @@
   --oc-evidence-text: #e8e0f0;
   --oc-shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
   --oc-shadow-2: 0 16px 40px rgb(0 0 0 / 42%);
+  --oc-shadow-3: 0 28px 72px rgb(0 0 0 / 56%);
+  --oc-shadow-inset: inset 0 1px 3px rgb(0 0 0 / 50%);
+  --oc-well: var(--oc-bg);
+  --oc-raised: var(--oc-surface-3);
 
   --tool-read: #7fa5c9;
   --tool-write: #86b39a;

@@ -77,10 +77,9 @@ Library and Lab use one fixed compact layout, without density controls or
 density labels. Public component density props remain available to consumers.
 
 The app uses the [docs UI](https://docs.opencoven.ai/docs/guide/getting-started)
-neutral backgrounds (`#121212` dark, `#f5f5f5` light), with Cave's **Coven**
-default lavender accents, Inter for documentation headings and interface text,
-and JetBrains Mono for code and numeric labels. EB Garamond remains available
-through the Cave editorial token but is not preloaded for documentation pages.
+neutral backgrounds (`#131313` dark, `#f5f5f5` light), with Cave's **Coven**
+default lavender accents, EB Garamond for page titles, Inter for section headings
+and interface text, and JetBrains Mono for code and numeric labels.
 The Cave reference is
 [`foundations.css` at `47afd756`](https://github.com/OpenCoven/coven-cave/blob/47afd75644ad9e28136f480b4185409541adb68f/src/styles/globals/foundations.css).
 Color conveys interaction or semantic state, not catalog categories.
@@ -101,8 +100,9 @@ navigation on the left and an icon-only theme action on the right. Below
 1088px, search occupies its own centered row with touch-sized controls.
 
 The presentation follows [shadcn's component documentation](https://ui.shadcn.com/docs/components/button):
-sans-serif headings, quiet grouped navigation, a unified neutral shell, and
-text-only Preview/Source tabs above a bordered canvas. The OpenCoven mark,
+serif page titles over sans-serif section headings, quiet grouped navigation, a
+unified shell, and text-only Preview/Source tabs above a bordered canvas with a
+soft stage light. The OpenCoven mark,
 original column widths, complete catalog, and stateful demos remain intact.
 
 The library uses a compact documentation header and one specimen per row, with

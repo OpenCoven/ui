@@ -1,9 +1,33 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@opencoven/ui";
-import { type ReactNode, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, useRef, useState } from "react";
 
 import { CodeSnippet } from "./code-snippet";
 import { FullScreenButton } from "./full-screen-button";
 import { useFullScreen } from "./use-full-screen";
+
+/**
+ * A blind stamp of the mark in the stage's empty corner. The second copy is
+ * lit, and shows only where the pointer's light falls.
+ */
+function StageMark() {
+  return (
+    <>
+      <div className="specimen-stamp" aria-hidden="true">
+        <span />
+      </div>
+      <div className="specimen-stamp specimen-stamp--lit" aria-hidden="true">
+        <span />
+      </div>
+    </>
+  );
+}
+
+function moveStageLight(event: PointerEvent<HTMLDivElement>) {
+  const { left, top } = event.currentTarget.getBoundingClientRect();
+  const { style } = event.currentTarget;
+  style.setProperty("--light-x", `${event.clientX - left}px`);
+  style.setProperty("--light-y", `${event.clientY - top}px`);
+}
 
 function ComponentPreview({
   children,
@@ -66,7 +90,11 @@ function ComponentPreview({
           </TabsTrigger>
           <TabsTrigger value="source">Source</TabsTrigger>
         </TabsList>
-        <div className="specimen-preview__canvas">
+        <div
+          className="specimen-preview__canvas"
+          onPointerMove={moveStageLight}
+        >
+          <StageMark />
           {/* Keep the live component's dimensions and state behind its source. */}
           <TabsContent
             value="preview"

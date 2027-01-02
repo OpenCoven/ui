@@ -103,6 +103,11 @@
     max-width: 100%;
   }
 
+  /* The graph's readout hangs off a zero-size anchor, so 100% would be none. */
+  .specimen-stage [data-slot="simple-graph-readout"] * {
+    max-width: none;
+  }
+
   /* Its margins reach past its column, so the cap would shrink its touch size. */
   .specimen-stage [data-slot="recovery-card-dismiss"] {
     max-width: none;
@@ -139,7 +144,7 @@
   /* Enlarged text must still fit a word on a 320px line. */
   .specimen-hero h1,
   .specimen-card__title {
-    font-size: min(1.5rem, 13vw);
+    font-size: min(1.5rem, 12.5vw);
   }
 
   .catalog-group__header {

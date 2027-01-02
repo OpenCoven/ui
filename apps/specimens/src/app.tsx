@@ -360,7 +360,7 @@ function useSpecimens() {
         title: "Dialog surface",
         group: "Foundations",
         description:
-          "Open a project access dialog and dismiss it with the backdrop, Close, or Escape.",
+          "Open a project access dialog and decide, or dismiss it with the backdrop or Escape.",
         states: "closed, open, focus",
         preview: <DialogSurfaceExample />,
       },
